@@ -160,7 +160,6 @@
     .ebar-links { margin-left: auto; display: flex; align-items: center; gap: 22px; }
     .ebar-links a { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-mute); font-size: 14px; font-weight: 600; text-decoration: none; }
     .ebar-links a:hover, .ebar-links a:focus-visible { color: var(--blue-mid); }
-    .ebar-links svg { width: 15px; height: 15px; }
     @media (max-width: 560px) { .ebar { height: 58px; padding: 0 16px; } .ebar-brand img { height: 30px; } .ebar-links { display: none; } .ebar-tag { margin-left: 12px; padding-left: 12px; font-size: 13px; } }
     .shell { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: calc(100vh / var(--fit, 1) - 64px); }
     /* sidebar: deep navy with a soft blue glow, the company's badge, icon tabs and a help card */
@@ -297,18 +296,29 @@
       .pd-grid { grid-template-columns: 1fr; }
     }
 
-    /* screening rules inside the job form */
-    .rank-box { border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
-    .rank-box > summary { cursor: pointer; font-weight: 700; }
-    .rank-box .hint { margin: 6px 0 12px; }
-    .rank-box .mc { margin-top: 12px; }
-    .rank-box .mc .field label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-mute); margin-bottom: 6px; }
-    .rank-box .mc .field-hint { font-size: 12px; color: var(--ink-dim); margin-top: 5px; font-weight: 400; }
+    /* "Who you're looking for": part of the job form, styled like its other fields */
+    .job-criteria { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 6px; display: grid; gap: 6px; }
+    .job-criteria h3 { font-size: 18px; }
+    .job-criteria > .hint { margin-bottom: 12px; }
+    .job-criteria .mc .field label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+    .job-criteria .mc .field-hint { font-size: 12.5px; color: var(--ink-dim); margin-top: 5px; font-weight: 400; }
+    .job-criteria .mc-section-title { font-size: 14.5px; font-weight: 700; }
 
     /* applicants */
-    .filters { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 12px; align-items: end; padding: 18px; margin-bottom: 16px; border-radius: 18px; }
-    .filters label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-mute); }
-    .filters input, .filters select { height: 42px; padding: 0 11px; font-size: 14px; }
+    /* Applicants toolbar: the status pills, then the filters as small pills on the same line */
+    .app-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 16px; }
+    .app-toolbar .tally { margin: 0; }
+    .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .fpill { display: inline-flex; align-items: center; gap: 2px; height: 34px; padding: 0 0 0 13px; border: 1px solid var(--border); border-radius: 99px; background: #fff; color: var(--ink-dim); font-size: 12.5px; font-weight: 600; white-space: nowrap; transition: border-color .15s ease; }
+    .fpill:hover { border-color: rgba(15, 23, 42, .35); }
+    .fpill:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+    .fpill.on { border-color: var(--ink); }
+    .fpill select { width: auto; max-width: 210px; height: 32px; padding: 0 28px 0 4px; border: 0; border-radius: 99px; color: var(--ink); font-size: 13px; font-weight: 700; text-overflow: ellipsis; cursor: pointer; -webkit-appearance: none; appearance: none;
+      background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 11px center / 10px; }
+    .fpill select:focus { outline: none; }
+    .link-btn { padding: 0 6px; border: 0; background: none; color: var(--ink-mute); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+    .link-btn:hover { color: var(--ink); }
+    .link-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
     .tally { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
     .tally button { border: 1px solid var(--border); background: #fff; border-radius: 99px; padding: 6px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--ink-mute); }
     .tally button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
@@ -358,9 +368,13 @@
     .contact a { overflow-wrap: anywhere; }
     .locked { font-size: 13px; color: var(--ink-dim); }
     .cand-acts { display: flex; flex-wrap: wrap; gap: 8px; }
-    @media (max-width: 960px) { .filters { grid-template-columns: 1fr 1fr; } }
+    /* Rejecting asks first; the candidate is told only when the box is ticked. Sits above the card's stretched link. */
+    .reject-ask { position: relative; z-index: 1; display: grid; gap: 10px; max-width: 380px; padding: 12px 14px; border: 1px solid #FECACA; border-radius: 12px; background: #FEF2F2; }
+    .reject-ask p { font-size: 14px; font-weight: 600; }
+    .reject-ask .check { color: var(--ink); }
+    .reject-ask-acts { display: flex; gap: 8px; }
+    .stage-list + .reject-ask { margin-top: 10px; }
     @media (max-width: 760px) { .cand { grid-template-columns: auto minmax(0, 1fr); } .cand-side { grid-column: 1 / -1; justify-content: space-between; flex-wrap: wrap; } }
-    @media (max-width: 560px) { .filters { grid-template-columns: 1fr; } }
 
     section.block { padding: 64px 0 8px; }
     .head { text-align: center; max-width: 700px; margin: 0 auto 36px; }
@@ -407,7 +421,6 @@
     <a href="index.html" class="ebar-brand" aria-label="Kompetenzen home"><img src="kompetenzen%20logo-02.webp" alt="Kompetenzen" width="150" height="36" /></a>
     <span class="ebar-tag">Employer portal</span>
     <nav class="ebar-links" aria-label="Portal links">
-      <a href="jobs.html" target="_blank" rel="noopener">See live jobs <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
       <a href="mailto:hr@kompetenzen.in">Help</a>
     </nav>
   </header>
@@ -601,34 +614,32 @@
                 </label>
               </div>
               <div class="row2">
-                <label><span><span id="l-exp">Experience / eligibility</span> <span class="opt">(optional)</span></span>
-                  <input id="j-experience" maxlength="100" placeholder="e.g. Freshers or 0-1 years" />
-                </label>
                 <label><span><span id="l-sal">Salary</span> <span class="opt">(optional)</span></span>
                   <input id="j-salary" maxlength="100" placeholder="e.g. ₹3 - 4.5 LPA" />
                 </label>
+                <!-- Internships only: a job's experience line comes from the months set under "Who you're looking for" -->
+                <label id="l-exp-wrap"><span><span id="l-exp">Duration</span> <span class="opt">(optional)</span></span>
+                  <input id="j-experience" maxlength="100" placeholder="e.g. 3 months" />
+                </label>
               </div>
-              <label>Skills <span class="opt">(optional, comma separated)</span>
-                <input id="j-skills" maxlength="400" placeholder="e.g. Python, SQL, Communication" />
-              </label>
               <label>Description
                 <textarea id="j-description" maxlength="4000" required></textarea>
               </label>
-              <label>Responsibilities <span class="opt">(optional)</span>
+              <label><span>Responsibilities <span class="opt">(optional)</span></span>
                 <textarea id="j-responsibilities" maxlength="3000"></textarea>
               </label>
-              <label>Requirements <span class="opt">(optional)</span>
-                <textarea id="j-requirements" maxlength="3000"></textarea>
+              <!-- One form: what is picked here is both what the listing shows and what applicants are scored on -->
+              <section class="job-criteria" aria-labelledby="criteria-title">
+                <h3 id="criteria-title">Who you're looking for</h3>
+                <p class="hint">The skills here appear on your listing, and every applicant is scored out of 100 against them, their course and their experience. You can sort and filter applicants by that score.</p>
+                <div id="j-matching"></div>
+              </section>
+              <label><span>Other requirements <span class="opt">(optional, shown on the listing, not scored)</span></span>
+                <textarea id="j-requirements" maxlength="3000" placeholder="e.g. Must be able to work from our Kochi office three days a week"></textarea>
               </label>
-              <label>Screening question 1 <span class="opt">(optional)</span><input class="j-q" maxlength="200" /></label>
-              <label>Screening question 2 <span class="opt">(optional)</span><input class="j-q" maxlength="200" /></label>
-              <label>Screening question 3 <span class="opt">(optional)</span><input class="j-q" maxlength="200" /></label>
-              <details class="rank-box" id="rank-box">
-                <summary>Score and rank applicants automatically <span class="opt" style="font-weight:400;">(optional)</span></summary>
-                <p class="hint">Choose the skills, qualifications and experience you want. Every applicant then gets a fit score out of 100 that you can sort and filter by. Candidates confirm their skills when they apply.</p>
-                <label class="check"><input id="j-rank" type="checkbox" /> <span>Turn on scoring for this listing</span></label>
-                <div id="j-matching" hidden></div>
-              </details>
+              <label><span>Screening question 1 <span class="opt">(optional)</span></span><input class="j-q" maxlength="200" /></label>
+              <label><span>Screening question 2 <span class="opt">(optional)</span></span><input class="j-q" maxlength="200" /></label>
+              <label><span>Screening question 3 <span class="opt">(optional)</span></span><input class="j-q" maxlength="200" /></label>
               <div class="msg" id="job-msg" role="alert" hidden></div>
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button class="btn btn-primary" id="job-submit" type="submit">Publish listing</button>
@@ -653,12 +664,12 @@
         </section>
 
         <aside class="tips" id="listing-tips" aria-labelledby="tips-title">
-          <div class="tips-head"><b id="tips-title">Write a listing that attracts the right people</b><span>A few details help candidates decide, and help the keyword match score applicants fairly.</span></div>
+          <div class="tips-head"><b id="tips-title">Write a listing that attracts the right people</b><span>A few details help candidates decide, and help us score applicants fairly.</span></div>
           <div class="tips-grid">
             <div class="tip"><span class="tip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><div><b>Use a clear, specific title</b><p>"Junior Python Developer" says more than "Developer", and it is what candidates search for.</p></div></div>
-            <div class="tip"><span class="tip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.6a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg></span><div><b>Name 3 to 5 key skills</b><p>The keyword match compares your title, skills and requirements with each applicant's profile.</p></div></div>
+            <div class="tip"><span class="tip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.6a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg></span><div><b>Pick 3 to 5 key skills</b><p>Applicants are scored on the skills, courses and experience you choose, so pick what really matters and use the stars.</p></div></div>
             <div class="tip"><span class="tip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"/></svg></span><div><b>Show the salary or stipend</b><p>A range lets candidates judge the role before they apply.</p></div></div>
-            <div class="tip"><span class="tip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span><div><b>Turn on screening rules</b><p>Mark must-have skills and qualifications, and applicants who meet them are marked Matched.</p></div></div>
+            <div class="tip"><span class="tip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span><div><b>Mark only real must-haves Essential</b><p>Everything else as Preferred. Applicants who meet every Essential and score 60 or more are marked Matched.</p></div></div>
           </div>
         </aside>
 
@@ -668,25 +679,27 @@
             <h2 id="applicants-title">Applicants</h2>
             <span class="hint" id="app-total"></span>
           </div>
-          <div class="tally" id="app-tally" role="group" aria-label="Applicant status"></div>
-          <form class="filters card" id="app-filters" novalidate>
-            <label>Listing<select id="f-job"><option value="">All listings</option></select></label>
-            <label>Fit
-              <select id="f-match">
-                <option value="">Any</option>
-                <option value="matched">Matched</option>
-                <option value="needs_information">Needs information</option>
-                <option value="not_matched">Not matched</option>
-              </select>
-            </label>
-            <label>Minimum score
-              <select id="f-score">
-                <option value="">Any</option><option value="80">80 and above</option><option value="60">60 and above</option>
-                <option value="40">40 and above</option><option value="20">20 and above</option>
-              </select>
-            </label>
-            <button class="btn btn-ghost btn-sm" id="f-reset" type="button">Clear</button>
-          </form>
+          <div class="app-toolbar">
+            <div class="tally" id="app-tally" role="group" aria-label="Applicant status"></div>
+            <form class="filters" id="app-filters" novalidate aria-label="Filter applicants">
+              <label class="fpill"><span>Listing</span><select id="f-job"><option value="">All</option></select></label>
+              <label class="fpill"><span>Fit</span>
+                <select id="f-match">
+                  <option value="">Any</option>
+                  <option value="matched">Matched</option>
+                  <option value="needs_information">Needs information</option>
+                  <option value="not_matched">Not matched</option>
+                </select>
+              </label>
+              <label class="fpill"><span>Score</span>
+                <select id="f-score">
+                  <option value="">Any</option><option value="80">80+</option><option value="60">60+</option>
+                  <option value="40">40+</option><option value="20">20+</option>
+                </select>
+              </label>
+              <button class="link-btn" id="f-reset" type="button" hidden>Clear</button>
+            </form>
+          </div>
           <div id="app-list"></div>
           <div class="empty" id="app-empty" hidden>No applicants yet. They appear here as candidates apply to your listings.</div>
           <div style="text-align:center; margin-top:14px;"><button class="btn btn-ghost" id="app-more" type="button" hidden>Show more</button></div>
@@ -767,6 +780,7 @@
   <script src="js/career-catalog.js"></script>
   <script src="js/applicant-matching.js"></script>
   <script src="js/local-ai-ui.js"></script>
+  <script src="js/job-title-suggest.js"></script>
   <script>
     (function () {
       'use strict';
@@ -780,6 +794,7 @@
         suspended: ['Your company is suspended', 'Your listings are hidden and candidates cannot apply. Please contact hr@kompetenzen.in.']
       };
       let mode = 'signin', user = null, company = null, jobs = [], editingId = null, loadToken = 0, currentTab = 'jobs', formKind = 'job';
+      let keepExperience = ''; // an older job's own experience wording, kept until its months are set
 
       // ---------- helpers ----------
       function el(tag, text, className) {
@@ -1057,6 +1072,14 @@
 
       const isIntern = j => /^internship/.test(j.job_type || '');
 
+      // Job title suggestions as the company types: common titles plus its own earlier listings of the same kind.
+      if (window.JobTitleSuggest) {
+        JobTitleSuggest.attach($('j-title'), {
+          titles: () => JobTitleSuggest.titlesFor(formKind === 'intern' ? 'internship' : 'job')
+            .concat(jobs.filter(j => isIntern(j) === (formKind === 'intern')).map(j => j.title))
+        });
+      }
+
       function renderJobs() {
         closeMenu(false); // the rows are rebuilt
         const parts = [
@@ -1215,12 +1238,12 @@
       // The same form serves jobs and internships; only the wording and the type choices change.
       const KIND = {
         job: {
-          noun: 'job', title: 'Job title', titleHint: 'e.g. Junior Python Developer', exp: 'Experience / eligibility', expHint: 'e.g. Freshers or 0-1 years',
+          noun: 'job', title: 'Job title', titleHint: 'e.g. Junior Python Developer',
           sal: 'Salary', salHint: 'e.g. ₹3 - 4.5 LPA', publish: 'Publish listing',
           types: [['full-time', 'Full-time'], ['part-time', 'Part-time'], ['contract', 'Contract'], ['remote', 'Remote']]
         },
         intern: {
-          noun: 'internship', title: 'Internship title', titleHint: 'e.g. Python Developer Intern', exp: 'Duration / eligibility', expHint: 'e.g. 3 months, final-year students',
+          noun: 'internship', title: 'Internship title', titleHint: 'e.g. Python Developer Intern', exp: 'Duration', expHint: 'e.g. 3 months',
           sal: 'Stipend', salHint: 'e.g. ₹10,000 / month, or Unpaid with certificate', publish: 'Publish internship',
           types: [['internship', 'Internship'], ['internship-fulltime', 'Full-time internship'], ['internship-parttime', 'Part-time internship'], ['internship-remote', 'Remote internship']]
         }
@@ -1235,32 +1258,31 @@
         $('job-form-title').textContent = job ? 'Edit ' + k.noun : 'Post ' + (formKind === 'intern' ? 'an internship' : 'a job');
         $('job-submit').textContent = job ? 'Save changes' : k.publish;
         $('l-title').textContent = k.title; $('j-title').placeholder = k.titleHint;
-        $('l-exp').textContent = k.exp; $('j-experience').placeholder = k.expHint;
         $('l-sal').textContent = k.sal; $('j-salary').placeholder = k.salHint;
+        // A job's experience line is built from the months below; an internship states its duration here.
+        $('l-exp-wrap').hidden = formKind === 'job';
+        if (k.exp) { $('l-exp').textContent = k.exp; $('j-experience').placeholder = k.expHint; }
         $('j-type').replaceChildren(new Option('Select', ''), ...k.types.map(([v, t]) => new Option(t, v)));
         const f = job || {};
         $('j-title').value = f.title || ''; $('j-category').value = f.category || ''; $('j-type').value = f.job_type || '';
-        $('j-location').value = f.location || ''; $('j-experience').value = f.experience || ''; $('j-salary').value = f.salary || '';
-        $('j-skills').value = f.skills || ''; $('j-description').value = f.description || '';
+        $('j-location').value = f.location || ''; $('j-salary').value = f.salary || '';
+        $('j-experience').value = formKind === 'intern' ? (f.experience || '') : '';
+        $('j-description').value = f.description || '';
         $('j-responsibilities').value = f.responsibilities || ''; $('j-requirements').value = f.requirements || '';
         $('j-expires').min = today(); $('j-expires').max = plusDays(120);
         $('j-expires').value = job && job.open ? job.expires_on : plusDays(30);
         const qs = Array.isArray(f.questions) ? f.questions : [];
         document.querySelectorAll('.j-q').forEach((input, i) => { input.value = qs[i] || ''; });
-        $('j-rank').checked = !!f.matching;
-        mountRules(f.matching || null);
-        $('rank-box').open = !!f.matching;
+        // An older job without experience months keeps its own experience wording until months are set.
+        const m = f.matching || {};
+        keepExperience = formKind === 'job' && !(Number(m.minimumMonths) || Number(m.preferredMonths)) ? (f.experience || '') : '';
+        // Skills an older listing only had on its free-text line show up ticked, so nothing is lost on save.
+        if (window.ApplicantMatching) ApplicantMatching.mount($('j-matching'), job ? ApplicantMatching.withListedSkills(f.matching, f.skills) : null);
         say('job-msg', '');
         $('job-card').hidden = false;
         $('job-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
         $('j-title').focus({ preventScroll: true });
       }
-      function mountRules(rules) {
-        const box = $('j-matching');
-        if (window.ApplicantMatching) ApplicantMatching.mount(box, rules);
-        box.hidden = !$('j-rank').checked;
-      }
-      $('j-rank').addEventListener('change', () => { $('j-matching').hidden = !$('j-rank').checked; });
       $('new-job').addEventListener('click', () => openJobForm(null, 'job'));
       $('new-intern').addEventListener('click', () => openJobForm(null, 'intern'));
       $('job-cancel').addEventListener('click', () => { $('job-card').hidden = true; editingId = null; });
@@ -1270,8 +1292,8 @@
         const button = $('job-submit'), label = button.textContent;
         const job = {
           title: $('j-title').value, category: $('j-category').value, job_type: $('j-type').value,
-          location: $('j-location').value, experience: $('j-experience').value, salary: $('j-salary').value,
-          skills: $('j-skills').value, description: $('j-description').value, responsibilities: $('j-responsibilities').value,
+          location: $('j-location').value, salary: $('j-salary').value,
+          description: $('j-description').value, responsibilities: $('j-responsibilities').value,
           requirements: $('j-requirements').value, expires_on: $('j-expires').value,
           questions: [...document.querySelectorAll('.j-q')].map(i => i.value.trim()).filter(Boolean)
         };
@@ -1280,10 +1302,11 @@
         if (!job.location.trim()) return say('job-msg', 'Enter the job location.');
         if (job.description.trim().length < 30) return say('job-msg', 'Describe the role in at least 30 characters.');
         if (!job.expires_on) return say('job-msg', 'Choose the last date to apply.');
-        if ($('j-rank').checked) {
-          try { job.matching = ApplicantMatching.read($('j-matching')); }
-          catch (e) { $('rank-box').open = true; return say('job-msg', 'Scoring: ' + (e && e.message || 'check the rules')); }
-        } else job.matching = {};
+        // The skills and experience the listing shows are the ones applicants are scored on.
+        try { job.matching = ApplicantMatching.read($('j-matching')); }
+        catch (e) { return say('job-msg', e && e.message || 'Check the skills and requirements.'); }
+        job.skills = ApplicantMatching.skillsLine($('j-matching'));
+        job.experience = formKind === 'intern' ? $('j-experience').value : ApplicantMatching.experienceText(job.matching, keepExperience);
         busy(button, true, 'Saving...');
         say('job-msg', '');
         try {
@@ -1337,8 +1360,15 @@
 
       function fillJobFilter() {
         const select = $('f-job'), keep = select.value;
-        select.replaceChildren(new Option('All listings', ''), ...jobs.map(j => new Option(j.title, j.id)));
+        select.replaceChildren(new Option('All', ''), ...jobs.map(j => new Option(j.title, j.id)));
         select.value = jobs.some(j => j.id === keep) ? keep : '';
+        syncFilterPills();
+      }
+
+      // A filter that is set is outlined, and Clear shows only when there is something to clear.
+      function syncFilterPills() {
+        ['f-job', 'f-match', 'f-score'].forEach(id => $(id).closest('.fpill').classList.toggle('on', !!$(id).value));
+        $('f-reset').hidden = !($('f-job').value || $('f-match').value || $('f-score').value || statusTab);
       }
 
       function engine() {
@@ -1471,6 +1501,8 @@
       }
 
       const scoreText = n => (Math.round(n * 10) / 10) + '/100';
+      // Listings with skills, courses or experience set are scored on those ("Job fit"); older ones on their text.
+      const scoreName = ai => ai && ai.mode === 'rules' ? 'Job fit' : 'Keyword match';
 
       // One line per applicant, like the HR console: name, listing, score and the actions.
       // Everything else is on the applicant's profile page, opened by a click anywhere on the card.
@@ -1491,7 +1523,7 @@
 
         const score = typeof rv.score === 'number' ? rv.score : null;
         const sc = el('div', null, 'cand-score ' + (score === null ? 'lo' : score >= THRESHOLD ? 'hi' : score >= 30 ? 'mid' : 'lo'));
-        sc.append(el('strong', score === null ? '–' : scoreText(score)), el('span', score === null ? 'Not scored' : 'Keyword match'));
+        sc.append(el('strong', score === null ? '–' : scoreText(score)), el('span', score === null ? 'Not scored' : scoreName(a.ai)));
 
         const acts = actionButtons(a);
 
@@ -1522,16 +1554,48 @@
         return c;
       }
 
+      // Steps the candidate hears about by email or WhatsApp (if they turned those on). Rejected only when
+      // the company ticks the box; New and Contacted are the company's own bookkeeping.
+      const TELLS_CANDIDATE = ['shortlisted', 'interview', 'selected'];
+      const TELL_HINT = 'Also sends the candidate an update by email or WhatsApp';
+
+      // Rejecting asks first, with an unticked box to send the candidate a "not selected" message.
+      function rejectPanel(a, onCancel) {
+        const who = a.name || 'this applicant';
+        const box = el('div', null, 'reject-ask');
+        box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Reject ' + who);
+        const tick = document.createElement('input'); tick.type = 'checkbox';
+        const label = el('label', null, 'check');
+        label.append(tick, el('span', 'Let ' + who + ' know: send a polite "not selected" message by email or WhatsApp'));
+        const yes = el('button', 'Reject', 'btn btn-sm btn-danger'); yes.type = 'button';
+        const no = el('button', 'Cancel', 'btn btn-sm btn-ghost'); no.type = 'button';
+        yes.addEventListener('click', () => setStatus(a, 'rejected', yes, tick.checked));
+        no.addEventListener('click', onCancel);
+        box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); onCancel(); } });
+        const row = el('div', null, 'reject-ask-acts'); row.append(yes, no);
+        box.append(el('p', 'Reject ' + who + '?'), label, row);
+        return box;
+      }
+
       function actionButtons(a) {
         const acts = el('div', null, 'cand-acts');
         const set = (label, status, cls) => {
           const b = el('button', label, 'btn btn-sm ' + cls); b.type = 'button';
+          if (TELLS_CANDIDATE.includes(status)) b.title = TELL_HINT;
           b.addEventListener('click', () => setStatus(a, status, b));
           return b;
         };
         const next = NEXT_STEP[a.status], back = BACK_STEP[a.status];
         if (next) acts.append(set(next[0], next[1], 'btn-primary'));
-        if (a.status !== 'rejected') acts.append(set('Reject', 'rejected', 'btn-danger'));
+        if (a.status !== 'rejected') {
+          const reject = el('button', 'Reject', 'btn btn-sm btn-danger'); reject.type = 'button';
+          reject.addEventListener('click', () => {
+            const buttons = [...acts.childNodes];
+            acts.replaceChildren(rejectPanel(a, () => { acts.replaceChildren(...buttons); reject.focus(); }));
+            acts.querySelector('input[type="checkbox"]').focus();
+          });
+          acts.append(reject);
+        }
         if (back) acts.append(set(back[0], back[1], 'btn-ghost'));
         return acts;
       }
@@ -1576,7 +1640,7 @@
         if (tags.children.length) who.append(tags);
         who.append(el('div', a.job_title + ' · applied ' + new Date(a.applied_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }), 'sub'));
         const sc = el('div', null, 'cand-score pp-score ' + (score === null ? 'lo' : score >= THRESHOLD ? 'hi' : score >= 30 ? 'mid' : 'lo'));
-        sc.append(el('strong', score === null ? '–' : scoreText(score)), el('span', score === null ? 'Not scored' : 'Keyword match'));
+        sc.append(el('strong', score === null ? '–' : scoreText(score)), el('span', score === null ? 'Not scored' : scoreName(ai)));
         head.append(el('div', String(a.name || 'C').trim().charAt(0).toUpperCase() || 'C', 'cand-av pp-av'), who, sc);
 
         const main = el('div', null, 'card pp-main');
@@ -1596,7 +1660,7 @@
 
         if (ai) {
           const sec = el('section', null, 'pd-sec');
-          sec.append(el('h3', 'Keyword match' + (score === null ? '' : ' · ' + scoreText(score))));
+          sec.append(el('h3', scoreName(ai) + (score === null ? '' : ' · ' + scoreText(score))));
           if (rv.explanation) sec.append(el('p', rv.explanation, 'locked'));
           const tagRow = (title, items, cls) => {
             if (!items.length) return;
@@ -1608,8 +1672,9 @@
           tagRow('Requirements met', checks.filter(c => c.status === 'met').map(c => c.label + ': ' + c.required), 'ok');
           tagRow('Requirements not met', checks.filter(c => c.status === 'unmet').map(c => c.label + ': ' + c.required + ' (has ' + c.provided + ')'), 'no');
           tagRow('Not confirmed or not given', checks.filter(c => c.status === 'missing').map(c => c.label + ': ' + c.required), 'q');
-          tagRow('Keywords found', (ai.matchedKeywords || []).slice(0, 30), 'ok');
-          tagRow('Keywords not found', (ai.missingKeywords || []).slice(0, 30), '');
+          const rulesMode = ai.mode === 'rules';
+          tagRow(rulesMode ? 'Has' : 'Keywords found', (ai.matchedKeywords || []).slice(0, 30), 'ok');
+          tagRow(rulesMode ? 'Missing or short' : 'Keywords not found', (ai.missingKeywords || []).slice(0, 30), '');
           const questions = (ai.agent && Array.isArray(ai.agent.questions)) ? ai.agent.questions : [];
           if (questions.length) {
             sec.append(el('div', 'Questions you could ask', 'pd-sub'));
@@ -1639,12 +1704,20 @@
           b.setAttribute('aria-pressed', String(current));
           b.append(el('span', null, 'dot'), el('span', label));
           if (current) { const now = el('span', 'Current', 'stage-now'); now.setAttribute('aria-hidden', 'true'); b.append(now); }
-          b.addEventListener('click', () => { if (a.status !== key) setStatus(a, key, b); });
+          if (TELLS_CANDIDATE.includes(key)) b.title = TELL_HINT;
+          b.addEventListener('click', () => {
+            if (a.status === key) return;
+            if (key !== 'rejected') { setStatus(a, key, b); return; }
+            if (status.querySelector('.reject-ask')) return;
+            const panel = rejectPanel(a, () => { panel.remove(); b.focus(); });
+            steps.after(panel);
+            panel.querySelector('input[type="checkbox"]').focus();
+          });
           steps.append(b);
         });
         status.append(steps);
         if (a.status_at) status.append(el('p', 'Updated ' + new Date(a.status_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }), 'pp-note'));
-        status.append(el('p', 'Only your team sees this. The candidate is not told.', 'pp-note'));
+        status.append(el('p', 'Shortlisted, Interview and Selected send the candidate an update by email or WhatsApp, if they turned these on. New and Contacted stay within your team. Rejecting asks whether to tell them.', 'pp-note'));
 
         const contact = el('section', null, 'card pp-box');
         contact.append(el('h3', 'Contact and resume'), contactBlock(a));
@@ -1699,10 +1772,11 @@
         else { clearHash(); closeProfilePage(); }
       }
 
-      async function setStatus(a, status, button) {
+      // notify: only for Rejected, when the company ticked "Let them know". The database decides the other steps.
+      async function setStatus(a, status, button, notify = false) {
         button.disabled = true;
         try {
-          const { error } = await supabaseClient.rpc('employer_set_applicant_status', { p_id: a.id, p_status: status });
+          const { error } = await supabaseClient.rpc('employer_set_applicant_status', { p_id: a.id, p_status: status, p_notify: !!notify });
           if (error) throw error;
           if (profile && profile.id === a.id) {
             // Show the change on the profile page at once; the list reloads behind it.
@@ -1734,7 +1808,7 @@
       }
 
       $('f-job').addEventListener('change', () => loadApplicants(true));
-      ['f-match', 'f-score'].forEach(id => $(id).addEventListener('change', () => { shown = 25; applyClient(); }));
+      ['f-match', 'f-score'].forEach(id => $(id).addEventListener('change', () => { shown = 25; syncFilterPills(); applyClient(); }));
       $('app-filters').addEventListener('submit', e => e.preventDefault());
       $('f-reset').addEventListener('click', () => {
         $('f-job').value = ''; $('f-match').value = ''; $('f-score').value = ''; statusTab = '';

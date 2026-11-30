@@ -40,6 +40,7 @@
     if (typeof allCandidateApplications !== 'undefined') allCandidateApplications = [];
     const apps = document.getElementById('apps-container');
     if (apps) apps.replaceChildren();
+    window.clearLeads?.(); // HR page only: drop the loaded enquiries too
   }
 
   async function verify() {

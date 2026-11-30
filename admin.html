@@ -21,6 +21,7 @@
   <script src="js/matching-terms.js"></script>
   <script src="js/applicant-matching.js"></script>
   <script src="js/local-ai-ui.js"></script>
+  <script src="js/job-title-suggest.js"></script>
 
   <style>
     :root {
@@ -684,112 +685,25 @@
       accent-color: var(--blue);
     }
 
-    /* AUTOMATIC APPLICANT FILTERING (js/applicant-matching.js) */
+    /* WHO YOU'RE LOOKING FOR: skills, education and experience that score applicants (js/applicant-matching.js) */
     .mc-box {
       padding: 18px 20px;
     }
 
-    .mc-box:has(#enable-matching:not(:checked)) #matching-config {
-      display: none;
+    .mc-box > .req-box-hint {
+      margin-bottom: 18px;
     }
 
-    .mc-switch {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      cursor: pointer;
-    }
-
-    .mc-switch input {
-      position: absolute;
-      opacity: 0;
-      width: 1px;
-      height: 1px;
-    }
-
-    .mc-switch-track {
-      flex: none;
-      position: relative;
-      width: 44px;
-      height: 24px;
-      border-radius: 999px;
-      background: rgba(10, 21, 48, 0.18);
-      transition: background 0.2s;
-    }
-
-    .mc-switch-track::after {
-      content: '';
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-      transition: transform 0.2s;
-    }
-
-    .mc-switch input:checked + .mc-switch-track {
-      background: var(--blue);
-    }
-
-    .mc-switch input:checked + .mc-switch-track::after {
-      transform: translateX(20px);
-    }
-
-    .mc-switch input:focus-visible + .mc-switch-track {
-      box-shadow: 0 0 0 3px rgba(25, 71, 255, 0.25);
-    }
-
-    .mc-switch-text strong {
-      display: block;
-      font-size: 14.5px;
-      color: var(--ink);
-    }
-
-    .mc-switch-text small {
-      display: block;
-      font-size: 12.5px;
-      color: var(--ink-mute);
-      margin-top: 2px;
-    }
-
+    /* The criteria are groups of the job form itself: no boxes, a thin rule between groups */
     .mc {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      margin-top: 18px;
+      gap: 20px;
     }
 
-    .mc-howto {
-      border: 1px solid rgba(25, 71, 255, 0.18);
-      background: var(--blue-soft);
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 13px;
-      color: var(--ink-2);
-    }
-
-    .mc-howto summary {
-      cursor: pointer;
-      font-weight: 700;
-      color: var(--blue);
-    }
-
-    .mc-howto ol {
-      margin: 10px 0 2px 18px;
-      display: grid;
-      gap: 6px;
-      line-height: 1.5;
-    }
-
-    .mc-section {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 18px 20px 20px;
-      box-shadow: 0 1px 2px rgba(10, 21, 48, 0.04);
+    .mc-section + .mc-section {
+      padding-top: 20px;
+      border-top: 1px solid var(--line-soft);
     }
 
     .mc-section-head {
@@ -797,9 +711,37 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--line-soft);
+      margin-bottom: 12px;
+    }
+
+    .mc-collapsible > .mc-section-head {
+      cursor: pointer;
+      list-style: none;
+      margin-bottom: 0;
+    }
+
+    .mc-collapsible > .mc-section-head::-webkit-details-marker {
+      display: none;
+    }
+
+    .mc-collapsible > .mc-section-head .mc-section-title::after {
+      content: '';
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin: 0 0 3px 10px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(-45deg);
+      transition: transform 0.2s;
+    }
+
+    .mc-collapsible[open] > .mc-section-head {
+      margin-bottom: 12px;
+    }
+
+    .mc-collapsible[open] > .mc-section-head .mc-section-title::after {
+      transform: rotate(45deg);
     }
 
     .mc-section-title {
@@ -919,13 +861,12 @@
     }
 
     /* Controls appear only once the skill is ticked */
-    /* Requirement dropdown + importance: they share a line when the card is wide enough,
-       otherwise importance wraps below so "Preferred" / "Essential" stays readable */
+    /* Preferred | Essential toggle on its own line, star importance below it */
     .mc .mc-skill-controls {
       display: none;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       padding: 10px 14px 12px;
       border-top: 1px solid var(--line-soft);
     }
@@ -934,30 +875,57 @@
       display: flex;
     }
 
-    .mc .mc-skill-controls select {
-      flex: 1 1 104px;
-      min-width: 104px;
+    .mc .mc-kind {
+      display: flex;
+      flex: 1 1 100%;
+      gap: 3px;
+      padding: 3px;
+      background: var(--line-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
     }
 
-    .mc .mc-skill-controls select,
-    .mc .mc-importance input {
-      width: 100%;
-      min-height: 34px;
+    .mc .mc-kind-option {
+      flex: 1;
+      min-height: 30px;
+      margin: 0;
+      padding: 5px 8px;
       font: inherit;
       font-size: 12.5px;
       font-weight: 600;
+      color: var(--ink-mute);
+      background: none;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mc .mc-kind-option:hover {
       color: var(--ink);
       background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 6px 8px;
+    }
+
+    .mc .mc-kind-option[aria-checked="true"] {
+      color: #fff;
+      background: var(--blue);
+      font-weight: 700;
+    }
+
+    .mc .mc-kind-option[data-value="essential"][aria-checked="true"] {
+      background: #7C3AED;
+    }
+
+    .mc .mc-kind-option:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
     }
 
     .mc .mc-importance {
       display: flex;
       margin: 0;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
@@ -965,20 +933,52 @@
       color: var(--ink-mute);
     }
 
-    .mc .mc-importance input {
-      width: 64px;
+    /* 1–5 star rating. Hovering previews the rating under the pointer.
+       No gap between stars, so the pointer is always over a star while inside the group. */
+    .mc .mc-stars {
+      display: inline-flex;
+    }
+
+    .mc .mc-star {
+      display: inline-flex;
+      padding: 3px;
+      margin: 0;
+      background: none;
+      border: 0;
+      border-radius: 6px;
+      color: #C3CAD6;
+      cursor: pointer;
+      transition: color 0.15s, transform 0.15s;
+    }
+
+    .mc .mc-star svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .mc .mc-star.is-lit,
+    .mc .mc-stars:hover .mc-star {
+      color: #F59E0B;
+    }
+
+    .mc .mc-stars:hover .mc-star:hover ~ .mc-star {
+      color: #C3CAD6;
+    }
+
+    .mc .mc-star:hover {
+      transform: scale(1.15);
+    }
+
+    .mc .mc-star:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
     }
 
     .mc-skill-controls :disabled {
       opacity: 0.45;
       cursor: not-allowed;
-    }
-
-    .mc-skill-controls select:focus,
-    .mc-importance input:focus {
-      outline: none;
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(25, 71, 255, 0.12);
     }
 
     /* "Add more" row under each skill list */
@@ -1128,66 +1128,9 @@
     }
 
     /* OPPORTUNITY TYPE SELECTOR (JOBS VS INTERNSHIPS) */
-    .opportunity-type-container {
-      margin-bottom: 22px;
-      padding: 16px;
-      background: #F8FAFC;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-    }
-
-    .opp-type-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ink-mute);
-      margin-bottom: 10px;
-    }
-
-    .opp-type-pills {
-      display: flex;
-      gap: 12px;
-    }
-
-    .opp-type-pill {
-      flex: 1;
-      padding: 12px 18px;
-      background: #FFFFFF;
-      border: 2px solid var(--line);
-      border-radius: 12px;
-      color: var(--ink-mute);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      font-family: inherit;
-    }
-
-    .opp-type-pill:hover {
-      border-color: var(--blue);
-      color: var(--blue);
-      background: var(--blue-soft);
-    }
-
-    .opp-type-pill.active {
-      border-color: var(--blue);
-      background: var(--blue);
-      color: #FFFFFF;
-      box-shadow: 0 4px 14px rgba(25, 71, 255, 0.25);
-    }
-
-    .opp-type-pill.active.opp-internship {
-      border-color: #8B5CF6;
-      background: #8B5CF6;
-      color: #FFFFFF;
-      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.25);
-    }
+    /* Opportunity type: a dropdown as wide as one column of the form */
+    .opp-type-row .field { flex: 0 1 calc(50% - 6px); }
+    @media (max-width: 640px) { .opp-type-row .field { flex: 1 1 100%; } }
 
     .admin-drafts-filter-bar {
       display: flex;
@@ -1348,99 +1291,40 @@
       background: rgba(255, 255, 255, 0.25);
     }
 
-    .job-pick-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 16px;
-    }
-
-    .job-pick-card {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      text-align: left;
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 18px;
-      font-family: inherit;
-      color: var(--ink);
-      cursor: pointer;
-      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
-    }
-
-    .job-pick-card:hover,
-    .job-pick-card:focus-visible {
-      border-color: var(--blue);
-      box-shadow: 0 8px 24px rgba(25, 71, 255, 0.12);
-      transform: translateY(-2px);
-      outline: none;
-    }
-
-    .job-pick-card.is-other {
-      border-style: dashed;
-    }
-
-    .job-pick-type {
-      align-self: flex-start;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.12);
-      color: #059669;
-    }
-
-    .job-pick-type.is-intern {
-      background: rgba(139, 92, 246, 0.12);
-      color: #8B5CF6;
-    }
-
-    .job-pick-type.is-other {
-      background: var(--blue-soft);
-      color: var(--blue);
-    }
-
-    .job-pick-title {
-      font-size: 17px;
-      font-weight: 800;
-      line-height: 1.3;
-    }
-
-    .job-pick-meta {
-      font-size: 13px;
-      color: var(--ink-mute);
-    }
-
-    .job-pick-foot {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid var(--line-soft);
-    }
-
-    .job-pick-count {
-      font-size: 26px;
-      font-weight: 800;
-      line-height: 1;
-    }
-
-    .job-pick-count small {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-mute);
-      margin-top: 4px;
-    }
-
-    .job-pick-cta {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--blue);
-      white-space: nowrap;
+    /* Listings to pick from: one row each - the title, its numbers, then the way in */
+    .job-pick-grid { display: flex; flex-direction: column; gap: 10px; }
+    .job-pick-card { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px 28px; width: 100%; padding: 16px 20px; text-align: left; background: var(--paper); border: 1px solid var(--line); border-left: 4px solid #10B981; border-radius: 14px; font-family: inherit; color: var(--ink); cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
+    .job-pick-card.is-intern { border-left-color: #8B5CF6; }
+    .job-pick-card.is-other { border-style: dashed; border-left: 4px solid var(--blue); }
+    .job-pick-card:hover, .job-pick-card:focus-visible { border-color: var(--blue); box-shadow: 0 8px 24px rgba(25, 71, 255, 0.12); outline: none; }
+    .job-pick-main { display: grid; gap: 4px; min-width: 0; }
+    .job-pick-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 16.5px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+    .job-pick-type { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(16, 185, 129, 0.12); color: #059669; white-space: nowrap; }
+    .job-pick-type.is-intern { background: rgba(139, 92, 246, 0.12); color: #8B5CF6; }
+    .job-pick-type.is-other { background: var(--blue-soft); color: var(--blue); }
+    .job-pick-meta { font-size: 13px; color: var(--ink-mute); }
+    .job-pick-stats { display: flex; }
+    .job-pick-stat { display: grid; min-width: 96px; padding: 0 14px; text-align: center; border-left: 1px solid var(--line-soft); }
+    .job-pick-stat:first-child { border-left: 0; }
+    .job-pick-stat b { font-size: 20px; font-weight: 800; line-height: 1.15; }
+    .job-pick-stat small { font-size: 11.5px; font-weight: 600; color: var(--ink-mute); white-space: nowrap; }
+    .job-pick-stat.match b { color: #059669; }
+    .job-pick-stat.warn b { color: #B45309; }
+    .job-pick-stat.zero b { color: #94A3B8; }
+    .job-pick-cta { font-size: 13px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+    .job-pick-type.is-held { background: #FFEDD5; color: #9A3412; }
+    /* Our listings and company listings, one section each */
+    .job-pick-section + .job-pick-section { margin-top: 30px; }
+    .job-pick-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+    .job-pick-head h3 { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+    .job-pick-head h3 span { min-width: 26px; padding: 1px 9px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 12px; text-align: center; }
+    .job-pick-section.is-company .job-pick-head h3 span { background: var(--blue); }
+    .job-pick-head p { font-size: 13px; color: var(--ink-mute); }
+    .job-pick-none { padding: 18px; border: 1px dashed var(--line); border-radius: 14px; color: var(--ink-mute); font-size: 14px; text-align: center; }
+    @media (max-width: 760px) {
+      .job-pick-card { grid-template-columns: 1fr; padding: 14px 16px; }
+      .job-pick-stat { min-width: 0; flex: 1; }
+      .job-pick-stat:first-child { padding-left: 0; text-align: left; }
     }
 
     .job-pick-empty {
@@ -1534,11 +1418,48 @@
       background: #F8FAFC;
     }
 
-    .applicant-sections { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
-    .applicant-sections button { flex:1 1 180px; padding:16px; border:1px solid #CBD5E1; border-radius:12px; background:#fff; color:#334155; font:inherit; font-weight:700; cursor:pointer; }
-    .applicant-sections button[aria-pressed="true"] { background:#EFF6FF; border-color:#2563EB; color:#1D4ED8; box-shadow:0 0 0 1px #2563EB; }
-    .applicant-sections button:focus-visible { outline:3px solid #2563EB; outline-offset:3px; }
-    .applicant-sections span { display:inline-block; padding:2px 8px; margin-left:6px; background:#E2E8F0; border-radius:20px; }
+    /* Matched / All / Not matched: small pills */
+    .applicant-sections { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+    .applicant-sections button { flex:none; display:inline-flex; align-items:center; gap:7px; padding:6px 14px; border:1px solid var(--line); border-radius:99px; background:#fff; color:var(--ink-mute); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+    .applicant-sections button:hover { border-color:var(--ink); color:var(--ink); }
+    .applicant-sections button[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+    .applicant-sections button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+    .applicant-sections span { display:inline-block; min-width:22px; padding:1px 7px; background:rgba(10, 21, 48, .07); border-radius:20px; font-size:11.5px; text-align:center; }
+    .applicant-sections button[aria-pressed="true"] span { background:rgba(255, 255, 255, .2); }
+    .apps-tabs-box { padding:10px 14px; margin-bottom:12px; }
+    #applicant-analysis-status { font-size:12.5px; color:var(--ink-mute); }
+    #applicant-analysis-status:empty { display:none; }
+
+    /* A job's applicants: one slim row each, like the job list */
+    .app-card.app-row { display:grid; grid-template-columns:auto minmax(0, 1fr) auto auto; align-items:center; gap:4px 18px; padding:12px 18px; margin-bottom:8px; border-left:4px solid var(--line); }
+    .app-card.app-row.is-matched { border-left-color:#10B981; }
+    .app-card.app-row.is-info { border-left-color:#F59E0B; }
+    .app-card.app-row.is-not { border-left-color:#CBD5E1; }
+    .app-row .app-candidate-avatar { width:38px; height:38px; font-size:15px; }
+    .app-row-main { display:grid; gap:2px; min-width:0; }
+    .app-row-top { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; }
+    .app-row .app-candidate-name { font-size:15.5px; }
+    .app-verdict { padding:2px 9px; border-radius:99px; font-size:11.5px; font-weight:700; background:#F1F5F9; color:#475569; white-space:nowrap; }
+    .app-verdict.is-matched { background:#DCFCE7; color:#166534; }
+    .app-verdict.is-info { background:#FEF3C7; color:#92400E; }
+    .app-verdict.is-not { background:#FEE2E2; color:#991B1B; }
+    .app-row-why { overflow:hidden; color:var(--ink-mute); font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
+    .app-row .app-match-percent { min-width:96px; }
+    .app-row .app-match-percent strong { font-size:19px; line-height:1.15; }
+    .app-match-percent.is-matched { color:#15803D; }
+    .app-match-percent.is-info { color:#B45309; }
+    .app-match-percent.is-not { color:#64748B; }
+    .app-row-btn { min-height:36px; padding:6px 14px; }
+    .apps-pager { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:6px; font-size:13px; color:var(--ink-mute); }
+    .pager-btn { min-height:34px; padding:0 14px; border:1px solid var(--line); border-radius:99px; background:#fff; color:var(--ink); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+    .pager-btn:hover:not(:disabled) { border-color:var(--ink); }
+    .pager-btn:disabled { opacity:.45; cursor:default; }
+    @media(max-width:700px) {
+      .app-card.app-row { grid-template-columns:auto minmax(0, 1fr); }
+      .app-row .app-match-percent { grid-column:2; text-align:left; }
+      .app-row-btn { grid-column:2; justify-self:start; }
+      .app-row-why { white-space:normal; }
+    }
 
     .app-compact { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:18px 22px; }
     .app-compact-actions { display:flex; align-items:center; gap:22px; flex-shrink:0; }
@@ -1989,6 +1910,133 @@
       font-size: 13px;
       color: var(--ink-mute);
     }
+
+    /* ===== Enquiries: the site's forms, shown like a spreadsheet ===== */
+    .enq-sub { margin-top: 4px; max-width: 780px; color: var(--ink-mute); font-size: 13px; }
+    .enq-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .enq-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 14px; }
+    .enq-tab { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 99px; background: #fff; color: var(--ink-mute); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .enq-tab:hover { border-color: var(--ink); color: var(--ink); }
+    .enq-tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .enq-tab:focus-visible, .follow:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .enq-tab i, .form-chip i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--tone, #94A3B8); }
+    .enq-tab .n { padding: 1px 8px; border-radius: 99px; background: rgba(10, 21, 48, .08); font-size: 11.5px; }
+    .enq-tab[aria-pressed="true"] .n { background: rgba(255, 255, 255, .2); }
+    .tone-blue { --tone: #2563EB; } .tone-amber { --tone: #D97706; } .tone-violet { --tone: #7C3AED; } .tone-green { --tone: #059669; }
+    .enq-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .enq-tools input, .enq-tools select { height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; }
+    .enq-tools input { flex: 1 1 300px; min-width: 0; }
+    .enq-summary { margin-left: auto; color: var(--ink-mute); font-size: 13px; }
+    .enq-note { margin-bottom: 12px; padding: 10px 14px; border-radius: 10px; background: #FFF7ED; color: #9A3412; font-size: 13px; }
+    .sheet-wrap { overflow: auto; max-height: 68vh; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .sheet { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+    .sheet th { position: sticky; top: 0; z-index: 2; padding: 9px 12px; background: #EEF2F9; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line-soft); color: var(--ink-mute); font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+    .sheet td { max-width: 280px; padding: 8px 12px; overflow: hidden; border-bottom: 1px solid var(--line-soft); border-right: 1px solid var(--line-soft); background: #fff; text-overflow: ellipsis; vertical-align: middle; white-space: nowrap; }
+    .sheet td.wrap { min-width: 220px; max-width: 360px; white-space: normal; }
+    .sheet td.strong { font-weight: 700; }
+    .sheet td.dim, .sheet .dim { color: var(--ink-mute); font-size: 12.5px; }
+    .sheet tbody tr:nth-child(even) td { background: #FAFBFE; }
+    .sheet tbody tr:hover td { background: #EEF3FF; }
+    .sheet .rn { position: sticky; left: 0; z-index: 1; width: 48px; min-width: 48px; color: #94A3B8; font-variant-numeric: tabular-nums; text-align: center; }
+    .sheet th.rn { z-index: 3; }
+    .sheet a { color: var(--blue); font-weight: 600; text-decoration: none; }
+    .sheet a:hover { text-decoration: underline; }
+    .form-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 99px; background: #F1F5F9; color: var(--ink); font-size: 12px; font-weight: 700; }
+    .form-chip.tone-blue { background: #DBEAFE; color: #1E40AF; } .form-chip.tone-amber { background: #FEF3C7; color: #92400E; }
+    .form-chip.tone-violet { background: #EDE9FE; color: #5B21B6; } .form-chip.tone-green { background: #D1FAE5; color: #065F46; }
+    .follow { height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .follow.f-new { background: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8; }
+    .follow.f-contacted { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+    .follow.f-converted { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
+    .follow.f-not_interested { background: #F1F5F9; color: #475569; }
+    .follow:disabled { opacity: .6; cursor: progress; }
+    .enq-more { margin-top: 14px; text-align: center; }
+    #enq-more[hidden] { display: none; }
+    @media (max-width: 640px) { .enq-summary { margin-left: 0; width: 100%; } .sheet-wrap { max-height: none; } }
+
+    /* ===== Console layout: top bar, white sidebar with the sections, content. White with black accents, like the
+       console's panels; the employer portal is the navy one. ===== */
+    .nav { background: rgba(255, 255, 255, .92); border-bottom: 1px solid var(--line); }
+    .nav-inner { max-width: none; justify-content: flex-start; gap: 0; }
+    .brand { flex-shrink: 0; }
+    .brand img { height: 34px; width: auto; display: block; }
+    .nav-tag { margin-left: 16px; padding-left: 16px; border-left: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--ink-mute); white-space: nowrap; }
+    .nav-links { margin-left: auto; display: flex; align-items: center; gap: 22px; }
+    .nav-links .nav-back { font-size: 14px; }
+    .nav-links svg { width: 14px; height: 14px; }
+
+    .shell { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: calc(100vh - 64px); }
+    .side { position: sticky; top: 64px; align-self: start; height: calc(100vh - 64px); display: flex; flex-direction: column; gap: 18px; padding: 24px 16px 20px; overflow-y: auto; color: var(--ink); background: #FFFFFF; border-right: 1px solid var(--line); }
+    .side-co { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; align-items: center; padding: 4px 6px 18px; border-bottom: 1px solid var(--line-soft); }
+    .side-av { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 17px; font-weight: 800; color: #fff; background: var(--ink); box-shadow: 3px 3px 0 var(--blue); }
+    .side-title { font-size: 18px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+    .side-email { margin-top: 2px; color: var(--ink-mute); font-size: 12.5px; overflow-wrap: anywhere; }
+    .side-badge { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #DCFCE7; color: #166534; }
+    .side-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .side-label { padding: 0 10px; margin-bottom: -10px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #94A3B8; }
+    .side .admin-tabs { flex-direction: column; flex-wrap: nowrap; gap: 4px; margin: 0; padding: 0; border: 0; }
+    .side .admin-tab-btn { display: flex; width: 100%; gap: 12px; padding: 8px 12px 8px 8px; border: 0; border-radius: 14px; background: transparent; color: var(--ink-mute); font-size: 15px; font-weight: 600; text-align: left; }
+    .side .admin-tab-btn:hover { background: #F3F5FA; color: var(--ink); }
+    .side .admin-tab-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .side .admin-tab-btn.active { background: var(--ink); color: #fff; box-shadow: 4px 4px 0 var(--blue); }
+    .dt-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: #F1F4FA; color: var(--ink); }
+    .side .admin-tab-btn.active .dt-ic { background: rgba(255, 255, 255, .14); color: #fff; }
+    .dt-label { flex: 1; }
+    .side .tab-badge { min-width: 24px; text-align: center; background: rgba(10, 21, 48, .07); color: var(--ink-mute); }
+    .side .admin-tab-btn.active .tab-badge { background: var(--blue); color: #fff; }
+    /* Job listings: a dropdown with Our listings and Company listings */
+    .side-group { display: grid; gap: 4px; }
+    .side-caret { width: 16px; height: 16px; flex: none; opacity: .7; transition: transform .2s ease; }
+    .side .admin-tab-btn[aria-expanded="false"] .side-caret { transform: rotate(-90deg); }
+    .side-sub { display: grid; gap: 2px; margin: 0 0 4px 25px; padding-left: 12px; border-left: 2px solid var(--line); }
+    .side-sub[hidden] { display: none; }
+    .side-sub-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-mute); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+    .side-sub-btn:hover { background: #F3F5FA; color: var(--ink); }
+    .side-sub-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .side .side-sub-btn[aria-pressed="true"] { background: var(--blue-soft); color: var(--blue); }
+    .side .side-sub-btn[aria-pressed="true"] .tab-badge { background: var(--blue); color: #fff; }
+    /* while another section is open, the chosen group is not highlighted */
+    .side #tab-btn-applications:not(.active) + .side-sub .side-sub-btn[aria-pressed="true"] { background: transparent; color: var(--ink-mute); }
+    .side #tab-btn-applications:not(.active) + .side-sub .side-sub-btn[aria-pressed="true"] .tab-badge { background: rgba(10, 21, 48, .07); color: var(--ink-mute); }
+    .side-help { margin-top: auto; padding: 16px; border-radius: 16px; background: #F7F9FD; border: 1px solid var(--line); }
+    .side-help b { display: block; margin-bottom: 6px; color: var(--ink); font-size: 14.5px; }
+    .side-help a { display: flex; align-items: center; gap: 8px; padding: 5px 0; color: var(--blue); font-size: 13px; font-weight: 600; text-decoration: none; }
+    .side-help a:hover, .side-help a:focus-visible { color: var(--blue-deep); text-decoration: underline; }
+    .side-out { align-self: stretch; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: #fff; color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .side-out:hover { border-color: var(--ink); }
+    .side-out:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+    .content { min-width: 0; padding: 32px clamp(20px, 3vw, 48px) 100px; }
+    .content > * { max-width: 1400px; }
+    .content .page-head { position: relative; overflow: hidden; margin-bottom: 32px; padding: 30px 32px; border: 2px solid #000; border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 8px 8px 0 rgba(0, 0, 0, 1); }
+    .content .page-head::after { content: ''; position: absolute; right: 28px; bottom: 18px; width: 230px; height: 96px; background-image: radial-gradient(rgba(25, 71, 255, .22) 1.6px, transparent 1.8px); background-size: 14px 14px; pointer-events: none; }
+    .content .page-head h1 { margin: 12px 0 6px; color: var(--ink); font-size: clamp(24px, 3vw, 30px); }
+    .content .page-head p { position: relative; z-index: 1; max-width: 680px; color: var(--ink-mute); font-size: 15px; }
+    .ph-date { position: absolute; top: 26px; right: 30px; z-index: 1; padding: 6px 13px; border-radius: 99px; background: #F3F5FA; border: 1px solid var(--line); color: var(--ink-mute); font-size: 12.5px; font-weight: 600; }
+    .ph-date:empty { display: none; }
+
+    @media (max-width: 860px) {
+      .shell { display: block; min-height: 0; }
+      .side { position: static; height: auto; padding: 16px; gap: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .side-label, .side-help { display: none; }
+      .side .admin-tabs { flex-direction: row; overflow-x: auto; gap: 6px; }
+      .side .admin-tab-btn { width: auto; flex: none; white-space: nowrap; }
+      .side-group, .side-sub { display: contents; }
+      .side-sub[hidden] { display: none; }
+      .side-sub-btn { width: auto; flex: none; white-space: nowrap; }
+      .side-out { align-self: flex-start; }
+      .content { padding: 20px 16px 60px; }
+    }
+    @media (max-width: 560px) {
+      .nav-tag { margin-left: 10px; padding-left: 10px; font-size: 13px; }
+      .brand img { height: 28px; }
+      .nav-links { gap: 12px; }
+      .nav-links .nav-back:first-child { display: none; }
+      .content .page-head { padding: 22px 20px; box-shadow: 5px 5px 0 rgba(0, 0, 0, 1); }
+      .content .page-head::after { display: none; }
+      .ph-date { position: static; display: inline-block; margin-bottom: 10px; }
+      .content .page-head .internal-tag { display: flex; width: max-content; }
+    }
   </style>
   <link rel="stylesheet" href="css/mobile.css" media="(max-width: 768px)" />
 </head>
@@ -1998,11 +2046,11 @@
   <!-- NAV -->
   <nav class="nav">
     <div class="nav-inner">
-      <a href="index.html" class="brand"><span class="dot"></span>Kompetenzen / HR Console</a>
-      <div style="display:flex; align-items:center; gap:16px; margin-left:auto;">
-        <a href="index.html" class="nav-back">← Homepage</a>
-        <a href="jobs.html" class="nav-back">Jobs Page →</a>
-        <button type="button" class="nav-back" id="btn-lock-console" onclick="adminSignOut()" style="display:none; background:transparent; border:none; cursor:pointer; font-family:inherit; font-size:inherit;">Lock Console 🔒</button>
+      <a href="index.html" class="brand" aria-label="Kompetenzen home"><img src="kompetenzen%20logo-02.webp" alt="Kompetenzen" width="150" height="36" /></a>
+      <span class="nav-tag">HR Console</span>
+      <div class="nav-links">
+        <a href="index.html" class="nav-back">Homepage</a>
+        <a href="jobs.html" class="nav-back" target="_blank" rel="noopener">Jobs page <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg></a>
       </div>
     </div>
   </nav>
@@ -2043,55 +2091,66 @@
   </div>
 
   <!-- ADMIN MAIN (hidden until gate passes) -->
-  <main class="wrap" id="admin-main" style="display:none;">
-    <div class="page-head">
-      <span class="internal-tag">Internal · HR Portal</span>
-      <h1 style="margin-top:14px;">Kompetenzen HR &amp; Hiring Console</h1>
-      <p>Review candidate applications &amp; download resumes, and post and manage jobs and internships.</p>
-    </div>
+  <main class="console" id="admin-main" style="display:none;">
+    <div class="shell">
+      <aside class="side" aria-label="Console menu">
+        <div class="side-co">
+          <span class="side-av" id="side-av" aria-hidden="true">HR</span>
+          <div>
+            <p class="side-title">HR Console</p>
+            <p class="side-email" id="side-email">Kompetenzen staff</p>
+          </div>
+          <span class="side-badge">Staff access</span>
+        </div>
+        <p class="side-label">Manage</p>
+        <nav class="admin-tabs" aria-label="Console sections">
+          <div class="side-group">
+            <button type="button" class="admin-tab-btn active" aria-current="page" onclick="openListings()" id="tab-btn-applications" aria-expanded="true" aria-controls="listings-sub">
+              <span class="dt-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="9" y1="6" x2="20" y2="6" /><line x1="9" y1="12" x2="20" y2="12" /><line x1="9" y1="18" x2="20" y2="18" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></svg></span>
+              <span class="dt-label">Job listings</span>
+              <span class="tab-badge" id="app-counter-badge" hidden>0</span>
+              <svg class="side-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+            </button>
+            <div class="side-sub" id="listings-sub" role="group" aria-label="Job listings">
+              <button type="button" class="side-sub-btn" data-scope="ours" aria-pressed="true"><span>Our listings</span><span class="tab-badge" id="n-ours">0</span></button>
+              <button type="button" class="side-sub-btn" data-scope="company" aria-pressed="false"><span>Company listings</span><span class="tab-badge" id="n-company">0</span></button>
+            </div>
+          </div>
+          <button type="button" class="admin-tab-btn" onclick="switchAdminTab('enquiries')" id="tab-btn-enquiries">
+            <span class="dt-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg></span>
+            <span class="dt-label">Enquiries</span>
+            <span class="tab-badge" id="enq-counter-badge">0</span>
+          </button>
+          <button type="button" class="admin-tab-btn" onclick="switchAdminTab('jobs')" id="tab-btn-jobs">
+            <span class="dt-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg></span>
+            <span class="dt-label">Post &amp; manage jobs</span>
+          </button>
+          <button type="button" class="admin-tab-btn" onclick="switchAdminTab('companies')" id="tab-btn-companies">
+            <span class="dt-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V7l9-4 9 4v14" /><path d="M9 21v-6h6v6" /><line x1="8" y1="10" x2="8" y2="10.01" /><line x1="12" y1="10" x2="12" y2="10.01" /><line x1="16" y1="10" x2="16" y2="10.01" /></svg></span>
+            <span class="dt-label">Hiring Companies</span>
+            <span class="tab-badge" id="company-counter-badge">0</span>
+          </button>
+          <button type="button" class="admin-tab-btn" onclick="switchAdminTab('staff')" id="tab-btn-staff">
+            <span class="dt-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2.5" /><path d="M5.5 17a3.5 3.5 0 0 1 7 0" /><line x1="15" y1="9" x2="19" y2="9" /><line x1="15" y1="13" x2="19" y2="13" /></svg></span>
+            <span class="dt-label">Our Staff</span>
+            <span class="tab-badge" id="staff-counter-badge">0</span>
+          </button>
+        </nav>
+        <div class="side-help">
+          <b>Quick links</b>
+          <a href="employer.html" target="_blank" rel="noopener">Employer portal <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg></a>
+          <a href="internships.html" target="_blank" rel="noopener">Internships page <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg></a>
+          <a href="our-story.html" target="_blank" rel="noopener">Our Story page <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg></a>
+        </div>
+        <button type="button" class="side-out" id="btn-lock-console" onclick="adminSignOut()" style="display:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>Lock console</button>
+      </aside>
 
-    <!-- TABS -->
-    <div class="admin-tabs">
-      <button type="button" class="admin-tab-btn active" onclick="switchAdminTab('applications')"
-        id="tab-btn-applications">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <polyline points="14 2 14 8 20 8" />
-          <line x1="16" y1="13" x2="8" y2="13" />
-          <line x1="16" y1="17" x2="8" y2="17" />
-        </svg>
-        <span>Candidate Applications &amp; Resumes</span>
-        <span class="tab-badge" id="app-counter-badge">0</span>
-      </button>
-      <button type="button" class="admin-tab-btn" onclick="switchAdminTab('jobs')" id="tab-btn-jobs">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
-          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-        </svg>
-        <span>Post &amp; Manage Jobs &amp; Internships</span>
-      </button>
-      <button type="button" class="admin-tab-btn" onclick="switchAdminTab('companies')" id="tab-btn-companies">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M3 21V7l9-4 9 4v14" />
-          <path d="M9 21v-6h6v6" />
-          <line x1="8" y1="10" x2="8" y2="10.01" />
-          <line x1="12" y1="10" x2="12" y2="10.01" />
-          <line x1="16" y1="10" x2="16" y2="10.01" />
-        </svg>
-        <span>Hiring Companies</span>
-        <span class="tab-badge" id="company-counter-badge">0</span>
-      </button>
-      <button type="button" class="admin-tab-btn" onclick="switchAdminTab('staff')" id="tab-btn-staff">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="4" width="18" height="16" rx="2" />
-          <circle cx="9" cy="10" r="2.5" />
-          <path d="M5.5 17a3.5 3.5 0 0 1 7 0" />
-          <line x1="15" y1="9" x2="19" y2="9" />
-          <line x1="15" y1="13" x2="19" y2="13" />
-        </svg>
-        <span>Our Staff</span>
-        <span class="tab-badge" id="staff-counter-badge">0</span>
-      </button>
+      <div class="content">
+    <div class="page-head">
+      <span class="ph-date" id="ph-date"></span>
+      <span class="internal-tag">Internal · HR Portal</span>
+      <h1>Kompetenzen HR &amp; Hiring Console</h1>
+      <p>Review candidate applications and download resumes, post and manage jobs and internships, approve hiring companies and keep the staff list up to date.</p>
     </div>
 
     <!-- ========================================== -->
@@ -2173,7 +2232,7 @@
       <div id="apps-loading" style="display:none; text-align:center; padding:40px; color:var(--ink-mute);">Loading
         candidate applications...</div>
 
-      <div class="req-box">
+      <div class="req-box apps-tabs-box">
         <input type="hidden" id="matching-status" value="matched" />
         <nav class="applicant-sections" aria-label="Applicant sections">
           <button type="button" data-applicant-section="matched" aria-pressed="true" onclick="selectApplicantSection('matched')">Matched applicants <span id="matched-section-count">0</span></button>
@@ -2192,7 +2251,7 @@
         <p style="font-size:13px; color:var(--ink-mute); margin-top:4px;">No applicants are available in this view. Choose All applicants to review every application for this job, including applicants needing information or awaiting matching.</p>
       </div>
 
-      <div id="apps-container"></div><div class="req-box"><button id="matching-prev" type="button" onclick="loadMatchingPage(matchingOffset-25)">Previous</button> <span id="matching-page" aria-live="polite"></span> <button id="matching-next" type="button" onclick="loadMatchingPage(matchingOffset+25)">Next</button></div>
+      <div id="apps-container"></div><div class="apps-pager"><button id="matching-prev" class="pager-btn" type="button" onclick="loadMatchingPage(matchingOffset-25)">← Previous</button> <span id="matching-page" aria-live="polite"></span> <button id="matching-next" class="pager-btn" type="button" onclick="loadMatchingPage(matchingOffset+25)">Next →</button></div>
 
       </div>
     </div>
@@ -2200,23 +2259,54 @@
     <!-- ========================================== -->
     <!-- PANEL 2: POST & MANAGE JOBS                -->
     <!-- ========================================== -->
+    <!-- ========================================== -->
+    <!-- PANEL: ENQUIRIES FROM THE SITE'S FORMS      -->
+    <!-- ========================================== -->
+    <div id="panel-enquiries" class="admin-tab-panel">
+      <section class="admin-card">
+        <div class="list-head">
+          <div>
+            <h2>Enquiries from the website</h2>
+            <p class="enq-sub">Every form people send from the site, newest first: career consultation bookings, course enrolments, Design Your Future seats and GenAI course enquiries. Tap a number to chat on WhatsApp.</p>
+          </div>
+          <div class="enq-actions">
+            <button type="button" class="btn-secondary" id="enq-refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" /><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" /></svg><span>Refresh</span></button>
+            <button type="button" class="btn-secondary" id="enq-download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg><span>Download Excel</span></button>
+          </div>
+        </div>
+        <div class="enq-tabs" id="enq-tabs" role="group" aria-label="Forms"></div>
+        <div class="enq-tools">
+          <input id="enq-search" type="search" placeholder="Search name, phone, email or course" aria-label="Search enquiries" />
+          <select id="enq-follow" aria-label="Follow-up status">
+            <option value="">All follow-ups</option>
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="converted">Converted</option>
+            <option value="not_interested">Not interested</option>
+          </select>
+          <span class="enq-summary" id="enq-summary" role="status"></span>
+        </div>
+        <p class="enq-note" id="enq-note" hidden></p>
+        <div class="sheet-wrap" id="enq-sheet" hidden></div>
+        <div id="enq-empty" class="list-empty" style="display:none;"></div>
+        <div class="enq-more"><button type="button" class="btn-secondary" id="enq-more" hidden>Show more</button></div>
+      </section>
+    </div>
+
     <div id="panel-jobs" class="admin-tab-panel">
       <!-- FORM -->
       <section class="admin-card">
         <h2 id="job-form-title">Post an Opening (Job or Internship)</h2>
         <form class="form-grid" id="job-form" novalidate>
-          <!-- OPPORTUNITY TYPE SELECTOR -->
-          <div class="opportunity-type-container" style="grid-column: 1 / -1;">
-            <span class="opp-type-label">Select Opportunity Type <span class="req">*</span></span>
-            <div class="opp-type-pills">
-              <button type="button" class="opp-type-pill active" id="pill-opp-job" onclick="setAdminOpportunityType('job')">
-                💼 Full-Time / Regular Job
-              </button>
-              <button type="button" class="opp-type-pill opp-internship" id="pill-opp-internship" onclick="setAdminOpportunityType('internship')">
-                🎓 Internship
-              </button>
+          <!-- OPPORTUNITY TYPE: job or internship (changes the labels and types below) -->
+          <div class="form-row opp-type-row">
+            <div class="field">
+              <label for="f-opportunity-type">Opportunity type <span class="req">*</span></label>
+              <select id="f-opportunity-type" name="opportunityType" onchange="setAdminOpportunityType(this.value)">
+                <option value="job">💼 Job (full-time / regular)</option>
+                <option value="internship">🎓 Internship</option>
+              </select>
             </div>
-            <input type="hidden" name="opportunityType" id="f-opportunity-type" value="job" />
           </div>
 
           <div class="form-row">
@@ -2255,8 +2345,8 @@
               </select>
             </div>
             <div class="field">
-              <label for="f-experience" id="lbl-experience">Experience range</label>
-              <input id="f-experience" name="experience" type="text" placeholder="e.g. 1–3 Years" />
+              <label for="f-experience" id="lbl-experience">Duration</label>
+              <input id="f-experience" name="experience" type="text" placeholder="e.g. 3–6 months" />
             </div>
             <div class="field">
               <label for="f-salary" id="lbl-salary">Salary range</label>
@@ -2289,14 +2379,10 @@
             <textarea id="f-about-company" name="aboutCompany"
               placeholder="Brief overview of the hiring company, culture, and achievements..."></textarea>
           </div>
+          <!-- One form: what is picked here is both what the listing shows and what applicants are scored on -->
           <fieldset class="req-box hide-on-direct mc-box">
-            <legend>Automatic applicant filtering</legend>
-            <label class="mc-switch">
-              <input type="checkbox" id="enable-matching" />
-              <span class="mc-switch-track" aria-hidden="true"></span>
-              <span class="mc-switch-text"><strong>Enable eligibility checks and ranking</strong>
-                <small>Screen out applicants who miss essential requirements and rank the rest by job fit.</small></span>
-            </label>
+            <legend>Who you're looking for</legend>
+            <p class="req-box-hint">The skills here appear on the listing, and every applicant is scored out of 100 against them, their course and their experience.</p>
             <div id="matching-config"></div>
           </fieldset>
           <!-- APPLICATION FORM REQUIREMENTS (jobs and internships) -->
@@ -2444,8 +2530,12 @@
       </section>
     </div>
 
+      </div><!-- /content -->
+    </div><!-- /shell -->
   </main>
 
+  <!-- Enquiries from the site's forms (the staff gate loads them after sign-in) -->
+  <script src="js/admin-enquiries.js"></script>
   <!-- Staff login (shared with the other staff console) -->
   <script src="js/staff-gate.js"></script>
   <script>
@@ -2469,6 +2559,16 @@
     let selectedJobId = null; // null = jobs list; a job id or OTHER_APPS = that job's applicants
     const OTHER_APPS = '__other__';
     let jobsOverviewType = 'job'; // 'job' | 'internship' | 'other'
+    let listingScope = 'ours'; // 'ours': posted by our HR team; 'company': posted through the employer portal
+
+    window.setListingScope = function (scope) {
+      listingScope = scope === 'company' ? 'company' : 'ours';
+      if (listingScope === 'company' && jobsOverviewType === 'other') jobsOverviewType = 'job';
+      if (typeof document.querySelectorAll === 'function') {
+        document.querySelectorAll('.side-sub-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scope === listingScope)));
+      }
+      if (selectedJobId) window.showJobsList(); else renderJobsOverview();
+    };
 
     window.setJobsOverviewType = function (type) {
       jobsOverviewType = type;
@@ -2500,26 +2600,41 @@
       const latest = apps => apps.reduce((max, a) => (a.createdAt && a.createdAt > max ? a.createdAt : max), '');
       const fmt = iso => new Date(iso).toLocaleDateString('en-IN', { dateStyle: 'medium' });
 
+      // One number with its label; "…" while scoring, "–" when the analysis failed (the title says why).
+      const stat = (n, label, cls, why) => `<span class="job-pick-stat ${cls}${n === 0 || typeof n === 'string' ? ' zero' : ''}"${why ? ` title="${escapeHtml(why)}"` : ''}><b>${n}</b><small>${label}</small></span>`;
       const card = job => {
-          const apps = { length: job.applicantCount || 0 };
+          const count = job.applicantCount || 0;
           const intern = isInternshipListing(job);
-          const last = '';
           const meta = [job.company, job.location].filter(Boolean).join(' · ');
+          const pending = job.automaticState === 'pending', failed = job.automaticState === 'error';
+          const why = pending ? 'Scoring automatically…' : failed ? 'Analysis unavailable — retrying automatically' : '';
+          const scored = n => (pending ? '…' : failed ? '–' : (n || 0));
+          // Only company listings are held back: paused by the company, or the company is not approved.
+          const hidden = job.employer_id && job.paused ? 'Paused by the company' : job.employer_id && job.held ? 'Hidden: company not approved' : '';
           return `
-            <button type="button" class="job-pick-card" onclick="openJobApplicants('${escapeHtml(String(job.id))}')">
-              <span class="job-pick-type ${intern ? 'is-intern' : ''}">${intern ? '🎓 Internship' : '💼 Job'}${job.isDirectLink ? ' · Direct link' : ''}</span>
-              <span class="job-pick-title">${escapeHtml(job.title || 'Untitled listing')}</span>
-              ${meta ? `<span class="job-pick-meta">${escapeHtml(meta)}</span>` : ''}
-              <span class="job-pick-foot">
-                <span class="job-pick-count">${apps.length}<small>applicant${apps.length === 1 ? '' : 's'}${last ? ' · latest ' + escapeHtml(fmt(last)) : ''}</small></span>
-                <span class="job-pick-cta">${job.automaticState === 'pending' ? 'Scoring automatically…' : job.automaticState === 'error' ? 'Analysis unavailable — retrying automatically' : (job.matchedCount || 0) + ' matched · ' + (job.needsInformationCount || 0) + ' need information →'}</span>
+            <button type="button" class="job-pick-card${intern ? ' is-intern' : ''}" onclick="openJobApplicants('${escapeHtml(String(job.id))}')">
+              <span class="job-pick-main">
+                <span class="job-pick-title">${escapeHtml(job.title || 'Untitled listing')}<span class="job-pick-type ${intern ? 'is-intern' : ''}">${intern ? '🎓 Internship' : '💼 Job'}${job.isDirectLink ? ' · Direct link' : ''}</span>${hidden ? `<span class="job-pick-type is-held">${hidden}</span>` : ''}</span>
+                ${meta ? `<span class="job-pick-meta">${escapeHtml(meta)}</span>` : ''}
               </span>
+              <span class="job-pick-stats">
+                ${stat(count, count === 1 ? 'Applicant' : 'Applicants', '')}
+                ${stat(scored(job.matchedCount), 'Matched', 'match', why)}
+                ${stat(scored(job.needsInformationCount), 'Need information', 'warn', why)}
+              </span>
+              <span class="job-pick-cta">${pending ? 'Scoring…' : 'View applicants →'}</span>
             </button>`;
       };
-      const shown = hrJobs.filter(j => !q || [j.title, j.company, j.location].join(' ').toLowerCase().includes(q));
+      // Our HR team's listings have no employer; companies post theirs through the employer portal.
+      const inScope = j => (listingScope === 'company') === !!j.employer_id;
+      const shown = hrJobs.filter(j => inScope(j) && (!q || [j.title, j.company, j.location].join(' ').toLowerCase().includes(q)));
       const jobs = shown.filter(j => !isInternshipListing(j));
       const internships = shown.filter(isInternshipListing);
-      const other = { length: overviewOther };
+      // Applications not linked to any listing are ours to handle.
+      const other = { length: listingScope === 'ours' ? overviewOther : 0 };
+      const ourCount = hrJobs.filter(j => !j.employer_id).length, companyCount = hrJobs.length - ourCount;
+      const setCount = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = String(n); };
+      setCount('n-ours', ourCount); setCount('n-company', companyCount);
       if (jobsOverviewType === 'other' && !other.length) jobsOverviewType = 'job';
 
       const pill = (type, label, count) => `
@@ -2535,26 +2650,35 @@
 
       let html = '';
       if (jobsOverviewType === 'other') {
-        html = `
+        html = `<div class="job-pick-grid">
           <button type="button" class="job-pick-card is-other" onclick="openJobApplicants('${OTHER_APPS}')">
-            <span class="job-pick-type is-other">📥 Not linked to a listing</span>
-            <span class="job-pick-title">Other applications</span>
-            <span class="job-pick-meta">Quick applies and applications to removed listings</span>
-            <span class="job-pick-foot">
-              <span class="job-pick-count">${other.length}<small>applicant${other.length === 1 ? '' : 's'}</small></span>
-              <span class="job-pick-cta">View applicants →</span>
+            <span class="job-pick-main">
+              <span class="job-pick-title">Other applications<span class="job-pick-type is-other">📥 Not linked to a listing</span></span>
+              <span class="job-pick-meta">Quick applies and applications to removed listings</span>
             </span>
-          </button>`;
+            <span class="job-pick-stats">${stat(other.length, other.length === 1 ? 'Applicant' : 'Applicants', '')}</span>
+            <span class="job-pick-cta">View applicants →</span>
+          </button></div>`;
       } else {
         const list = jobsOverviewType === 'internship' ? internships : jobs;
-        html = list.map(card).join('');
+        const plural = jobsOverviewType === 'internship' ? 'internships' : 'jobs';
+        const company = listingScope === 'company';
+        const none = q ? `No ${plural} match your search.`
+          : company ? `No hiring company has posted ${plural} yet.`
+          : `No ${plural} listed yet. Post one in the <strong>Post &amp; manage jobs</strong> tab.`;
+        html = `
+          <section class="job-pick-section ${company ? 'is-company' : 'is-ours'}">
+            <div class="job-pick-head"><h3>${company ? 'Company listings' : 'Our listings'} <span>${list.length}</span></h3>
+              <p>${company ? 'Posted by hiring companies through the employer portal.' : 'Posted by the Kompetenzen HR team.'}</p></div>
+            ${list.length ? `<div class="job-pick-grid">${list.map(card).join('')}</div>` : `<div class="job-pick-none">${none}</div>`}
+          </section>`;
       }
 
       const noun = jobsOverviewType === 'internship' ? 'internships' : 'jobs';
-      const empty = q ? `No ${noun} match your search.` : `No ${noun} listed yet. Post one in the <strong>Post &amp; Manage Jobs</strong> tab.`;
-      grid.innerHTML = toggle + (html ? `<div class="job-pick-grid">${html}</div>` : `<div class="job-pick-empty">${empty}</div>`);
+      const empty = q ? `No ${noun} match your search.` : `No ${noun} listed yet. Post one in the <strong>Post &amp; manage jobs</strong> tab.`;
+      grid.innerHTML = toggle + (html || `<div class="job-pick-empty">${empty}</div>`);
       if (summary) {
-        summary.textContent = `${hrJobs.length} listing${hrJobs.length === 1 ? '' : 's'} · ${overviewTotal} applicant${overviewTotal === 1 ? '' : 's'} in total. Click a job to see who applied.`;
+        summary.textContent = `${ourCount} listing${ourCount === 1 ? '' : 's'} by our team · ${companyCount} by hiring compan${companyCount === 1 ? 'y' : 'ies'} · ${overviewTotal} applicant${overviewTotal === 1 ? '' : 's'} in total. Click a job to see who applied.`;
       }
     };
 
@@ -2590,13 +2714,13 @@
 
     // Tab switcher
     window.switchAdminTab = function (tabId) {
-      document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => { btn.classList.remove('active'); btn.removeAttribute('aria-current'); });
       document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.remove('active'));
 
       const activeBtn = document.getElementById(`tab-btn-${tabId}`);
       const activePanel = document.getElementById(`panel-${tabId}`);
 
-      if (activeBtn) activeBtn.classList.add('active');
+      if (activeBtn) { activeBtn.classList.add('active'); activeBtn.setAttribute('aria-current', 'page'); }
       if (activePanel) activePanel.classList.add('active');
 
       if (document.getElementById('admin-main').style.display === 'none') return;
@@ -2604,6 +2728,7 @@
         loadApplicationsList();
       }
       if (tabId === 'companies' && window.loadCompanies) window.loadCompanies();
+      if (tabId === 'enquiries' && window.renderLeads) window.renderLeads();
 
       try {
         if (history.replaceState) {
@@ -2611,6 +2736,25 @@
         }
       } catch (e) {}
     };
+
+    // Job listings in the sidebar: the row opens the section (or, when it is open, folds the dropdown);
+    // Our listings / Company listings choose which group is shown.
+    function setListingsOpen(open) {
+      const btn = document.getElementById('tab-btn-applications'), sub = document.getElementById('listings-sub');
+      if (!btn || !sub) return;
+      btn.setAttribute('aria-expanded', String(open));
+      sub.hidden = !open;
+    }
+    window.openListings = function () {
+      const btn = document.getElementById('tab-btn-applications');
+      if (btn.classList.contains('active')) { setListingsOpen(btn.getAttribute('aria-expanded') !== 'true'); return; }
+      window.switchAdminTab('applications');
+      setListingsOpen(true);
+    };
+    document.querySelectorAll('.side-sub-btn').forEach(b => b.addEventListener('click', () => {
+      if (!document.getElementById('tab-btn-applications').classList.contains('active')) window.switchAdminTab('applications');
+      window.setListingScope(b.dataset.scope);
+    }));
 
     // Fetch fresh staff-only data and start every job's review without opening cards.
     window.loadApplicationsList = async function ({background = false} = {}) {
@@ -2766,15 +2910,19 @@
         if (!detailContainer) {
           const result = app.ai_review || LocalApplicantAI.review(app);
           const scored = typeof result.score === 'number' && Number.isFinite(result.score);
-          return `<article class="app-card app-compact">
-            <div class="app-candidate-title"><div class="app-candidate-avatar">${escapeHtml((app.name || 'C')[0].toUpperCase())}</div>
-              <div><h3 class="app-candidate-name">${escapeHtml(app.name || 'Candidate')}</h3>
-                <div class="app-date">${escapeHtml(app.degree || 'Qualification not provided')} · ${escapeHtml(formattedDate)}</div>
-                <div class="app-date">${escapeHtml(result.label)}</div><div class="app-date">${escapeHtml(result.explanation)}</div></div>
+          // One slim row: who, the verdict and why (one line; the full reason on hover), the score, the way in.
+          const tone = { matched: 'is-matched', needs_information: 'is-info', not_matched: 'is-not' }[result.status] || '';
+          const why = result.explanation || '';
+          return `<article class="app-card app-compact app-row ${tone}">
+            <div class="app-candidate-avatar">${escapeHtml((app.name || 'C')[0].toUpperCase())}</div>
+            <div class="app-row-main">
+              <div class="app-row-top"><h3 class="app-candidate-name">${escapeHtml(app.name || 'Candidate')}</h3>${result.label ? `<span class="app-verdict ${tone}">${escapeHtml(result.label)}</span>` : ''}</div>
+              <div class="app-date">${escapeHtml(app.degree || 'Qualification not provided')} · ${escapeHtml(formattedDate)}</div>
+              ${why ? `<div class="app-row-why" title="${escapeHtml(why)}">${escapeHtml(why)}</div>` : ''}
             </div>
-            <div class="app-compact-actions"><div class="app-match-percent"><strong>${scored ? result.score + '/100' : 'Review needed'}</strong><span>Keyword match</span></div>
-              <button type="button" class="btn-secondary" data-view-app="${escapeHtml(String(app.id))}">View details</button>
-            </div></article>`;
+            <div class="app-match-percent ${tone}"><strong>${scored ? result.score + '/100' : 'Review needed'}</strong><span>Keyword match</span></div>
+            <button type="button" class="btn-secondary app-row-btn" data-view-app="${escapeHtml(String(app.id))}">View details</button>
+          </article>`;
         }
 
         // Highlight matching skills
@@ -3107,6 +3255,20 @@
       let currentOppType = 'job';
       let currentAdminDraftsFilter = 'all';
       let editingJob = null; // the published listing open in the form, or null when posting a new one
+      let keepExperience = ''; // an older job's own experience wording, kept until its months are set
+
+      // Job title suggestions as staff type: common titles plus the titles of listings already posted,
+      // for the kind being posted (none for a direct link to a careers page).
+      if (window.JobTitleSuggest && titleInput) {
+        JobTitleSuggest.attach(titleInput, {
+          titles: () => {
+            if (isDirectCheckbox && isDirectCheckbox.checked) return [];
+            const internship = currentOppType === 'internship';
+            return JobTitleSuggest.titlesFor(internship ? 'internship' : 'job')
+              .concat(hrJobs.filter(j => isInternshipJob(j) === internship).map(j => j.title));
+          }
+        });
+      }
 
       const categoryLabels = { tech: 'Tech', hr: 'HR & Management', sales: 'Sales' };
       const typeLabels = {
@@ -3138,20 +3300,9 @@
 
       window.setAdminOpportunityType = function (type) {
         currentOppType = type;
-        const hiddenInput = document.getElementById('f-opportunity-type');
-        if (hiddenInput) hiddenInput.value = type;
-
-        const pillJob = document.getElementById('pill-opp-job');
-        const pillIntern = document.getElementById('pill-opp-internship');
-        if (pillJob && pillIntern) {
-          if (type === 'internship') {
-            pillJob.classList.remove('active');
-            pillIntern.classList.add('active');
-          } else {
-            pillJob.classList.add('active');
-            pillIntern.classList.remove('active');
-          }
-        }
+        // Keep the dropdown in step when this is called from code (editing a saved listing, clearing the form).
+        const typeInput = document.getElementById('f-opportunity-type');
+        if (typeInput && typeInput.value !== type) typeInput.value = type;
 
         const typeSelect = document.getElementById('f-type');
         const expLabel = document.getElementById('lbl-experience') || document.querySelector('label[for="f-experience"]');
@@ -3165,8 +3316,9 @@
         if (type === 'internship') {
           if (titleLabel) titleLabel.innerHTML = isDirectCheckbox.checked ? 'Portal / Page Title <span class="req">*</span>' : 'Internship title <span class="req">*</span>';
           if (titleInput) titleInput.placeholder = isDirectCheckbox.checked ? 'e.g. Internship Portal or Student Opportunities' : 'e.g. Full Stack Developer Intern / HR Operations Intern';
-          if (expLabel) expLabel.textContent = 'Duration / Eligibility';
-          if (expInput) expInput.placeholder = 'e.g. 3–6 Months (Freshers / Students)';
+          if (expLabel) expLabel.textContent = 'Duration';
+          if (expInput) expInput.placeholder = 'e.g. 3–6 months';
+          if (expInput) expInput.closest('.field').style.display = '';
           if (salLabel) salLabel.textContent = 'Stipend / Allowance';
           if (salInput) salInput.placeholder = 'e.g. ₹15,000 / month (or Unpaid / Certificate)';
           if (descInput) descInput.placeholder = 'Overview of the internship, mentor guidance, project exposure, and learning objectives...';
@@ -3184,8 +3336,8 @@
         } else {
           if (titleLabel) titleLabel.innerHTML = isDirectCheckbox.checked ? 'Portal / Page Title <span class="req">*</span>' : 'Job title <span class="req">*</span>';
           if (titleInput) titleInput.placeholder = isDirectCheckbox.checked ? 'e.g. Careers Portal or Global Careers' : 'e.g. Backend Engineer';
-          if (expLabel) expLabel.textContent = 'Experience range';
-          if (expInput) expInput.placeholder = 'e.g. 1–3 Years';
+          // A job's experience line is built from the months under "Who you're looking for".
+          if (expInput) expInput.closest('.field').style.display = 'none';
           if (salLabel) salLabel.textContent = 'Salary range';
           if (salInput) salInput.placeholder = 'e.g. ₹4L – ₹8L / year';
           if (descInput) descInput.placeholder = 'Brief summary of the role, team context, and main objectives...';
@@ -3227,6 +3379,8 @@
       }
 
       isDirectCheckbox.addEventListener('change', handleDirectToggle);
+      // Labels and the experience field for the starting opportunity type (a job's experience line comes from its months).
+      window.setAdminOpportunityType(document.getElementById('f-opportunity-type').value || 'job');
 
       async function loadJobs() {
         if (typeof isSupabaseConfigured === 'function' && isSupabaseConfigured()) {
@@ -3568,8 +3722,11 @@
         setField('reqResume', req.resume);
         setField('reqAvailability', req.availability); setField('reqSalary', req.salary);
         setField('reqQuestions', Array.isArray(req.questions) ? req.questions.join('\n') : '');
-        document.getElementById('enable-matching').checked = !!req.matching;
-        ApplicantMatching.mount(document.getElementById('matching-config'), req.matching);
+        // Skills an older listing only had on its free-text line show up ticked, so nothing is lost on save,
+        // and a job without experience months keeps its own experience wording until months are set.
+        ApplicantMatching.mount(document.getElementById('matching-config'), ApplicantMatching.withListedSkills(req.matching, job.skills));
+        const months = req.matching || {};
+        keepExperience = !isInternshipJob(job) && !(Number(months.minimumMonths) || Number(months.preferredMonths)) ? (job.experience || '') : '';
         // An expired listing keeps its past date unless HR picks a new one
         expiresInput.min = job.expiresOn && job.expiresOn < todayInIndia() ? job.expiresOn : todayInIndia();
         formTitle.textContent = 'Edit listing: ' + job.title;
@@ -3583,6 +3740,7 @@
 
       function stopEditing() {
         editingJob = null;
+        keepExperience = '';
         form.reset();
         window.setAdminOpportunityType('job');
         handleDirectToggle();
@@ -3668,7 +3826,6 @@
         data.createdAt = new Date().toISOString();
         // The form has no apply-link field, so an edited listing keeps the link it was saved with
         data.applyUrl = data.applyUrl || (editingJob ? editingJob.applyUrl : '') || '';
-        data.skills = data.skills || (editingJob ? editingJob.skills : '') || '';
         data.opportunityType = currentOppType;
         const keepsOldExpiry = editingJob && data.expiresOn === editingJob.expiresOn;
         if (data.expiresOn && data.expiresOn < todayInIndia() && !keepsOldExpiry) { alert('The expiry date cannot be in the past.'); return; }
@@ -3681,9 +3838,13 @@
           skills: false, portfolio: false, salary: data.reqSalary === 'on',
           location: false, questions
         } : {};
-        if (!data.isDirectLink && document.getElementById('enable-matching').checked) {
-          try { data.applicationRequirements.matching = ApplicantMatching.read(document.getElementById('matching-config')); }
+        if (!data.isDirectLink) {
+          const criteria = document.getElementById('matching-config');
+          try { data.applicationRequirements.matching = ApplicantMatching.read(criteria); }
           catch (error) { alert(error.message); return; }
+          // What the listing shows is what applicants are scored on.
+          data.skills = ApplicantMatching.skillsLine(criteria);
+          if (currentOppType !== 'internship') data.experience = ApplicantMatching.experienceText(data.applicationRequirements.matching, keepExperience);
         }
         ['reqResume', 'reqCollege', 'reqAvailability', 'reqSkills', 'reqSalary', 'reqQuestions'].forEach(k => delete data[k]);
         if (!data.jobType) {
@@ -4078,14 +4239,28 @@
     // The staff gate calls this after sign-in; it loads the published staff list.
     window.reloadAdminContent = function () {
       if (window.loadStaff) window.loadStaff();
+      showConsoleUser();
     };
+
+    // Sidebar: who is signed in (the staff gate has already checked the account).
+    async function showConsoleUser() {
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        const email = (data && data.session && data.session.user && data.session.user.email) || '';
+        if (!email) return;
+        document.getElementById('side-email').textContent = email;
+        document.getElementById('side-av').textContent = email.charAt(0).toUpperCase();
+      } catch (e) { /* keep the default label */ }
+    }
     document.addEventListener('DOMContentLoaded', () => {
       // Data loading is driven by the staff gate's own session check now; the
       // old sessionStorage flag could be set by hand to trigger these loads.
 
       // Check URL hash for direct tab navigation (e.g. admin.html#jobs)
       const hash = (window.location.hash || '').replace('#', '');
-      if (hash && ['applications', 'jobs', 'staff'].includes(hash)) {
+      const date = document.getElementById('ph-date');
+      if (date) date.textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+      if (hash && ['applications', 'enquiries', 'jobs', 'companies', 'staff'].includes(hash)) {
         if (typeof window.switchAdminTab === 'function') {
           window.switchAdminTab(hash);
         }

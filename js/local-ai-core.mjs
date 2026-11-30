@@ -90,7 +90,7 @@ export async function scoreProfile(rules, evidence, embed) {
     reviewRequired: true };
 }
 
-function relevantMonths(rules,evidence) {
+export function relevantMonths(rules,evidence) {
   const n = evidence.relevantMonths;
   return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 600 &&
     evidence.experienceScope === rules.experienceScope ? n : null;

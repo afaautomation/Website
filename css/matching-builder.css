@@ -1,111 +1,19 @@
-/* Screening-rules builder (js/applicant-matching.js). Pages that use it define the colour variables:
+/* "Who you're looking for" in the job form (js/applicant-matching.js). Pages that use it define the colour variables:
    --blue --blue-soft --ink --ink-2 --ink-mute --line --line-soft --paper. admin.html carries its own copy. */
-    /* AUTOMATIC APPLICANT FILTERING (js/applicant-matching.js) */
     .mc-box {
       padding: 18px 20px;
     }
 
-    .mc-box:has(#enable-matching:not(:checked)) #matching-config {
-      display: none;
-    }
-
-    .mc-switch {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      cursor: pointer;
-    }
-
-    .mc-switch input {
-      position: absolute;
-      opacity: 0;
-      width: 1px;
-      height: 1px;
-    }
-
-    .mc-switch-track {
-      flex: none;
-      position: relative;
-      width: 44px;
-      height: 24px;
-      border-radius: 999px;
-      background: rgba(10, 21, 48, 0.18);
-      transition: background 0.2s;
-    }
-
-    .mc-switch-track::after {
-      content: '';
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-      transition: transform 0.2s;
-    }
-
-    .mc-switch input:checked + .mc-switch-track {
-      background: var(--blue);
-    }
-
-    .mc-switch input:checked + .mc-switch-track::after {
-      transform: translateX(20px);
-    }
-
-    .mc-switch input:focus-visible + .mc-switch-track {
-      box-shadow: 0 0 0 3px rgba(25, 71, 255, 0.25);
-    }
-
-    .mc-switch-text strong {
-      display: block;
-      font-size: 14.5px;
-      color: var(--ink);
-    }
-
-    .mc-switch-text small {
-      display: block;
-      font-size: 12.5px;
-      color: var(--ink-mute);
-      margin-top: 2px;
-    }
-
+    /* The criteria are groups of the job form itself: no boxes, a thin rule between groups */
     .mc {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      margin-top: 18px;
+      gap: 20px;
     }
 
-    .mc-howto {
-      border: 1px solid rgba(25, 71, 255, 0.18);
-      background: var(--blue-soft);
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 13px;
-      color: var(--ink-2);
-    }
-
-    .mc-howto summary {
-      cursor: pointer;
-      font-weight: 700;
-      color: var(--blue);
-    }
-
-    .mc-howto ol {
-      margin: 10px 0 2px 18px;
-      display: grid;
-      gap: 6px;
-      line-height: 1.5;
-    }
-
-    .mc-section {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 18px 20px 20px;
-      box-shadow: 0 1px 2px rgba(10, 21, 48, 0.04);
+    .mc-section + .mc-section {
+      padding-top: 20px;
+      border-top: 1px solid var(--line-soft);
     }
 
     .mc-section-head {
@@ -113,9 +21,37 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--line-soft);
+      margin-bottom: 12px;
+    }
+
+    .mc-collapsible > .mc-section-head {
+      cursor: pointer;
+      list-style: none;
+      margin-bottom: 0;
+    }
+
+    .mc-collapsible > .mc-section-head::-webkit-details-marker {
+      display: none;
+    }
+
+    .mc-collapsible > .mc-section-head .mc-section-title::after {
+      content: '';
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin: 0 0 3px 10px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(-45deg);
+      transition: transform 0.2s;
+    }
+
+    .mc-collapsible[open] > .mc-section-head {
+      margin-bottom: 12px;
+    }
+
+    .mc-collapsible[open] > .mc-section-head .mc-section-title::after {
+      transform: rotate(45deg);
     }
 
     .mc-section-title {
@@ -235,13 +171,12 @@
     }
 
     /* Controls appear only once the skill is ticked */
-    /* Requirement dropdown + importance: they share a line when the card is wide enough,
-       otherwise importance wraps below so "Preferred" / "Essential" stays readable */
+    /* Preferred | Essential toggle on its own line, star importance below it */
     .mc .mc-skill-controls {
       display: none;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       padding: 10px 14px 12px;
       border-top: 1px solid var(--line-soft);
     }
@@ -250,30 +185,57 @@
       display: flex;
     }
 
-    .mc .mc-skill-controls select {
-      flex: 1 1 104px;
-      min-width: 104px;
+    .mc .mc-kind {
+      display: flex;
+      flex: 1 1 100%;
+      gap: 3px;
+      padding: 3px;
+      background: var(--line-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
     }
 
-    .mc .mc-skill-controls select,
-    .mc .mc-importance input {
-      width: 100%;
-      min-height: 34px;
+    .mc .mc-kind-option {
+      flex: 1;
+      min-height: 30px;
+      margin: 0;
+      padding: 5px 8px;
       font: inherit;
       font-size: 12.5px;
       font-weight: 600;
+      color: var(--ink-mute);
+      background: none;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mc .mc-kind-option:hover {
       color: var(--ink);
       background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 6px 8px;
+    }
+
+    .mc .mc-kind-option[aria-checked="true"] {
+      color: #fff;
+      background: var(--blue);
+      font-weight: 700;
+    }
+
+    .mc .mc-kind-option[data-value="essential"][aria-checked="true"] {
+      background: #7C3AED;
+    }
+
+    .mc .mc-kind-option:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
     }
 
     .mc .mc-importance {
       display: flex;
       margin: 0;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
@@ -281,20 +243,52 @@
       color: var(--ink-mute);
     }
 
-    .mc .mc-importance input {
-      width: 64px;
+    /* 1–5 star rating. Hovering previews the rating under the pointer.
+       No gap between stars, so the pointer is always over a star while inside the group. */
+    .mc .mc-stars {
+      display: inline-flex;
+    }
+
+    .mc .mc-star {
+      display: inline-flex;
+      padding: 3px;
+      margin: 0;
+      background: none;
+      border: 0;
+      border-radius: 6px;
+      color: #C3CAD6;
+      cursor: pointer;
+      transition: color 0.15s, transform 0.15s;
+    }
+
+    .mc .mc-star svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .mc .mc-star.is-lit,
+    .mc .mc-stars:hover .mc-star {
+      color: #F59E0B;
+    }
+
+    .mc .mc-stars:hover .mc-star:hover ~ .mc-star {
+      color: #C3CAD6;
+    }
+
+    .mc .mc-star:hover {
+      transform: scale(1.15);
+    }
+
+    .mc .mc-star:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
     }
 
     .mc-skill-controls :disabled {
       opacity: 0.45;
       cursor: not-allowed;
-    }
-
-    .mc-skill-controls select:focus,
-    .mc-importance input:focus {
-      outline: none;
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(25, 71, 255, 0.12);
     }
 
     /* "Add more" row under each skill list */

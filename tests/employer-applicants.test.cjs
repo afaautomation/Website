@@ -62,6 +62,13 @@ test('companies see only their own applicants, with score filters, contact detai
     const seventh = fs.readFileSync('migrations/20261130_employer_pause_listings.sql', 'utf8');
     await db.exec(seventh);
     await db.exec(seventh);
+    // The notification outbox (preferences, queue, enqueue_notification) from the notifications migration.
+    const outbox = fs.readFileSync('migrations/20261015_notifications.sql', 'utf8');
+    await db.exec(outbox.slice(outbox.indexOf('create table if not exists public.notification_preferences'),
+      outbox.indexOf('alter table public.job_applications add column if not exists hr_status')));
+    const eighth = fs.readFileSync('migrations/20261201_employer_status_notifications.sql', 'utf8');
+    await db.exec(eighth);
+    await db.exec(eighth);
     await db.exec(`grant select on storage.objects to authenticated;
       insert into auth.users values ('${A}','a@acme.in',now(),null), ('${B}','b@beta.in',now(),null),
         ('${U1}','priya@mail.in',now(),null), ('${U2}','rahul@mail.in',now(),null), ('${ADM}','admin@k.in',now(),null);`);
@@ -146,7 +153,7 @@ test('companies see only their own applicants, with score filters, contact detai
     await fails(db.query(`select public.employer_set_applicant_status($1,'shortlisted')`, [priya]), /Applicant not found/);
     assert.equal((await db.query('select * from public.job_applications')).rows.length, 0, 'no direct table access');
 
-    // Shortlisting is only a label for the company's own workflow.
+    // Moving applicants through the hiring steps (older pages call it without the notify flag).
     await as(A);
     await fails(db.query(`select public.employer_set_applicant_status($1,'hired')`, [priya]), /Invalid status/);
     await db.query(`select public.employer_set_applicant_status($1,'shortlisted')`, [priya]);
@@ -194,6 +201,37 @@ test('companies see only their own applicants, with score filters, contact detai
     await fails(db.query('select public.employer_applicants()'), /not approved/);
     await as(ADM, 'authenticated', true);
     await db.query(`select public.admin_employer_review($1, 'approved')`, [acme]);
+
+    // Candidates hear about Shortlisted, Interview and Selected; Rejected only when the company ticks the box.
+    // Priya turned on email and WhatsApp; Rahul turned nothing on, so nothing is queued for him.
+    await db.exec(`reset role; insert into public.notification_preferences(user_id, email_enabled, whatsapp_enabled, whatsapp_number)
+      values ('${U1}', true, true, '+919800000000')`);
+    const told = async user => { await db.exec('reset role');
+      const r = (await db.query(`select channel, payload from public.notification_queue where user_id = $1 and event_key like '%:employer:%' order by created_at, channel`, [user])).rows;
+      await as(A); return r; };
+    const step = (id, status, notify) => db.query('select public.employer_set_applicant_status($1,$2,$3)', [id, status, notify]);
+    await as(A);
+    assert.equal((await told(U1)).length, 0, 'Priya was shortlisted before she turned notifications on');
+    await step(priya, 'contacted', false);
+    await step(priya, 'rejected', false);
+    assert.equal((await told(U1)).length, 0, 'Contacted, and Rejected without the box ticked, send nothing');
+    await step(priya, 'new', false);
+    await step(priya, 'rejected', true);
+    let sent = await told(U1);
+    assert.deepEqual(sent.map(r => [r.channel, r.payload.status]), [['email', 'rejected'], ['whatsapp', 'rejected']]);
+    assert.deepEqual(sent[0].payload, { event: 'hr_status', status: 'rejected', job_id: jobA, title: 'Python Developer', company: 'Acme Technologies', name: 'Priya Nair' });
+    await step(priya, 'interview', false);
+    await step(priya, 'new', false);
+    await step(priya, 'interview', false);
+    sent = await told(U1);
+    assert.deepEqual(sent.map(r => r.payload.status), ['rejected', 'rejected', 'interview', 'interview'], 'back and forward again does not repeat the news');
+    await step(priya, 'shortlisted', false);
+    assert.equal((await told(U1)).length, 6);
+    await step(rahul, 'interview', false);
+    assert.equal((await told(U2)).length, 0, 'only candidates who turned notifications on are messaged');
+    await as(ADM, 'authenticated', true);
+    const audit = (await db.query(`select action, detail->>'candidate_told' t from public.employer_events where action like 'applicant_%' order by id desc limit 2`)).rows;
+    assert.deepEqual(audit.map(x => [x.action, x.t]), [['applicant_interview', 'false'], ['applicant_shortlisted', 'true']]);
 
     // Editing a listing: rules stay unless the company sends "matching"; an empty value clears them.
     await as(A);

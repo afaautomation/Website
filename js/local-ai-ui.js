@@ -79,10 +79,11 @@
     } else if (score === null) {
       status = 'needs_information'; explanation = app.ai_error ? 'Analysis is unavailable. It will retry automatically.' : 'Not enough job information to calculate a keyword score.';
     } else if (score < cutoff) {
-      status = 'not_matched'; explanation = `${ai?.engine === 'keywords' ? 'Keyword match' : 'Profile fit'} is below the ${cutoff}/100 match threshold.`;
-      if(ai?.engine === 'keywords' && ai.missingKeywords?.length) explanation += ' Keywords not found: ' + ai.missingKeywords.slice(0,3).join(', ') + '.';
+      const name = ai?.mode === 'rules' ? 'Job fit' : ai?.engine === 'keywords' ? 'Keyword match' : 'Profile fit';
+      status = 'not_matched'; explanation = `${name} is below the ${cutoff}/100 match threshold.`;
+      if(ai?.engine === 'keywords' && ai.missingKeywords?.length) explanation += (ai.mode === 'rules' ? ' Not in their profile: ' : ' Keywords not found: ') + ai.missingKeywords.slice(0,3).join(', ') + '.';
     } else {
-      status = 'matched'; explanation = ai?.engine === 'keywords' ? `Keyword match reaches ${cutoff}/100; no configured requirement is unmet.` : `Essential requirements are met and profile fit reaches ${cutoff}/100.`;
+      status = 'matched'; explanation = ai?.engine === 'keywords' ? `${ai.mode === 'rules' ? 'Job fit' : 'Keyword match'} reaches ${cutoff}/100; no configured requirement is unmet.` : `Essential requirements are met and profile fit reaches ${cutoff}/100.`;
     }
     return { status, label: labels[status], score, minimum: cutoff, explanation };
   }
@@ -106,9 +107,13 @@
         ${agent.semanticHints.length?'<p><strong>Related evidence suggested by local AI — verify before accepting</strong></p><ul>'+agent.semanticHints.map(h=>'<li>'+escape(h.requirement)+' ↔ '+escape(h.evidence)+' ('+escape(String(h.similarity))+'/100 text similarity; no score points added)</li>').join('')+'</ul>':''}
         ${agent.semanticStatus==='unavailable'?'<p>'+escape(agent.semanticError)+'</p>':''}
         ${agent.questions.length?'<p><strong>Suggested follow-up questions</strong></p><ul>'+agent.questions.map(q=>'<li>'+escape(q)+'</li>').join('')+'</ul>':''}</section>` : '';
-      const list = ai.details.map(d=>`<li>${escape(d.target)} — ${d.exact ? 'found in: '+escape(d.closest) : d.unknown ? 'profile evidence missing' : 'not found'} (${d.exact?Number(d.weight.toFixed(2)):0}/${Number(d.weight.toFixed(2))} keyword points; ${escape(d.source)})</li>`).join('');
+      const rulesMode = ai.mode === 'rules';
+      const list = ai.details.map(d=>`<li>${escape(d.target)} — ${d.closest ? (d.exact ? 'found in: ' : 'reported: ')+escape(d.closest) : d.unknown ? 'profile evidence missing' : 'not found'} (${Number((d.weight*d.credit).toFixed(2))}/${Number(d.weight.toFixed(2))} points; ${escape(d.source)})</li>`).join('');
       const checks = ai.checks.map(c=>`<li>${escape(c.label)}: ${escape(c.status)} — ${escape(c.reason)}</li>`).join('');
-      return `<div class="app-match-banner ${r.status === 'matched' ? 'high' : 'medium'}" style="display:block"><strong>${escape(r.label)}${r.score===null?'':' — '+r.score+'/100 keyword match'}</strong><p>${escape(r.explanation)}</p>${agentPanel}<details open><summary>Matched and missing keywords</summary><ul>${list}</ul>${checks?'<p>Configured requirements</p><ul>'+checks+'</ul>':''}<p>Simple OR alternatives count as one requirement. Skill criteria use declared skills, not career interests. When explicit criteria exist, job-title and description context contributes at most 20%. Score = matched points ÷ total points × 100. Missing evidence needs review; this is not verified ability. HR makes the hiring decision.</p></details></div>`;
+      const method = rulesMode
+        ? 'Scored on the skills (weighted by their stars), courses and experience set for this listing, using its weights. The listing text is not scored. Skills use the declared profile, not career interests.'
+        : 'Simple OR alternatives count as one requirement. Skill criteria use declared skills, not career interests. When explicit criteria exist, job-title and description context contributes at most 20%. Score = matched points ÷ total points × 100.';
+      return `<div class="app-match-banner ${r.status === 'matched' ? 'high' : 'medium'}" style="display:block"><strong>${escape(r.label)}${r.score===null?'':' — '+r.score+(rulesMode?'/100 job fit':'/100 keyword match')}</strong><p>${escape(r.explanation)}</p>${agentPanel}<details open><summary>${rulesMode?'What the score is based on':'Matched and missing keywords'}</summary><ul>${list}</ul>${checks?'<p>Configured requirements</p><ul>'+checks+'</ul>':''}<p>${method} Missing evidence needs review; this is not verified ability. HR makes the hiring decision.</p></details></div>`;
     }
     const reasons = [r.explanation, ...(app.match_result?.reasons || [])];
     if (app.ai_error) reasons.push(app.ai_error);

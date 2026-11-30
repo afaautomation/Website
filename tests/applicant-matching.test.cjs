@@ -11,6 +11,11 @@ test('configuration rejects duplicate skills, invalid weights and undefined expe
   assert.throws(()=>Matching.parse({...values,skills:'SQL | essential | -1'}),/Importance/);
 });
 
+test('skill importance is a whole 1 to 5 star rating', () => {
+  for (const bad of ['0', '6', '2.5', '100']) assert.throws(()=>Matching.parse({...values,skills:'SQL | essential | '+bad}),/1 to 5 stars/, bad);
+  assert.deepEqual(Matching.parse({...values,skills:'SQL | essential | 5\nGit | preferred | 1'}).skills.map(s=>s.importance),[5,1]);
+});
+
 test('database matching: eligibility, ranking, security, snapshots and stable pagination', async () => {
   // Optional local test dependency; installation instructions are in migrations/README.md.
   const { PGlite } = require(process.env.PGLITE_MODULE || '../tmp/matching-tests/node_modules/@electric-sql/pglite');

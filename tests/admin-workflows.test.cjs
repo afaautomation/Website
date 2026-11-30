@@ -216,14 +216,14 @@ test('applicants are grouped under the job they applied to', () => {
   ctx.window.renderJobsOverview();
   let grid = els['apps-jobs-grid'].innerHTML;
   assert.match(grid, /💼 Jobs <span>1<\/span>[\s\S]*🎓 Internships <span>1<\/span>[\s\S]*📥 Other <span>2<\/span>/);
-  assert.match(grid, /Backend Engineer[\s\S]*>2<small>applicants/);
+  assert.match(grid, /Backend Engineer[\s\S]*<b>2<\/b><small>Applicants/);
   assert.doesNotMatch(grid, /HR Intern/);
   ctx.window.setJobsOverviewType('internship');
   grid = els['apps-jobs-grid'].innerHTML;
-  assert.match(grid, /HR Intern[\s\S]*>1<small>applicant</);
+  assert.match(grid, /HR Intern[\s\S]*<b>1<\/b><small>Applicant</);
   assert.doesNotMatch(grid, /Backend Engineer/);
   ctx.window.setJobsOverviewType('other');
-  assert.match(els['apps-jobs-grid'].innerHTML, /Other applications[\s\S]*>2<small>applicants/);
+  assert.match(els['apps-jobs-grid'].innerHTML, /Other applications[\s\S]*<b>2<\/b><small>Applicants/);
 
   ctx.window.openJobApplicants('j2');
   assert.equal(els['apps-job-detail'].style.display, 'block');

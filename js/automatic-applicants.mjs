@@ -1,6 +1,7 @@
 import './matching-terms.js';
 import './career-catalog.js';
-import { collectApplicants, makePlan, requirementChecks, resolveRules } from './local-ai-core.mjs';
+import './applicant-matching.js';
+import { collectApplicants, makePlan, relevantMonths, requirementChecks, resolveRules } from './local-ai-core.mjs';
 import { agentReview } from './applicant-agent.mjs';
 import { createAgentReviewer } from './applicant-agent-client.mjs';
 
@@ -84,7 +85,60 @@ export function professionalEvidence(app) {
     qualification:degree[0] || undefined, specialisation };
 }
 
-export function keywordScore(job, app, rules = job.applicationRequirements?.matching || job.application_requirements?.matching || {}, keywords = jobKeywords(job,rules)) {
+// A listing whose rules name skills, courses or an experience target is scored on those rules alone.
+// Rules that only name a career field (or no rules) fall back to keywords from the listing text.
+const GROUPS = ['skills','academics','experience'];
+const targetMonths = rules => Math.max(Number(rules.preferredMonths) || 0, Number(rules.minimumMonths) || 0);
+export const hasRuleCriteria = (rules = {}) => makePlan(rules).some(c => c.group !== 'interests') || targetMonths(rules) > 0;
+const fullWeights = w => w && GROUPS.every(g => Number.isInteger(w[g]) && w[g] >= 0) && GROUPS.reduce((n,g) => n + w[g],0) === 100;
+
+// Points follow the listing's weights: skills by their stars, courses and specialisations equally, and
+// experience in proportion up to the target. A part with nothing set passes its weight to the first part
+// that has something (skills, then education, then experience), as the database score does. The listing's
+// prose is not scored, so words like "growing" or "customers" can no longer pull a strong applicant down.
+function ruleScore(job, app, rules) {
+  const evidence=professionalEvidence(app), c=evidence.career;
+  const values=[...c.skills,...c.softSkills,evidence.qualification,evidence.specialisation,c.area,c.field].filter(known);
+  const found=(candidates,alternatives,kind)=>{
+    const aliases=alternatives.flatMap(t=>expand([t],kind));
+    return candidates.find(v=>aliases.some(t=>contains(v,t) || canonical(v,kind)===canonical(t,kind))) || null;
+  };
+  const details=makePlan(globalThis.ApplicantMatching.withListedSkills(rules,job.skills)).filter(p=>p.group!=='interests').map(p=>{
+    const skill=p.group==='skills', alternatives=p.alternatives || [p.target];
+    const candidates=(skill ? [...c.skills,...c.softSkills] : [evidence[p.kind]]).filter(known);
+    // Skills use the wider keyword aliases (ML = Machine Learning); courses keep their strict spellings.
+    const closest=found(candidates,alternatives,skill ? 'keywords' : p.kind);
+    return {target:p.target,alternatives,kind:p.kind,group:p.group,source:p.label,label:p.label,essential:p.essential,importance:p.importance,
+      exact:!!closest,closest,missing:!closest,unknown:!candidates.length,credit:closest?1:0};
+  });
+  const target=targetMonths(rules);
+  if(target) {
+    const months=relevantMonths(rules,evidence), credit=Math.min((months ?? 0)/target,1);
+    details.push({target:`${target} months of relevant experience`,alternatives:[],kind:'experience',group:'experience',source:'Experience',label:'Experience',
+      essential:Number(rules.minimumMonths)>0,importance:1,exact:credit>=1,closest:months==null ? null : months+' months',missing:credit<1,unknown:months==null,credit});
+  }
+  const base=fullWeights(rules.weights) ? rules.weights : {skills:70,academics:20,experience:10};
+  const active=GROUPS.filter(g=>details.some(d=>d.group===g));
+  const unused=GROUPS.filter(g=>!active.includes(g)).reduce((n,g)=>n+base[g],0);
+  const components={};
+  for(const group of active) {
+    const rows=details.filter(d=>d.group===group), total=rows.reduce((n,d)=>n+d.importance,0);
+    const weight=base[group]+(group===active[0] ? unused : 0);
+    rows.forEach(d=>{d.weight=weight*d.importance/total;});
+    components[group]={points:Math.round(rows.reduce((n,d)=>n+d.weight*d.credit,0)*10)/10,weight};
+  }
+  const score=Math.round(details.reduce((n,d)=>n+d.weight*d.credit,0)*10)/10;
+  // Months are asked for when applying; an older application without them scores 0 there but is not held back.
+  const missingEvidence=details.filter(d=>d.unknown && d.kind!=='experience');
+  return {engine:'keywords',mode:'rules',version:4,score,details,checks:requirementChecks(rules,evidence),eligibilityChecked:true,
+    hasEvidence:values.length>0,missingEvidence:missingEvidence.map(d=>d.target),components,
+    matchedKeywords:details.filter(d=>d.exact).map(d=>d.target),missingKeywords:details.filter(d=>!d.exact).map(d=>d.target),
+    coverage:details.length?Math.round(details.filter(d=>d.exact).length/details.length*100):0,reviewRequired:true};
+}
+
+export function keywordScore(job, app, rules = job.applicationRequirements?.matching || job.application_requirements?.matching || {}, keywords) {
+  if(hasRuleCriteria(rules || {})) return ruleScore(job,app,rules);
+  keywords ??= jobKeywords(job,rules);
   const evidence=professionalEvidence(app), c=evidence.career;
   const values=[...c.skills,...c.softSkills,evidence.qualification,evidence.specialisation,c.area,c.field].filter(known);
   const details=keywords.map(k=>{
@@ -127,7 +181,7 @@ export function createAutomaticReview({semanticReviewer = typeof Worker === 'und
       if(!current()) throw Error('Review cancelled');
       // Semantic suggestions are additional evidence to inspect, never score bonuses.
       const items=output.map((row,id)=>({id,skills:[...professionalEvidence(row).career.skills,...professionalEvidence(row).career.softSkills],
-        criteria:row.ai_result.details.filter(d=>!d.exact && !['qualification','specialisation','careerArea','careerField'].includes(d.kind) && d.source!=='Job title')
+        criteria:row.ai_result.details.filter(d=>!d.exact && !['qualification','specialisation','careerArea','careerField','experience'].includes(d.kind) && d.source!=='Job title')
           .slice(0,30).map(d=>({target:d.target,alternatives:d.alternatives}))})).filter(i=>i.skills.length && i.criteria.length);
       if(semanticReviewer && items.length) {
         try {
