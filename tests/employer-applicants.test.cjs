@@ -202,7 +202,8 @@ test('companies see only their own applicants, with score filters, contact detai
     await as(ADM, 'authenticated', true);
     await db.query(`select public.admin_employer_review($1, 'approved')`, [acme]);
 
-    // Candidates hear about Shortlisted, Interview and Selected; Rejected only when the company ticks the box.
+    // Candidates hear about Shortlisted and Selected; Rejected only when the company ticks the box.
+    // New, Contacted and Interview stay within the company.
     // Priya turned on email and WhatsApp; Rahul turned nothing on, so nothing is queued for him.
     await db.exec(`reset role; insert into public.notification_preferences(user_id, email_enabled, whatsapp_enabled, whatsapp_number)
       values ('${U1}', true, true, '+919800000000')`);
@@ -221,10 +222,12 @@ test('companies see only their own applicants, with score filters, contact detai
     assert.deepEqual(sent.map(r => [r.channel, r.payload.status]), [['email', 'rejected'], ['whatsapp', 'rejected']]);
     assert.deepEqual(sent[0].payload, { event: 'hr_status', status: 'rejected', job_id: jobA, title: 'Python Developer', company: 'Acme Technologies', name: 'Priya Nair' });
     await step(priya, 'interview', false);
-    await step(priya, 'new', false);
+    assert.equal((await told(U1)).length, 2, 'Interview sends nothing');
+    await step(priya, 'selected', false);
     await step(priya, 'interview', false);
+    await step(priya, 'selected', false);
     sent = await told(U1);
-    assert.deepEqual(sent.map(r => r.payload.status), ['rejected', 'rejected', 'interview', 'interview'], 'back and forward again does not repeat the news');
+    assert.deepEqual(sent.map(r => r.payload.status), ['rejected', 'rejected', 'selected', 'selected'], 'back and forward again does not repeat the news');
     await step(priya, 'shortlisted', false);
     assert.equal((await told(U1)).length, 6);
     await step(rahul, 'interview', false);

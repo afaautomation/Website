@@ -3,10 +3,11 @@
 -- notification migrations (20261015_notifications.sql, 20261103_notification_details.sql), and BEFORE
 -- publishing the updated employer.html.
 --
---   * Shortlisted, Interview and Selected send the candidate the same "Application update" email and
---     WhatsApp message a staff status change sends (event hr_status, template application_status_update_v2).
+--   * Shortlisted and Selected send the candidate the same "Application update" email and WhatsApp
+--     message a staff status change sends (event hr_status, template application_status_update_v2).
 --   * Rejected sends the "Not Selected" update only when the company ticks "Let them know" (p_notify).
---   * New and Contacted are the company's own bookkeeping and send nothing.
+--   * New, Contacted and Interview are the company's own bookkeeping and send nothing (the company
+--     arranges interviews with the candidate directly).
 --   * The same news is not sent twice in a row: moving someone back a step and forward again does not
 --     repeat an update they already have (job_applications.employer_notified_status).
 --   * As with every application message, only candidates who turned on email or WhatsApp are messaged
@@ -37,7 +38,7 @@ begin
   if not found then raise exception 'Applicant not found.' using errcode = 'P0001'; end if;
 
   v_send := p_status is distinct from a.employer_status and a.user_id is not null
-    and (p_status in ('shortlisted', 'interview', 'selected') or (p_status = 'rejected' and coalesce(p_notify, false)))
+    and (p_status in ('shortlisted', 'selected') or (p_status = 'rejected' and coalesce(p_notify, false)))
     and p_status is distinct from a.employer_notified_status;
 
   update public.job_applications

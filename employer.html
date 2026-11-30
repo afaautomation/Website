@@ -1555,8 +1555,8 @@
       }
 
       // Steps the candidate hears about by email or WhatsApp (if they turned those on). Rejected only when
-      // the company ticks the box; New and Contacted are the company's own bookkeeping.
-      const TELLS_CANDIDATE = ['shortlisted', 'interview', 'selected'];
+      // the company ticks the box; New, Contacted and Interview are the company's own bookkeeping.
+      const TELLS_CANDIDATE = ['shortlisted', 'selected'];
       const TELL_HINT = 'Also sends the candidate an update by email or WhatsApp';
 
       // Rejecting asks first, with an unticked box to send the candidate a "not selected" message.
@@ -1717,7 +1717,7 @@
         });
         status.append(steps);
         if (a.status_at) status.append(el('p', 'Updated ' + new Date(a.status_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }), 'pp-note'));
-        status.append(el('p', 'Shortlisted, Interview and Selected send the candidate an update by email or WhatsApp, if they turned these on. New and Contacted stay within your team. Rejecting asks whether to tell them.', 'pp-note'));
+        status.append(el('p', 'Shortlisted and Selected send the candidate an update by email or WhatsApp, if they turned these on. New, Contacted and Interview stay within your team. Rejecting asks whether to tell them.', 'pp-note'));
 
         const contact = el('section', null, 'card pp-box');
         contact.append(el('h3', 'Contact and resume'), contactBlock(a));
