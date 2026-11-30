@@ -543,9 +543,11 @@
       // Listing text comes from the database, so it is only ever set as text, never as HTML.
       function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
       function isIntern(j) { return (String(j.job_type || '') + ' ' + String(j.title || '')).toLowerCase().indexOf('intern') !== -1; }
+      // A card opens the jobs (or internships) list with that opening shown first, not its details page.
       function href(j) {
-        if (String(j.id).indexOf('sample-') === 0) return isIntern(j) ? 'internships.html' : 'jobs.html';
-        return 'job-details.html?id=' + encodeURIComponent(j.id);
+        var page = isIntern(j) ? 'internships.html' : 'jobs.html';
+        if (String(j.id).indexOf('sample-') === 0) return page;
+        return page + '?job=' + encodeURIComponent(j.id);
       }
       var TYPES = { 'full-time': 'Full-time', 'part-time': 'Part-time', 'contract': 'Contract', 'remote': 'Remote', 'internship': 'Internship', 'internship-fulltime': 'Internship', 'internship-parttime': 'Part-time internship', 'internship-remote': 'Remote internship' };
       var TINTS = [['#1D4ED8', '#EAF1FF'], ['#6D28D9', '#F3EEFF'], ['#047857', '#E7F8F0'], ['#C2410C', '#FFF1E6'], ['#BE185D', '#FDEEF5'], ['#0E7490', '#E6F7FB']];

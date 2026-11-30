@@ -652,6 +652,13 @@
       transform: translateY(-4px);
     }
 
+    /* Opened from the job portal's "Hiring right now" (?job=<id>): that opening comes first, outlined */
+    .job-card.is-focused {
+      border-color: var(--card-hover);
+      outline: 2px solid var(--card-dot, #60A5FA);
+      outline-offset: 3px;
+    }
+
     .card-top { display: flex; align-items: center; gap: 12px; }
 
     .company-avatar {
@@ -1335,6 +1342,36 @@
   <script>
     // jobs.html lists jobs only; internships.html is a copy with LISTING_TYPE = 'internship'.
     const LISTING_TYPE = 'job';
+
+    // The job portal's "Hiring right now" cards open this page with ?job=<id>: that opening is shown
+    // first and outlined, and the page scrolls to it once (not again when the fresh list replaces a saved one).
+    const FOCUS_JOB = new URLSearchParams(location.search).get('job') || '';
+    let focusShown = false;
+    function putFocusedJobFirst(drafts) {
+      const at = FOCUS_JOB ? drafts.findIndex(j => String(j.id) === FOCUS_JOB) : -1;
+      if (at > 0) drafts.unshift(...drafts.splice(at, 1));
+      return drafts;
+    }
+    function markFocusedJob(card, job) {
+      if (FOCUS_JOB && String(job.id) === FOCUS_JOB) card.classList.add('is-focused');
+      return card;
+    }
+    // A jump once the page has loaded, not an animation: a smooth scroll started while the page is still
+    // loading gets lost, and the smooth-scroll library on some pages (window.lenis) would pull it back.
+    function revealFocusedJob() {
+      if (!FOCUS_JOB || focusShown || !document.querySelector('#jobs-grid .job-card.is-focused')) return;
+      focusShown = true;
+      const jump = () => requestAnimationFrame(() => {
+        const card = document.querySelector('#jobs-grid .job-card.is-focused');
+        if (!card) return;
+        // centred, but never under the sticky menu
+        const top = Math.max(0, card.getBoundingClientRect().top + window.scrollY - Math.max(80, (window.innerHeight - card.offsetHeight) / 2));
+        if (window.lenis) window.lenis.scrollTo(top, { immediate: true });
+        else window.scrollTo(0, top);
+      });
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', jump, { once: true });
+      else jump();
+    }
     let activeCategory = 'all';
     let searchQuery = '';
     let totalAllCount = 0;
@@ -1722,11 +1759,12 @@
         `;
       } else {
         const cards = document.createDocumentFragment();
-        drafts.forEach(job => cards.appendChild(buildJobCard(job)));
+        putFocusedJobFirst(drafts).forEach(job => cards.appendChild(markFocusedJob(buildJobCard(job), job)));
         jobsGrid.appendChild(cards);
       }
 
       filterJobsings();
+      revealFocusedJob();
     }
 
     function filterJobsings() {
