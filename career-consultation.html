@@ -188,7 +188,7 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
             "name": "Where can I get career counselling in Kerala?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Kompetenzen offers 1-to-1 career consultation at its centres in Vyttila, Kochi and Palayam, Thiruvananthapuram (Trivandrum). Book a session with the Book My Consultation button or on WhatsApp at +91 85908 86009."
+              "text": "Wherever you are. Kompetenzen offers 1-to-1 career consultation online, so you can join from anywhere. If you'd rather meet in person, visit our centre in Kochi or Trivandrum. Book a session with the Book My Consultation button or on WhatsApp at +91 85908 86009."
             }
           },
           {
@@ -196,7 +196,7 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
             "name": "Who should take a career consultation?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Students who are still studying and unsure about life after graduation, graduates who have not yet found the right direction, and professionals returning to work after a career break."
+              "text": "Students who are still studying and unsure about life after graduation, graduates who have not yet found the right direction, professionals who are unhappy at work and planning a career switch, and professionals returning to work after a career break."
             }
           },
           {
@@ -1037,34 +1037,6 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
       color: #fff;
     }
 
-    .consult-lede {
-      max-width: 720px;
-      margin: -36px auto 48px;
-      font-size: 17px;
-      line-height: 1.7;
-      color: var(--ink-mute);
-    }
-
-    .consult-places {
-      grid-template-columns: repeat(2, 1fr);
-      max-width: 880px;
-      margin: 0 auto;
-    }
-
-    .consult-places li::before {
-      content: none;
-    }
-
-    .consult-places p+p {
-      margin-top: 12px;
-    }
-
-    .consult-places a {
-      color: var(--blue);
-      font-weight: 600;
-      text-decoration: none;
-    }
-
     .consult-faq {
       max-width: 820px;
       margin: 0 auto;
@@ -1112,16 +1084,6 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
 
     .consult-faq a {
       color: var(--blue);
-    }
-
-    @media (max-width: 760px) {
-      .consult-places {
-        grid-template-columns: 1fr;
-      }
-
-      .consult-lede {
-        margin-top: -20px;
-      }
     }
 
     .consult-footer-links {
@@ -1408,7 +1370,8 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
           <div class="step-body">
             <span class="step-label">Step 1</span>
             <strong>Self-Discovery &amp; Assessment</strong>
-            <p>Through guided interactions and structured questionnaires, our AI-assisted assessment explores your
+            <p>Through guided interactions and structured questionnaires, our AI-assisted assessment along with expert
+              human intervention explores your
               interests, strengths, existing skills, experience and career aspirations to build a clearer picture of
               your current position.</p>
           </div>
@@ -1440,29 +1403,9 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
       </ol>
     </section>
 
-    <!-- WHERE: the two centres (plain text so search engines and AI assistants can read the locations) -->
-    <section class="consult-section" aria-labelledby="where-title">
-      <h2 id="where-title" class="consult-h2">Career counselling in Kochi and Trivandrum</h2>
-      <p class="consult-lede">Meet a Kompetenzen career consultant at our centre in Vyttila, Kochi or Palayam,
-        Thiruvananthapuram. We help students, graduates and professionals across Kerala choose the right course, job
-        or next step.</p>
-      <ul class="benefit-cards consult-places">
-        <li>
-          <h3>Kochi</h3>
-          <p>3rd Floor, Sree Hari Building, Sahodaran Ayyappan Road, Vyttila, Kochi, Kerala 682019</p>
-          <p><a href="tel:+916238302063">062383 02063</a></p>
-        </li>
-        <li>
-          <h3>Thiruvananthapuram (Trivandrum)</h3>
-          <p>Sunny Meads Lane, opposite JKV Charging Station, Vanross, Palayam, Thiruvananthapuram, Kerala 695001</p>
-          <p><a href="tel:+918590849708">085908 49708</a></p>
-        </li>
-      </ul>
-    </section>
-
     <!-- FAQ: the same questions are in the FAQPage data in <head> -->
     <section class="consult-section" aria-labelledby="faq-title">
-      <h2 id="faq-title" class="consult-h2">Career counselling: common questions</h2>
+      <h2 id="faq-title" class="consult-h2">Career counselling: common questions answered</h2>
       <div class="consult-faq">
         <details>
           <summary>What is career counselling?</summary>
@@ -1472,14 +1415,16 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
         </details>
         <details>
           <summary>Where can I get career counselling in Kerala?</summary>
-          <p>Kompetenzen offers 1-to-1 career consultation at its centres in Vyttila, Kochi and Palayam,
-            Thiruvananthapuram (Trivandrum). Book a session with the Book My Consultation button or on WhatsApp at <a
-              href="https://wa.me/918590886009" target="_blank" rel="noopener">+91 85908 86009</a>.</p>
+          <p>Wherever you are. Kompetenzen offers 1-to-1 career consultation online, so you can join from anywhere. If
+            you'd rather meet in person, visit our centre in Kochi or Trivandrum.
+            Book a session with the Book My Consultation button or on WhatsApp at <a href="https://wa.me/918590886009" target="_blank" rel="noopener">+91 85908
+              86009</a>.</p>
         </details>
         <details>
           <summary>Who should take a career consultation?</summary>
           <p>Students who are still studying and unsure about life after graduation, graduates who have not yet found
-            the right direction, and professionals returning to work after a career break.</p>
+            the right direction, professionals who are unhappy at work and planning a career switch, and professionals
+            returning to work after a career break.</p>
         </details>
         <details>
           <summary>What happens during a career consultation?</summary>
@@ -1572,7 +1517,8 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
       <a href="Resume/" onclick="openResumeBuilder(event)">Free Resume Builder</a>
       <a href="our-story.html">Our story</a>
     </nav>
-    <p>&copy; 2026 Kompetenzen Technologies. All rights reserved. · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="disclaimer.html">Disclaimer</a></p>
+    <p>&copy; 2026 Kompetenzen Technologies. All rights reserved. · <a href="privacy.html">Privacy Policy</a> · <a
+        href="terms.html">Terms of Use</a> · <a href="disclaimer.html">Disclaimer</a></p>
     <p style="margin-top: 8px;">
       <a href="https://wa.me/918590886009?text=Hi%20Kompetenzen%2C%20I%27d%20like%20to%20book%20a%20career%20consultation."
         target="_blank" rel="noopener" data-track="consultation_whatsapp">Contact us via WhatsApp</a>
