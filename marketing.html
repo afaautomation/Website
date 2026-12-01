@@ -2064,7 +2064,8 @@
       function extractReelId(url) {
         url = url.trim();
         if (!url) return '';
-        if (!url.includes('/') && url.length > 5) return url;
+        // A bare shortcode must match the rule replace_reels() enforces, so nothing else reaches the page.
+        if (!url.includes('/')) return /^[A-Za-z0-9_-]{6,64}$/.test(url) ? url : '';
         const matches = url.match(/\/reel\/([A-Za-z0-9_-]+)/) || url.match(/\/p\/([A-Za-z0-9_-]+)/);
         return matches ? matches[1] : '';
       }
