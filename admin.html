@@ -22,6 +22,7 @@
   <script src="js/applicant-matching.js"></script>
   <script src="js/local-ai-ui.js"></script>
   <script src="js/job-title-suggest.js"></script>
+  <script src="js/company-logo.js"></script>
 
   <style>
     :root {
@@ -348,6 +349,8 @@
     .co-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
     .co-card { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; background: #fff; }
     .co-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .co-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .co-logo { width: 44px; height: 44px; flex: none; object-fit: contain; border-radius: 50%; border: 1px solid var(--line); background: #fff; }
     .co-name { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
     .co-sub { font-size: 13px; color: var(--ink-mute); margin-top: 2px; }
     .co-status { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px; border: 1px solid transparent; }
@@ -2334,6 +2337,10 @@
               <input id="f-location" name="location" type="text" placeholder="e.g. Kochi / Hybrid" required />
             </div>
           </div>
+          <!-- Shown on the job cards, the job page and the job portal; js/company-logo.js draws the picker -->
+          <div class="field">
+            <div id="f-logo"></div>
+          </div>
           <div class="form-row hide-on-direct">
             <div class="field">
               <label for="f-type" id="lbl-type">Job type</label>
@@ -3257,6 +3264,27 @@
       let editingJob = null; // the published listing open in the form, or null when posting a new one
       let keepExperience = ''; // an older job's own experience wording, kept until its months are set
 
+      // Company logo: uploaded as soon as it is picked (into staff/ of the company-logos bucket) and saved
+      // with the listing. Files are not deleted on Remove, since other listings of the company may use them.
+      const companyInput = document.getElementById('f-company');
+      const logoPicker = CompanyLogo.mount(document.getElementById('f-logo'), {
+        name: () => companyInput.value,
+        hint: 'Optional. Shown on the job cards and the job page. PNG, JPG, WebP or SVG, up to 5 MB. You can crop it after choosing.',
+        buttonClass: 'btn-secondary',
+        save: async blob => {
+          if (!isSupabaseConfigured()) throw new Error('Database connection is unavailable.');
+          return CompanyLogo.upload(supabaseClient, 'staff', blob);
+        }
+      });
+      // A company that already has a logo on another listing gets it here too, unless one is chosen.
+      companyInput.addEventListener('input', () => { if (!logoPicker.path && !logoPicker.blob) logoPicker.redraw(); });
+      companyInput.addEventListener('change', () => {
+        const name = companyInput.value.trim().toLowerCase();
+        if (!name || logoPicker.path) return;
+        const earlier = loadLocal().find(j => j.companyLogo && String(j.company || '').trim().toLowerCase() === name);
+        if (earlier) logoPicker.set(earlier.companyLogo, 'Using the logo from the earlier ' + earlier.company + ' listing.');
+      });
+
       // Job title suggestions as staff type: common titles plus the titles of listings already posted,
       // for the kind being posted (none for a direct link to a careers page).
       if (window.JobTitleSuggest && titleInput) {
@@ -3404,6 +3432,7 @@
                   responsibilities: j.responsibilities || '',
                   requirements: j.requirements || '',
                   aboutCompany: j.about_company || '',
+                  companyLogo: j.company_logo || '',
                   applyUrl: j.apply_url || '',
                   isDirectLink: j.is_direct_link || false,
                   applicationRequirements: j.application_requirements || {},
@@ -3452,6 +3481,7 @@
           experience: data.experience || '', salary: data.salary || '', skills: data.skills || '',
           description: data.description || '', responsibilities: data.responsibilities || '',
           requirements: data.requirements || '', about_company: data.aboutCompany || '',
+          company_logo: data.companyLogo || null,
           apply_url: data.applyUrl || '', is_direct_link: !!data.isDirectLink,
           application_requirements: data.applicationRequirements || {},
           expires_on: data.expiresOn || null
@@ -3655,7 +3685,7 @@
               ${expiryTag(job.expiresOn)}
               <h3 style="margin-top:8px;">${escapeHtml(job.title)}</h3>
               <div class="meta">
-                <span>🏢 ${escapeHtml(job.company)}</span>
+                <span>${companyLogoUrl(job.companyLogo) ? `<img src="${escapeHtml(companyLogoUrl(job.companyLogo))}" alt="" width="20" height="20" style="object-fit:contain; border-radius:50%; vertical-align:-5px; background:#fff; border:1px solid var(--line);" />` : '🏢'} ${escapeHtml(job.company)}</span>
                 ${(!job.isDirectLink && job.location) ? `<span>📍 ${escapeHtml(job.location)}</span>` : ''}
                 ${job.isDirectLink ? '' : `<span>🕒 ${escapeHtml(typeLabels[job.jobType] || job.jobType || '')}</span>`}
                 ${(!job.isDirectLink && job.experience) ? `<span>${isIntern ? '⏳' : '📈'} ${escapeHtml(job.experience)}</span>` : ''}
@@ -3718,6 +3748,7 @@
         handleDirectToggle();
         ['title', 'category', 'company', 'location', 'jobType', 'experience', 'salary', 'description',
           'responsibilities', 'requirements', 'aboutCompany', 'expiresOn'].forEach(name => setField(name, job[name]));
+        logoPicker.set(job.companyLogo);
         const req = job.applicationRequirements || {};
         setField('reqResume', req.resume);
         setField('reqAvailability', req.availability); setField('reqSalary', req.salary);
@@ -3742,6 +3773,7 @@
         editingJob = null;
         keepExperience = '';
         form.reset();
+        logoPicker.set('');
         window.setAdminOpportunityType('job');
         handleDirectToggle();
         ApplicantMatching.mount(document.getElementById('matching-config'));
@@ -3827,6 +3859,7 @@
         // The form has no apply-link field, so an edited listing keeps the link it was saved with
         data.applyUrl = data.applyUrl || (editingJob ? editingJob.applyUrl : '') || '';
         data.opportunityType = currentOppType;
+        data.companyLogo = logoPicker.path;
         const keepsOldExpiry = editingJob && data.expiresOn === editingJob.expiresOn;
         if (data.expiresOn && data.expiresOn < todayInIndia() && !keepsOldExpiry) { alert('The expiry date cannot be in the past.'); return; }
         // What the application form asks for (enforced by apply_to_job()).
@@ -3876,6 +3909,7 @@
         if (wasEditing) stopEditing();
         else {
           form.reset();
+          logoPicker.set('');
           window.setAdminOpportunityType('job');
           handleDirectToggle();
         }
@@ -3915,10 +3949,18 @@
       function card(c) {
         const box = node('article', null, 'co-card');
         const top = node('div', null, 'co-top');
+        const head = node('div', null, 'co-head');
+        const logo = companyLogoUrl(c.logo_path);
+        if (logo) {
+          const img = node('img', null, 'co-logo');
+          img.src = logo; img.alt = c.name + ' logo'; img.width = 44; img.height = 44;
+          head.append(img);
+        }
         const title = document.createElement('div');
         title.append(node('div', c.name, 'co-name'),
           node('div', (c.industry || 'Industry not given') + ' · ' + (c.city || 'City not given') + ' · registered ' + new Date(c.created_at).toLocaleDateString('en-IN'), 'co-sub'));
-        top.append(title, node('span', LABEL[c.status] || c.status, 'co-status ' + (LABEL[c.status] ? c.status : '')));
+        head.append(title);
+        top.append(head, node('span', LABEL[c.status] || c.status, 'co-status ' + (LABEL[c.status] ? c.status : '')));
         box.append(top);
 
         const grid = node('div', null, 'co-grid');
@@ -3951,6 +3993,12 @@
           d.addEventListener('click', () => openDoc(c, d));
           actions.append(d);
         } else actions.append(node('span', 'No document uploaded', 'co-sub'));
+        if (logo) {
+          const r = node('button', 'Remove logo', 'btn-secondary');
+          r.type = 'button';
+          r.addEventListener('click', () => removeLogo(c, r));
+          actions.append(r);
+        }
         actions.append(note);
         if (c.status !== 'approved') actions.append(act(c.status === 'pending' ? 'Approve' : 'Approve again', 'approved', 'ok'));
         if (c.status === 'pending') actions.append(act('Reject', 'rejected', 'warn'));
@@ -3969,6 +4017,22 @@
         } catch (e) {
           alert('Could not open the document: ' + (e && e.message || 'try again'));
         } finally { button.disabled = false; }
+      }
+
+      // Takes an unsuitable logo off the company and all its listings; the company can upload another.
+      async function removeLogo(c, button) {
+        if (!confirm('Remove ' + c.name + '’s logo from the company and all its listings?')) return;
+        button.disabled = true;
+        try {
+          const { data: old, error } = await supabaseClient.rpc('admin_employer_remove_logo', { p_id: c.id });
+          if (error) throw error;
+          await CompanyLogo.removeFile(supabaseClient, old);
+          await load();
+          if (typeof window.reloadAdminJobs === 'function') window.reloadAdminJobs().catch(() => {});
+        } catch (e) {
+          alert('Could not remove the logo: ' + (e && e.message || 'try again'));
+          button.disabled = false;
+        }
       }
 
       async function review(c, status, note, button) {

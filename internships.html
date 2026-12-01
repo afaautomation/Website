@@ -628,6 +628,10 @@
       letter-spacing: 0.04em;
     }
 
+    /* a company's own logo is round, on white, so dark and colourful logos both read */
+    .company-avatar.has-logo { overflow: hidden; border-radius: 50%; background: #fff; border-color: rgba(255, 255, 255, 0.18); }
+    .company-avatar img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
     .company-block { flex: 1; min-width: 0; }
     .company-name { font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: #F8FAFC; }
     .company-loc { margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--ink-mute); }
@@ -1332,6 +1336,7 @@
         job.isDirectLink ? ['Apply on', 'Company site'] : ['Posted', postedLabel(job.createdAt) || 'Recently']
       ];
       const roleName = `${job.title} at ${company}`;
+      const logo = typeof companyLogoUrl === 'function' ? companyLogoUrl(job.companyLogo) : '';
 
       const card = document.createElement('article');
       card.className = 'job-card' + (isIntern ? ' is-intern' : '');
@@ -1344,7 +1349,9 @@
 
       card.innerHTML = `
         <div class="card-top">
-          <div class="company-avatar" aria-hidden="true">${escapeHtml(getCompanyInitials(company))}</div>
+          <div class="company-avatar${logo ? ' has-logo' : ''}" aria-hidden="true">${logo
+            ? `<img src="${escapeHtml(logo)}" alt="" width="48" height="48" loading="lazy" decoding="async" />`
+            : escapeHtml(getCompanyInitials(company))}</div>
           <div class="company-block">
             <div class="company-name">${escapeHtml(company)}</div>
             ${place ? `<div class="company-loc">${escapeHtml(place)}</div>` : ''}
@@ -1377,6 +1384,12 @@
           ${pay ? `<div class="card-pay"><small>${isIntern ? 'Stipend' : 'Salary'}</small><strong>${escapeHtml(pay)}</strong></div>` : ''}
         </div>
       `;
+      const logoImg = card.querySelector('.company-avatar img');
+      if (logoImg) logoImg.addEventListener('error', () => {
+        const avatar = logoImg.parentElement;
+        avatar.classList.remove('has-logo');
+        avatar.textContent = getCompanyInitials(company);
+      }, { once: true });
       return card;
     }
 
@@ -1489,7 +1502,7 @@
     // supabase-js first waits for (and sometimes refreshes) the visitor's saved login session,
     // which could hold the list back for seconds.
     const jobsRequest = (typeof SUPABASE_URL === 'string' && typeof SUPABASE_ANON_KEY === 'string')
-      ? fetch(SUPABASE_URL + '/rest/v1/hr_jobs?select=id,title,category,company,location,job_type,experience,salary,skills,is_direct_link,created_at,expires_on&order=created_at.desc',
+      ? fetch(SUPABASE_URL + '/rest/v1/hr_jobs?select=id,title,category,company,company_logo,location,job_type,experience,salary,skills,is_direct_link,created_at,expires_on&order=created_at.desc',
           { headers: { apikey: SUPABASE_ANON_KEY } })
           .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       : Promise.reject(new Error('Supabase is not configured'));
@@ -1503,6 +1516,7 @@
           title: j.title,
           category: j.category,
           company: j.company,
+          companyLogo: j.company_logo || '',
           location: j.location || '',
           jobType: j.job_type || 'full-time',
           experience: j.experience || '',

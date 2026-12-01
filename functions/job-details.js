@@ -24,15 +24,23 @@ export async function supabaseGet(path, init = {}) {
 }
 
 // job_details() returns an open listing (closed ones only to staff and applicants, never to this key);
-// expires_on comes from the table, which also shows open listings only.
+// expires_on and the company logo come from the table, which also shows open listings only.
 async function loadJob(id) {
   const [rows, meta] = await Promise.all([
     supabaseGet('/rest/v1/rpc/job_details', { method: 'POST', body: JSON.stringify({ p_job_id: id }) }),
-    supabaseGet('/rest/v1/hr_jobs?select=expires_on&id=eq.' + id)
+    supabaseGet('/rest/v1/hr_jobs?select=expires_on,company_logo&id=eq.' + id)
   ]);
   const job = Array.isArray(rows) && rows[0];
   if (!job) return null;
-  return { ...job, expires_on: (Array.isArray(meta) && meta[0] && meta[0].expires_on) || null };
+  const extra = (Array.isArray(meta) && meta[0]) || {};
+  return { ...job, expires_on: extra.expires_on || null, company_logo: extra.company_logo || null };
+}
+
+// hr_jobs.company_logo is a file in the public company-logos bucket (see supabase-config.js companyLogoUrl).
+export function companyLogoUrl(path) {
+  return typeof path === 'string' && /^[A-Za-z0-9_-]{1,64}\/[A-Za-z0-9_-]{1,80}\.(webp|png)$/.test(path)
+    ? SUPABASE + '/storage/v1/object/public/company-logos/' + path
+    : '';
 }
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -150,6 +158,8 @@ export function jobPosting(job, url) {
     url,
     ...locationData(job.location)
   };
+  const logo = companyLogoUrl(job.company_logo);
+  if (logo) data.hiringOrganization.logo = logo;
   if (job.created_at) data.datePosted = String(job.created_at);
   if (job.expires_on) data.validThrough = job.expires_on + 'T23:59:59+05:30';
   const exp = experience(job.experience);

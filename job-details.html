@@ -411,6 +411,13 @@
       margin-bottom: 8px;
     }
 
+    /* the company's logo (when it has one) beside the title, on a white tile like the job cards */
+    .job-title-row { display: flex; align-items: center; gap: 18px; }
+    .job-title-text { min-width: 0; flex: 1; }
+    .job-logo { width: 72px; height: 72px; flex: none; overflow: hidden; border-radius: 50%; background: #fff; box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.7); }
+    .job-logo[hidden] { display: none; }
+    .job-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
     .job-company-subtitle {
       font-size: 17px;
       color: var(--ink-mute);
@@ -931,6 +938,9 @@
         padding: 24px 20px;
       }
 
+      .job-title-row { align-items: flex-start; gap: 14px; }
+      .job-logo { width: 52px; height: 52px; margin-top: 4px; }
+
       .detail-card {
         padding: 24px 20px;
       }
@@ -1423,10 +1433,15 @@
         <div class="posted-tag" id="j-posted-time">Posted recently</div>
       </div>
 
-      <h1 class="job-main-title" id="j-title">Job Title</h1>
-      <div class="job-company-subtitle">
-        at <strong id="j-company">Hiring Company</strong>
-        <span id="j-company-extra" style="color:var(--ink-dim);"></span>
+      <div class="job-title-row">
+        <span class="job-logo" id="j-logo" aria-hidden="true" hidden></span>
+        <div class="job-title-text">
+          <h1 class="job-main-title" id="j-title">Job Title</h1>
+          <div class="job-company-subtitle">
+            at <strong id="j-company">Hiring Company</strong>
+            <span id="j-company-extra" style="color:var(--ink-dim);"></span>
+          </div>
+        </div>
       </div>
 
       <div class="job-quick-meta">
@@ -1658,10 +1673,13 @@
       if (jobId && typeof isSupabaseConfigured === 'function' && isSupabaseConfigured()) {
         try {
           let rows = [];
+          const logoRequest = supabaseClient.from('hr_jobs').select('company_logo').eq('id', jobId).maybeSingle()
+            .then(r => (r.data && r.data.company_logo) || '', () => '');
           try {
             const { data, error } = await supabaseClient.rpc('job_details', { p_job_id: jobId });
             if (!error && data && data.length) rows = data;
           } catch (e) {}
+          const companyLogo = await logoRequest;
 
           if (!rows.length) {
             const { data, error } = await supabaseClient.from('hr_jobs').select('*').eq('id', jobId).maybeSingle();
@@ -1682,6 +1700,7 @@
             responsibilities: j.responsibilities || '',
             requirements: j.requirements || '',
             aboutCompany: j.about_company || '',
+            companyLogo: j.company_logo || companyLogo,
             applyUrl: j.apply_url || '',
             isDirectLink: j.is_direct_link || false,
             applicationRequirements: j.application_requirements || {},
@@ -1754,6 +1773,18 @@
 
       document.getElementById('j-title').textContent = job.title;
       document.getElementById('j-company').textContent = job.company;
+      const logoTile = document.getElementById('j-logo');
+      const logoSrc = typeof companyLogoUrl === 'function' ? companyLogoUrl(job.companyLogo) : '';
+      logoTile.replaceChildren();
+      logoTile.hidden = !logoSrc;
+      if (logoSrc) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.width = 72; img.height = 72;
+        img.addEventListener('error', () => { logoTile.hidden = true; });
+        img.src = logoSrc;
+        logoTile.appendChild(img);
+      }
       document.getElementById('j-location').textContent = job.location || 'Kochi / Remote';
       document.getElementById('j-exp').textContent = job.experience || 'All Levels';
       document.getElementById('j-salary').textContent = job.salary || 'Competitive';

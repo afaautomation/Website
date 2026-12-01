@@ -37,6 +37,14 @@ function isSupabaseConfigured() {
   return supabaseClient !== null;
 }
 
+// A listing's company logo (hr_jobs.company_logo) is a file in the public "company-logos" bucket.
+// Returns its address, or '' for no logo or anything that is not such a path.
+function companyLogoUrl(path) {
+  return typeof path === 'string' && /^[A-Za-z0-9_-]{1,64}\/[A-Za-z0-9_-]{1,80}\.(webp|png)$/.test(path)
+    ? SUPABASE_URL + '/storage/v1/object/public/company-logos/' + path
+    : '';
+}
+
 /**
  * ===== Shared Auth Helpers (Supabase Auth) =====
  * Used by js/auth-modal.js and the inline auth implementations

@@ -169,6 +169,9 @@
     .side-av { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 18px; font-weight: 800; letter-spacing: .02em; color: #fff; background: linear-gradient(135deg, #3B82F6, #6366F1); box-shadow: 0 12px 26px -12px rgba(99, 102, 241, .9), inset 0 1px 0 rgba(255, 255, 255, .28); }
     .side-co h1 { font-size: 18px; font-weight: 600; color: #fff; overflow-wrap: anywhere; }
     .side-co p { color: #94A3B8; font-size: 12.5px; overflow-wrap: anywhere; margin-top: 2px; }
+    #c-logo { padding-bottom: 16px; border-bottom: 1px solid var(--line-soft); }
+    .side-av.has-logo { overflow: hidden; border-radius: 50%; background: #fff; box-shadow: 0 10px 24px -14px rgba(15, 23, 42, .6); }
+    .side-av img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .side-badge { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 99px; font-size: 12px; font-weight: 700; background: rgba(148, 163, 184, .14); color: #CBD5E1; }
     .side-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
     .side-badge.approved { background: rgba(52, 211, 153, .14); color: #6EE7B7; }
@@ -552,6 +555,7 @@
               <span class="hint">PDF, JPG or PNG, up to 5 MB. Only our verification team can open it.</span>
             </label>
           </div>
+          <div id="r-logo"></div>
           <label>About the company <span class="opt">(shown on your job listings)</span>
             <textarea id="r-about" maxlength="1500"></textarea>
           </label>
@@ -587,7 +591,7 @@
           <div class="slot" id="slot-jobs">
           <div class="card" id="job-card" hidden style="margin-bottom:20px;">
             <h2 id="job-form-title">Post a job</h2>
-            <p class="sub">Candidates apply on Kompetenzen with their profile and resume. Your listing shows your company name and goes live straight away.</p>
+            <p class="sub" id="job-form-sub">Candidates apply on Kompetenzen with their profile and resume. Your listing shows your company name and goes live straight away.</p>
             <form id="job-form" novalidate>
               <label><span id="l-title">Job title</span>
                 <input id="j-title" maxlength="120" required placeholder="e.g. Junior Python Developer" />
@@ -710,6 +714,7 @@
         <section class="dpanel" id="tab-company" hidden aria-labelledby="company-title">
           <div class="panel-head"><h2 id="company-title">Company details</h2></div>
         <form id="company-form" class="card" novalidate>
+          <div id="c-logo"></div>
           <p class="hint">Your company name and registration document cannot be changed here. Email hr@kompetenzen.in if they need to change.</p>
           <div class="row2">
             <label>Website<input id="c-website" type="url" maxlength="300" placeholder="https://" /></label>
@@ -781,6 +786,7 @@
   <script src="js/applicant-matching.js"></script>
   <script src="js/local-ai-ui.js"></script>
   <script src="js/job-title-suggest.js"></script>
+  <script src="js/company-logo.js"></script>
   <script>
     (function () {
       'use strict';
@@ -817,6 +823,58 @@
         const m = (error && error.message) || '';
         if (/Failed to fetch|Load failed|NetworkError/i.test(m)) return 'Could not reach our server. Check your connection and try again.';
         return m || 'Something went wrong. Please try again.';
+      }
+
+      // ---------- company logo ----------
+      // Saved as soon as it is picked: uploaded into the account's own folder, then employer_set_logo() puts it
+      // on the company and every one of its listings, and the previous file is deleted.
+      async function saveLogo(blob) {
+        const path = await CompanyLogo.upload(supabaseClient, user.id, blob);
+        const { data: old, error } = await supabaseClient.rpc('employer_set_logo', { p_path: path });
+        if (error) { await CompanyLogo.removeFile(supabaseClient, path); throw error; }
+        await CompanyLogo.removeFile(supabaseClient, old);
+        if (company) company.logo_path = path;
+        showLogo();
+        return path;
+      }
+      const LOGO_HINT = 'Shown on your job cards and job pages. PNG, JPG, WebP or SVG, up to 5 MB. You can crop it after choosing.';
+      const companyLogo = CompanyLogo.mount($('c-logo'), {
+        name: () => (company ? company.name : ''),
+        hint: LOGO_HINT,
+        buttonClass: 'btn btn-ghost btn-sm',
+        save: async blob => {
+          try { return await saveLogo(blob); } catch (e) { throw new Error(readable(e)); }
+        },
+        remove: async () => {
+          const { data: old, error } = await supabaseClient.rpc('employer_set_logo', { p_path: null });
+          if (error) throw new Error(readable(error));
+          await CompanyLogo.removeFile(supabaseClient, old);
+          if (company) company.logo_path = null;
+          showLogo();
+        }
+      });
+      // While registering there is no company yet, so the logo waits and is saved right after it.
+      const registerLogo = CompanyLogo.mount($('r-logo'), {
+        title: 'Company logo (optional)',
+        name: () => $('r-name').value,
+        hint: LOGO_HINT,
+        buttonClass: 'btn btn-ghost btn-sm',
+        save: async () => null
+      });
+      $('r-name').addEventListener('input', () => { if (!registerLogo.blob) registerLogo.redraw(); });
+
+      // The sidebar badge shows the logo, and the job form says whether listings will.
+      function showLogo() {
+        const badge = $('side-av'), src = company ? companyLogoUrl(company.logo_path) : '';
+        badge.classList.toggle('has-logo', !!src);
+        if (src) {
+          const img = document.createElement('img');
+          img.src = src; img.alt = '';
+          badge.replaceChildren(img);
+        }
+        $('job-form-sub').textContent = 'Candidates apply on Kompetenzen with their profile and resume. ' + (src
+          ? 'Your listing shows your company name and logo, and goes live straight away.'
+          : 'Your listing shows your company name and goes live straight away. Add your logo under Company details to show it too.');
       }
       function today() {
         // India date, so the allowed range matches what the database checks.
@@ -965,6 +1023,7 @@
         // Sidebar badge: the company's initials and where it stands with our team.
         const words = String(company ? company.name : (user && user.email) || 'E').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/);
         $('side-av').textContent = ((words[0] || 'E').charAt(0) + (words[1] ? words[1].charAt(0) : '')).toUpperCase();
+        showLogo();
         const BADGE = { approved: 'Verified employer', pending: 'Under review', rejected: 'Not approved', suspended: 'Suspended' };
         $('side-badge').hidden = !company;
         if (company) { $('side-badge').textContent = BADGE[company.status] || company.status; $('side-badge').className = 'side-badge ' + company.status; }
@@ -993,6 +1052,7 @@
         $('c-industry').value = company.industry || ''; $('c-size').value = company.company_size || '';
         $('c-contact').value = company.contact_name || ''; $('c-phone').value = company.contact_phone || '';
         $('c-about').value = company.about || '';
+        companyLogo.set(company.logo_path);
       }
 
       // ---------- registration ----------
@@ -1021,8 +1081,14 @@
             p_contact_name: contact, p_contact_phone: phone, p_registration_doc: path
           });
           if (error) throw error;
+          // The logo needs the company to exist, so it is saved now. The registration stands even if it fails.
+          let logoFailed = false;
+          if (registerLogo.blob) {
+            try { await saveLogo(registerLogo.blob); registerLogo.set(''); } catch (e) { logoFailed = true; }
+          }
           const { data: session } = await supabaseClient.auth.getSession();
           if (session.session) await showSignedIn(session.session);
+          if (logoFailed) say('company-msg', 'Your company is registered, but the logo did not upload. Please add it again above.');
         } catch (e) {
           say('register-msg', readable(e));
         } finally { busy(button, false, label); }
