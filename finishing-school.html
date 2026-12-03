@@ -5,8 +5,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <script>/* Desktop fit: the site is designed at 1920px wide. On laptop and desktop windows the whole page is
-     scaled to that design (smaller below 1920px, a little larger on big monitors) so every computer shows the same
-     proportions, whatever its screen size or Windows display scaling. Phones, tablets and touch screens are not scaled. */
+scaled to that design (smaller below 1920px, a little larger on big monitors) so every computer shows the same
+proportions, whatever its screen size or Windows display scaling. Phones, tablets and touch screens are not scaled. */
     (function (r) {
       var touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
       function fit() {
@@ -22,14 +22,16 @@
       addEventListener('resize', fit);
     })(document.documentElement);</script>
   <title>Design Your Future: 2-Day Career Programme in Kerala</title>
-  <meta name="description" content="A 2-day, 14-hour in-person career programme: discover your strengths, explore jobs, freelancing and startups, close skill gaps and leave with your DYF Report." />
+  <meta name="description"
+    content="A 2-day, 14-hour in-person career programme: discover your strengths, explore jobs, freelancing and startups, close skill gaps and leave with your DYF Report." />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <link rel="canonical" href="https://www.kompetenzen.in/finishing-school" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kompetenzen Technologies" />
   <meta property="og:locale" content="en_IN" />
   <meta property="og:title" content="Design Your Future: 2-Day Career Programme in Kerala" />
-  <meta property="og:description" content="A 2-day, 14-hour in-person career programme: discover your strengths, explore jobs, freelancing and startups, close skill gaps and leave with your DYF Report." />
+  <meta property="og:description"
+    content="A 2-day, 14-hour in-person career programme: discover your strengths, explore jobs, freelancing and startups, close skill gaps and leave with your DYF Report." />
   <meta property="og:url" content="https://www.kompetenzen.in/finishing-school" />
   <meta property="og:image" content="https://www.kompetenzen.in/img/og/og-design-your-future.jpg" />
   <meta property="og:image:width" content="1200" />
@@ -37,7 +39,8 @@
   <meta property="og:image:alt" content="Design Your Future, a two-day career programme by Kompetenzen" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Design Your Future: 2-Day Career Programme in Kerala" />
-  <meta name="twitter:description" content="A 2-day, 14-hour in-person career programme: discover your strengths, explore jobs, freelancing and startups, close skill gaps and leave with your DYF Report." />
+  <meta name="twitter:description"
+    content="A 2-day, 14-hour in-person career programme: discover your strengths, explore jobs, freelancing and startups, close skill gaps and leave with your DYF Report." />
   <meta name="twitter:image" content="https://www.kompetenzen.in/img/og/og-design-your-future.jpg" />
   <!-- Structured data for search engines and AI assistants (FAQ answers copy the visible FAQ on this page) -->
   <script type="application/ld+json">
@@ -676,42 +679,168 @@
     }
 
     /* Programme: two day cards, four sessions each */
-    .days { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .days {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
     .day-card {
-      border-radius: 26px; overflow: hidden; background: #fff; border: 1px solid var(--line-soft);
+      border-radius: 26px;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid var(--line-soft);
       box-shadow: 0 1px 2px rgba(2, 5, 14, 0.04), 0 40px 80px -50px rgba(25, 71, 255, 0.35);
     }
-    .day-head { position: relative; padding: 30px 32px 28px; background: var(--blue); color: #fff; overflow: hidden; }
+
+    .day-head {
+      position: relative;
+      padding: 30px 32px 28px;
+      background: var(--blue);
+      color: #fff;
+      overflow: hidden;
+    }
+
     .day-head::after {
-      content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%;
+      content: '';
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
       background: radial-gradient(circle, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 70%);
     }
-    .day-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.85; }
-    .day-big { display: block; font-size: clamp(64px, 8vw, 96px); font-weight: 800; letter-spacing: -0.05em; line-height: 1; margin: 6px 0 12px; }
-    .day-head h3 { font-size: clamp(20px, 2.2vw, 25px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; max-width: 14em; }
-    .day-meta { margin-top: 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; }
-    .day-bar { display: flex; gap: 4px; height: 6px; margin-top: 20px; }
-    .day-bar i { flex: var(--h); position: relative; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, 0.25); }
+
+    .day-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .day-big {
+      display: block;
+      font-size: clamp(64px, 8vw, 96px);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      margin: 6px 0 12px;
+    }
+
+    .day-head h3 {
+      font-size: clamp(20px, 2.2vw, 25px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      max-width: 14em;
+    }
+
+    .day-meta {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .day-bar {
+      display: flex;
+      gap: 4px;
+      height: 6px;
+      margin-top: 20px;
+    }
+
+    .day-bar i {
+      flex: var(--h);
+      position: relative;
+      overflow: hidden;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
     .day-bar i::after {
-      content: ''; position: absolute; inset: 0; background: #fff; border-radius: 3px;
-      transform-origin: left; transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) calc(0.3s + var(--i) * 0.18s);
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      border-radius: 3px;
+      transform-origin: left;
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) calc(0.3s + var(--i) * 0.18s);
     }
-    .js-anim .day-bar i::after { transform: scaleX(0); }
-    .js-anim .day-card.is-visible .day-bar i::after { transform: scaleX(1); }
-    .day-list { list-style: none; padding: 6px 32px 10px; }
-    .day-list li { display: grid; grid-template-columns: 34px 1fr; gap: 4px 14px; padding: 20px 0; border-bottom: 1px solid var(--line-soft); }
-    .day-list li:last-child { border-bottom: 0; }
-    .day-n { font-size: 15px; font-weight: 800; color: var(--blue); letter-spacing: -0.01em; padding-top: 1px; }
-    .day-list h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); margin-bottom: 5px; }
-    .day-list p { font-size: 14.5px; line-height: 1.55; color: var(--ink-mute); }
-    .day-list li { transition: background 0.3s; }
+
+    .js-anim .day-bar i::after {
+      transform: scaleX(0);
+    }
+
+    .js-anim .day-card.is-visible .day-bar i::after {
+      transform: scaleX(1);
+    }
+
+    .day-list {
+      list-style: none;
+      padding: 6px 32px 10px;
+    }
+
+    .day-list li {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 4px 14px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .day-list li:last-child {
+      border-bottom: 0;
+    }
+
+    .day-n {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: -0.01em;
+      padding-top: 1px;
+    }
+
+    .day-list h3 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .day-list p {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink-mute);
+    }
+
+    .day-list li {
+      transition: background 0.3s;
+    }
+
     @media (max-width: 860px) {
-      .days { grid-template-columns: 1fr; }
-      .day-head { padding: 26px 22px 24px; }
-      .day-list { padding: 4px 22px 8px; }
+      .days {
+        grid-template-columns: 1fr;
+      }
+
+      .day-head {
+        padding: 26px 22px 24px;
+      }
+
+      .day-list {
+        padding: 4px 22px 8px;
+      }
     }
+
     @media (max-width: 480px) {
-      .day-list li { grid-template-columns: 28px 1fr; }
+      .day-list li {
+        grid-template-columns: 28px 1fr;
+      }
     }
 
     /* Take-home */
@@ -1189,6 +1318,62 @@
       letter-spacing: -0.045em;
     }
 
+    /* Audience: illustration of a student at a three-way crossroad */
+    .aud-art {
+      max-width: 600px;
+      margin: -32px auto 64px;
+    }
+
+    .aud-art svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .aud-art-dash path {
+      animation: audRoad 3s linear infinite;
+    }
+
+    .aud-art-dash .aud-art-dash--main {
+      animation-name: audRoadMain;
+    }
+
+    .aud-art-think {
+      animation: audThink 3.2s ease-in-out infinite;
+    }
+
+    @keyframes audRoad {
+      to {
+        stroke-dashoffset: -12;
+      }
+    }
+
+    @keyframes audRoadMain {
+      to {
+        stroke-dashoffset: -21;
+      }
+    }
+
+    @keyframes audThink {
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .aud-art {
+        margin: -16px auto 32px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .aud-art-dash path,
+      .aud-art-think {
+        animation: none;
+      }
+    }
+
     /* Audience: open text columns with hairline dividers instead of cards */
     .aud-grid {
       gap: 0;
@@ -1500,8 +1685,15 @@
     }
 
     @keyframes popIn {
-      from { transform: scale(0); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
+      from {
+        transform: scale(0);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
     }
 
     /* Hero: three sample DYF Reports, fanned out */
@@ -1522,12 +1714,16 @@
     }
 
     .dyfr {
-      --tx: 0%; --ty: 0px; --r: 0deg; --s: 1;
+      --tx: 0%;
+      --ty: 0px;
+      --r: 0deg;
+      --s: 1;
       grid-area: 1 / 1;
       position: relative;
       width: 62%;
       min-width: 270px;
-      aspect-ratio: 210 / 297; /* A4 portrait */
+      aspect-ratio: 210 / 297;
+      /* A4 portrait */
       display: flex;
       flex-direction: column;
       text-align: left;
@@ -1543,68 +1739,341 @@
       animation: dyfrIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    .dyfr--l { --tx: -34%; --ty: 16px; --r: -6deg; --s: 0.92; z-index: 1; animation-delay: 0.45s; }
-    .dyfr--r { --tx: 34%; --ty: 16px; --r: 6deg; --s: 0.92; z-index: 1; animation-delay: 0.6s; }
-    .dyfr--c { z-index: 2; animation-delay: 0.2s; }
-
-    @keyframes dyfrIn {
-      from { opacity: 0; transform: translateX(0) translateY(24px) rotate(0deg) scale(0.9); }
-      to { opacity: 1; transform: translateX(var(--tx)) translateY(var(--ty)) rotate(var(--r)) scale(var(--s)); }
+    .dyfr--l {
+      --tx: -34%;
+      --ty: 16px;
+      --r: -6deg;
+      --s: 0.92;
+      z-index: 1;
+      animation-delay: 0.45s;
     }
 
-    .dyfr small { display: block; font-size: 10.5px; color: var(--ink-mute); font-weight: 500; }
-    .dyfr b { display: block; line-height: 1.25; }
+    .dyfr--r {
+      --tx: 34%;
+      --ty: 16px;
+      --r: 6deg;
+      --s: 0.92;
+      z-index: 1;
+      animation-delay: 0.6s;
+    }
+
+    .dyfr--c {
+      z-index: 2;
+      animation-delay: 0.2s;
+    }
+
+    @keyframes dyfrIn {
+      from {
+        opacity: 0;
+        transform: translateX(0) translateY(24px) rotate(0deg) scale(0.9);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(var(--tx)) translateY(var(--ty)) rotate(var(--r)) scale(var(--s));
+      }
+    }
+
+    .dyfr small {
+      display: block;
+      font-size: 10.5px;
+      color: var(--ink-mute);
+      font-weight: 500;
+    }
+
+    .dyfr b {
+      display: block;
+      line-height: 1.25;
+    }
 
     /* letterhead: Kompetenzen logo on the left, the blue arrows on the right, a navy rule beneath */
-    .dyfr-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1.5px solid #0A1530; }
-    .dyfr-brand img { display: block; height: 24px; width: auto; }
-    .dyfr .dyfr-chev { display: block; height: 14px; width: 92px; flex-shrink: 0; overflow: hidden; translate: none; }
+    .dyfr-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid #0A1530;
+    }
 
-    .dyfr-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 11px 0 9px; }
-    .dyfr-head b { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; letter-spacing: -0.01em; }
-    .dyfr-head span { font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); white-space: nowrap; }
+    .dyfr-brand img {
+      display: block;
+      height: 24px;
+      width: auto;
+    }
 
-    .dyfr-person { display: flex; align-items: center; gap: 9px; }
-    .dyfr-avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #0A1530; color: #fff; font-size: 10px; font-weight: 700; flex-shrink: 0; }
-    .dyfr-person b { font-size: 12.5px; }
+    .dyfr .dyfr-chev {
+      display: block;
+      height: 14px;
+      width: 92px;
+      flex-shrink: 0;
+      overflow: hidden;
+      translate: none;
+    }
 
-    .dyfr-direction { position: relative; margin-top: 10px; padding: 9px 12px; border-radius: 9px; background: #F1F5FF; border-left: 3px solid var(--blue); }
-    .dyfr-direction small { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); }
-    .dyfr-direction b { margin-top: 2px; font-size: 13px; letter-spacing: -0.01em; padding-right: 58px; }
-    .dyfr-fit { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); font-size: 10.5px; font-weight: 700; color: var(--blue); background: #fff; border: 1px solid #C9D6FF; padding: 4px 8px; border-radius: 99px; }
+    .dyfr-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin: 11px 0 9px;
+    }
 
-    .dyfr-h { margin: 12px 0 7px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-mute); }
+    .dyfr-head b {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
 
-    .dyfr-row { margin-bottom: 8px; }
-    .dyfr-row div { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 11.5px; font-weight: 600; }
-    .dyfr-row div span { color: var(--ink-mute); font-weight: 500; }
-    .dyfr-bar { height: 5px; border-radius: 5px; background: #EDF0F7; overflow: hidden; }
-    .dyfr-bar i { display: block; height: 100%; width: var(--w); border-radius: 5px; background: linear-gradient(90deg, var(--blue), #6E8FFF); transform-origin: left; animation: dyfrFill 1.1s cubic-bezier(0.16, 1, 0.3, 1) calc(1s + var(--i) * 0.16s) both; }
-    @keyframes dyfrFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .dyfr-head span {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      white-space: nowrap;
+    }
 
-    .dyfr-road { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 0; position: relative; }
-    .dyfr-road::before { content: ""; position: absolute; left: 4px; right: 4px; top: 4px; border-top: 1.5px dashed #B9C8FF; }
-    .dyfr-road li { position: relative; padding-top: 14px; font-size: 10.5px; font-weight: 600; line-height: 1.3; }
-    .dyfr-road li::before { content: ""; position: absolute; left: 0; top: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 3px #E3EAFF; }
-    .dyfr-road li span { display: block; margin-bottom: 1px; font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); }
+    .dyfr-person {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
 
-    .dyfr-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; }
-    .dyfr-chips li { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 99px; background: #fff; border: 1px solid rgba(10, 21, 48, 0.14); }
-    .dyfr-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 9px; border-top: 1px solid rgba(10, 21, 48, 0.1); font-size: 8.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-mute); }
-    .dyfr-road { margin-bottom: 12px !important; }
+    .dyfr-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #0A1530;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
 
-    .dyfr-note { position: relative; margin: 6px 0 0; font-size: 11.5px; color: var(--ink-mute); text-align: center; }
+    .dyfr-person b {
+      font-size: 12.5px;
+    }
+
+    .dyfr-direction {
+      position: relative;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: #F1F5FF;
+      border-left: 3px solid var(--blue);
+    }
+
+    .dyfr-direction small {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .dyfr-direction b {
+      margin-top: 2px;
+      font-size: 13px;
+      letter-spacing: -0.01em;
+      padding-right: 58px;
+    }
+
+    .dyfr-fit {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--blue);
+      background: #fff;
+      border: 1px solid #C9D6FF;
+      padding: 4px 8px;
+      border-radius: 99px;
+    }
+
+    .dyfr-h {
+      margin: 12px 0 7px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+    }
+
+    .dyfr-row {
+      margin-bottom: 8px;
+    }
+
+    .dyfr-row div {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .dyfr-row div span {
+      color: var(--ink-mute);
+      font-weight: 500;
+    }
+
+    .dyfr-bar {
+      height: 5px;
+      border-radius: 5px;
+      background: #EDF0F7;
+      overflow: hidden;
+    }
+
+    .dyfr-bar i {
+      display: block;
+      height: 100%;
+      width: var(--w);
+      border-radius: 5px;
+      background: linear-gradient(90deg, var(--blue), #6E8FFF);
+      transform-origin: left;
+      animation: dyfrFill 1.1s cubic-bezier(0.16, 1, 0.3, 1) calc(1s + var(--i) * 0.16s) both;
+    }
+
+    @keyframes dyfrFill {
+      from {
+        transform: scaleX(0);
+      }
+
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .dyfr-road {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      position: relative;
+    }
+
+    .dyfr-road::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 4px;
+      border-top: 1.5px dashed #B9C8FF;
+    }
+
+    .dyfr-road li {
+      position: relative;
+      padding-top: 14px;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .dyfr-road li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 3px #E3EAFF;
+    }
+
+    .dyfr-road li span {
+      display: block;
+      margin-bottom: 1px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .dyfr-chips {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .dyfr-chips li {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: #fff;
+      border: 1px solid rgba(10, 21, 48, 0.14);
+    }
+
+    .dyfr-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px solid rgba(10, 21, 48, 0.1);
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+    }
+
+    .dyfr-road {
+      margin-bottom: 12px !important;
+    }
+
+    .dyfr-note {
+      position: relative;
+      margin: 6px 0 0;
+      font-size: 11.5px;
+      color: var(--ink-mute);
+      text-align: center;
+    }
 
     @media (max-width: 768px) {
-      .dyfr { width: 86%; min-width: 0; padding: 12px 13px; }
-      .dyfr--l { --tx: -9%; --r: -4deg; --s: 0.94; }
-      .dyfr--r { --tx: 9%; --r: 4deg; --s: 0.94; }
-      .dyfr-chips, .dyfr-h:has(+ .dyfr-chips) { display: none; }
-      .dyfr-direction b { font-size: 12.5px; }
+      .dyfr {
+        width: 86%;
+        min-width: 0;
+        padding: 12px 13px;
+      }
+
+      .dyfr--l {
+        --tx: -9%;
+        --r: -4deg;
+        --s: 0.94;
+      }
+
+      .dyfr--r {
+        --tx: 9%;
+        --r: 4deg;
+        --s: 0.94;
+      }
+
+      .dyfr-chips,
+      .dyfr-h:has(+ .dyfr-chips) {
+        display: none;
+      }
+
+      .dyfr-direction b {
+        font-size: 12.5px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .dyfr { animation: none; }
+      .dyfr {
+        animation: none;
+      }
     }
 
     .fs-steam path {
@@ -1616,9 +2085,19 @@
     }
 
     @keyframes steam {
-      0% { transform: translateY(4px); opacity: 0; }
-      40% { opacity: 0.9; }
-      100% { transform: translateY(-8px); opacity: 0; }
+      0% {
+        transform: translateY(4px);
+        opacity: 0;
+      }
+
+      40% {
+        opacity: 0.9;
+      }
+
+      100% {
+        transform: translateY(-8px);
+        opacity: 0;
+      }
     }
 
     .fs-leaves {
@@ -1628,7 +2107,9 @@
     }
 
     @keyframes leaves {
-      50% { transform: rotate(4deg); }
+      50% {
+        transform: rotate(4deg);
+      }
     }
 
     .fs-twinkle {
@@ -1638,8 +2119,17 @@
     }
 
     @keyframes twinkle {
-      0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
-      50% { transform: scale(0.55) rotate(45deg); opacity: 0.45; }
+
+      0%,
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(0.55) rotate(45deg);
+        opacity: 0.45;
+      }
     }
 
 
@@ -1673,8 +2163,14 @@
     }
 
     @keyframes sweep {
-      0% { left: -60%; }
-      30%, 100% { left: 130%; }
+      0% {
+        left: -60%;
+      }
+
+      30%,
+      100% {
+        left: 130%;
+      }
     }
 
     /* Audience cards: spotlight that follows the cursor */
@@ -1720,8 +2216,13 @@
     }
 
     @keyframes pop {
-      from { transform: scale(0.4); }
-      to { transform: scale(1); }
+      from {
+        transform: scale(0.4);
+      }
+
+      to {
+        transform: scale(1);
+      }
     }
 
     /* Report: bars fill once the card is on screen */
@@ -1731,9 +2232,17 @@
       transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .report.is-visible .report-row:nth-of-type(2) .bar i { transition-delay: 0.3s; }
-    .report.is-visible .report-row:nth-of-type(3) .bar i { transition-delay: 0.45s; }
-    .report.is-visible .report-row:nth-of-type(4) .bar i { transition-delay: 0.6s; }
+    .report.is-visible .report-row:nth-of-type(2) .bar i {
+      transition-delay: 0.3s;
+    }
+
+    .report.is-visible .report-row:nth-of-type(3) .bar i {
+      transition-delay: 0.45s;
+    }
+
+    .report.is-visible .report-row:nth-of-type(4) .bar i {
+      transition-delay: 0.6s;
+    }
 
     .report.is-visible .bar i {
       transform: scaleX(1);
@@ -1753,7 +2262,9 @@
     }
 
     @keyframes nudge {
-      50% { transform: translateX(4px); }
+      50% {
+        transform: translateX(4px);
+      }
     }
 
     /* Take-home ticks draw in */
@@ -1804,8 +2315,15 @@
     }
 
     @keyframes drift {
-      0%, 100% { transform: translateX(-90%); }
-      50% { transform: translateX(-10%); }
+
+      0%,
+      100% {
+        transform: translateX(-90%);
+      }
+
+      50% {
+        transform: translateX(-10%);
+      }
     }
 
     @media (max-width: 1080px) {
@@ -2187,7 +2705,7 @@
       white-space: nowrap;
     }
 
-    
+
 
     @media (min-width: 993px) and (max-width: 1280px) {
       .nav .nav-links {
@@ -2248,7 +2766,7 @@
       }
 
       /* wider hero so the copy and illustration sit closer to the screen edges */
-      .fs-hero > .fs-wrap {
+      .fs-hero>.fs-wrap {
         max-width: 1520px;
         padding: 0 clamp(32px, calc(4vw / var(--fit, 1)), 72px);
       }
@@ -2312,8 +2830,11 @@
 
     /* Blue highlight words in headings: light sans-serif instead of the italic serif */
     .serif,
-    h1 .serif, h2 .serif, h3 .serif,
-    .dyf-head h2 .serif, .final-card h2 .serif {
+    h1 .serif,
+    h2 .serif,
+    h3 .serif,
+    .dyf-head h2 .serif,
+    .final-card h2 .serif {
       font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif !important;
       font-style: normal !important;
       font-weight: 400 !important;
@@ -2322,8 +2843,12 @@
     }
 
     /* All section headings: same light sans-serif as their blue highlight words */
-    h1, h2,
-    .fs-hero h1, .dyf-head h2, .final-card h2, .dyf-section h2 {
+    h1,
+    h2,
+    .fs-hero h1,
+    .dyf-head h2,
+    .final-card h2,
+    .dyf-section h2 {
       font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif !important;
       font-weight: 400 !important;
       letter-spacing: -0.035em;
@@ -2348,9 +2873,16 @@
       padding-right: 0.06em;
     }
 
-    .fs-hero .fs-hero-copy h1 { position: relative; z-index: 0; }
+    .fs-hero .fs-hero-copy h1 {
+      position: relative;
+      z-index: 0;
+    }
 
-    @keyframes heroMark { to { transform: scaleX(1); } }
+    @keyframes heroMark {
+      to {
+        transform: scaleX(1);
+      }
+    }
 
 
     /* closing heading: "Years of clarity." smaller than "Two days now." */
@@ -2359,7 +2891,12 @@
       line-height: 1.2;
       margin-top: 0.15em;
     }
-    @media (max-width: 900px) { .lede-br { display: none; } }
+
+    @media (max-width: 900px) {
+      .lede-br {
+        display: none;
+      }
+    }
   </style>
 </head>
 
@@ -2392,50 +2929,182 @@
             <article class="dyfr dyfr--l" aria-label="Sample DYF Report for a made-up student">
               <header class="dyfr-brand">
                 <img src="kompetenzen%20logo-02.webp" alt="" width="120" height="29" />
-                <svg class="dyfr-chev" viewBox="0 0 112 16" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="#1947FF" stroke-width="3.6" stroke-linejoin="miter"><path d="M0 1.5 L6 8 L0 14.5"/><path d="M8 1.5 L14 8 L8 14.5"/><path d="M16 1.5 L22 8 L16 14.5"/><path d="M24 1.5 L30 8 L24 14.5"/><path d="M32 1.5 L38 8 L32 14.5"/><path d="M40 1.5 L46 8 L40 14.5"/><path d="M48 1.5 L54 8 L48 14.5"/><path d="M56 1.5 L62 8 L56 14.5"/><path d="M64 1.5 L70 8 L64 14.5"/><path d="M72 1.5 L78 8 L72 14.5"/><path d="M80 1.5 L86 8 L80 14.5"/><path d="M88 1.5 L94 8 L88 14.5"/><path d="M96 1.5 L102 8 L96 14.5"/><path d="M104 1.5 L110 8 L104 14.5"/><path d="M112 1.5 L118 8 L112 14.5"/><path d="M120 1.5 L126 8 L120 14.5"/><path d="M128 1.5 L134 8 L128 14.5"/></g></svg>
+                <svg class="dyfr-chev" viewBox="0 0 112 16" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"
+                  focusable="false">
+                  <g fill="none" stroke="#1947FF" stroke-width="3.6" stroke-linejoin="miter">
+                    <path d="M0 1.5 L6 8 L0 14.5" />
+                    <path d="M8 1.5 L14 8 L8 14.5" />
+                    <path d="M16 1.5 L22 8 L16 14.5" />
+                    <path d="M24 1.5 L30 8 L24 14.5" />
+                    <path d="M32 1.5 L38 8 L32 14.5" />
+                    <path d="M40 1.5 L46 8 L40 14.5" />
+                    <path d="M48 1.5 L54 8 L48 14.5" />
+                    <path d="M56 1.5 L62 8 L56 14.5" />
+                    <path d="M64 1.5 L70 8 L64 14.5" />
+                    <path d="M72 1.5 L78 8 L72 14.5" />
+                    <path d="M80 1.5 L86 8 L80 14.5" />
+                    <path d="M88 1.5 L94 8 L88 14.5" />
+                    <path d="M96 1.5 L102 8 L96 14.5" />
+                    <path d="M104 1.5 L110 8 L104 14.5" />
+                    <path d="M112 1.5 L118 8 L112 14.5" />
+                    <path d="M120 1.5 L126 8 L120 14.5" />
+                    <path d="M128 1.5 L134 8 L128 14.5" />
+                  </g>
+                </svg>
               </header>
               <div class="dyfr-head"><b>DYF Career Report</b><span>Sample &middot; No. 0427</span></div>
-              <div class="dyfr-person"><span class="dyfr-avatar" aria-hidden="true">MN</span><div><b>Meera Nair</b><small>B.Tech student &middot; Trivandrum</small></div></div>
-              <div class="dyfr-direction"><small>Best-fit direction</small><b>Software Development &amp; AI</b><span class="dyfr-fit">91% fit</span></div>
+              <div class="dyfr-person"><span class="dyfr-avatar" aria-hidden="true">MN</span>
+                <div><b>Meera Nair</b><small>B.Tech student &middot; Trivandrum</small></div>
+              </div>
+              <div class="dyfr-direction"><small>Best-fit direction</small><b>Software Development &amp; AI</b><span
+                  class="dyfr-fit">91% fit</span></div>
               <p class="dyfr-h">Where you stand</p>
-              <div class="dyfr-row"><div>Strengths <span>Strong</span></div><p class="dyfr-bar"><i style="--w:90%; --i:0"></i></p></div><div class="dyfr-row"><div>Career clarity <span>Clear</span></div><p class="dyfr-bar"><i style="--w:82%; --i:1"></i></p></div><div class="dyfr-row"><div>AI readiness <span>Strong</span></div><p class="dyfr-bar"><i style="--w:71%; --i:2"></i></p></div>
+              <div class="dyfr-row">
+                <div>Strengths <span>Strong</span></div>
+                <p class="dyfr-bar"><i style="--w:90%; --i:0"></i></p>
+              </div>
+              <div class="dyfr-row">
+                <div>Career clarity <span>Clear</span></div>
+                <p class="dyfr-bar"><i style="--w:82%; --i:1"></i></p>
+              </div>
+              <div class="dyfr-row">
+                <div>AI readiness <span>Strong</span></div>
+                <p class="dyfr-bar"><i style="--w:71%; --i:2"></i></p>
+              </div>
               <p class="dyfr-h">Skills to build next</p>
-              <ul class="dyfr-chips"><li>Python</li><li>Machine learning</li><li>Git</li></ul>
+              <ul class="dyfr-chips">
+                <li>Python</li>
+                <li>Machine learning</li>
+                <li>Git</li>
+              </ul>
               <p class="dyfr-h">Your roadmap</p>
-              <ol class="dyfr-road"><li><span>Now</span>Build projects</li><li><span>Month 3</span>Tech internship</li><li><span>Month 6</span>Junior developer</li></ol>
-              <footer class="dyfr-foot"><span>Confidential &middot; for the student</span><span>Page 1 of 1</span></footer>
+              <ol class="dyfr-road">
+                <li><span>Now</span>Build projects</li>
+                <li><span>Month 3</span>Tech internship</li>
+                <li><span>Month 6</span>Junior developer</li>
+              </ol>
+              <footer class="dyfr-foot"><span>Confidential &middot; for the student</span><span>Page 1 of 1</span>
+              </footer>
             </article>
             <article class="dyfr dyfr--r" aria-label="Sample DYF Report for a made-up student">
               <header class="dyfr-brand">
                 <img src="kompetenzen%20logo-02.webp" alt="" width="120" height="29" />
-                <svg class="dyfr-chev" viewBox="0 0 112 16" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="#1947FF" stroke-width="3.6" stroke-linejoin="miter"><path d="M0 1.5 L6 8 L0 14.5"/><path d="M8 1.5 L14 8 L8 14.5"/><path d="M16 1.5 L22 8 L16 14.5"/><path d="M24 1.5 L30 8 L24 14.5"/><path d="M32 1.5 L38 8 L32 14.5"/><path d="M40 1.5 L46 8 L40 14.5"/><path d="M48 1.5 L54 8 L48 14.5"/><path d="M56 1.5 L62 8 L56 14.5"/><path d="M64 1.5 L70 8 L64 14.5"/><path d="M72 1.5 L78 8 L72 14.5"/><path d="M80 1.5 L86 8 L80 14.5"/><path d="M88 1.5 L94 8 L88 14.5"/><path d="M96 1.5 L102 8 L96 14.5"/><path d="M104 1.5 L110 8 L104 14.5"/><path d="M112 1.5 L118 8 L112 14.5"/><path d="M120 1.5 L126 8 L120 14.5"/><path d="M128 1.5 L134 8 L128 14.5"/></g></svg>
+                <svg class="dyfr-chev" viewBox="0 0 112 16" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"
+                  focusable="false">
+                  <g fill="none" stroke="#1947FF" stroke-width="3.6" stroke-linejoin="miter">
+                    <path d="M0 1.5 L6 8 L0 14.5" />
+                    <path d="M8 1.5 L14 8 L8 14.5" />
+                    <path d="M16 1.5 L22 8 L16 14.5" />
+                    <path d="M24 1.5 L30 8 L24 14.5" />
+                    <path d="M32 1.5 L38 8 L32 14.5" />
+                    <path d="M40 1.5 L46 8 L40 14.5" />
+                    <path d="M48 1.5 L54 8 L48 14.5" />
+                    <path d="M56 1.5 L62 8 L56 14.5" />
+                    <path d="M64 1.5 L70 8 L64 14.5" />
+                    <path d="M72 1.5 L78 8 L72 14.5" />
+                    <path d="M80 1.5 L86 8 L80 14.5" />
+                    <path d="M88 1.5 L94 8 L88 14.5" />
+                    <path d="M96 1.5 L102 8 L96 14.5" />
+                    <path d="M104 1.5 L110 8 L104 14.5" />
+                    <path d="M112 1.5 L118 8 L112 14.5" />
+                    <path d="M120 1.5 L126 8 L120 14.5" />
+                    <path d="M128 1.5 L134 8 L128 14.5" />
+                  </g>
+                </svg>
               </header>
               <div class="dyfr-head"><b>DYF Career Report</b><span>Sample &middot; No. 0431</span></div>
-              <div class="dyfr-person"><span class="dyfr-avatar" aria-hidden="true">RD</span><div><b>Rahul Das</b><small>MBA graduate &middot; Thrissur</small></div></div>
-              <div class="dyfr-direction"><small>Best-fit direction</small><b>HR &amp; People Analytics</b><span class="dyfr-fit">82% fit</span></div>
+              <div class="dyfr-person"><span class="dyfr-avatar" aria-hidden="true">RD</span>
+                <div><b>Rahul Das</b><small>MBA graduate &middot; Thrissur</small></div>
+              </div>
+              <div class="dyfr-direction"><small>Best-fit direction</small><b>HR &amp; People Analytics</b><span
+                  class="dyfr-fit">82% fit</span></div>
               <p class="dyfr-h">Where you stand</p>
-              <div class="dyfr-row"><div>Strengths <span>Strong</span></div><p class="dyfr-bar"><i style="--w:80%; --i:0"></i></p></div><div class="dyfr-row"><div>Career clarity <span>Clear</span></div><p class="dyfr-bar"><i style="--w:69%; --i:1"></i></p></div><div class="dyfr-row"><div>AI readiness <span>Growing</span></div><p class="dyfr-bar"><i style="--w:52%; --i:2"></i></p></div>
+              <div class="dyfr-row">
+                <div>Strengths <span>Strong</span></div>
+                <p class="dyfr-bar"><i style="--w:80%; --i:0"></i></p>
+              </div>
+              <div class="dyfr-row">
+                <div>Career clarity <span>Clear</span></div>
+                <p class="dyfr-bar"><i style="--w:69%; --i:1"></i></p>
+              </div>
+              <div class="dyfr-row">
+                <div>AI readiness <span>Growing</span></div>
+                <p class="dyfr-bar"><i style="--w:52%; --i:2"></i></p>
+              </div>
               <p class="dyfr-h">Skills to build next</p>
-              <ul class="dyfr-chips"><li>HR analytics</li><li>Excel</li><li>Recruitment</li></ul>
+              <ul class="dyfr-chips">
+                <li>HR analytics</li>
+                <li>Excel</li>
+                <li>Recruitment</li>
+              </ul>
               <p class="dyfr-h">Your roadmap</p>
-              <ol class="dyfr-road"><li><span>Now</span>Get certified</li><li><span>Month 3</span>Trainee role</li><li><span>Month 6</span>HR executive</li></ol>
-              <footer class="dyfr-foot"><span>Confidential &middot; for the student</span><span>Page 1 of 1</span></footer>
+              <ol class="dyfr-road">
+                <li><span>Now</span>Get certified</li>
+                <li><span>Month 3</span>Trainee role</li>
+                <li><span>Month 6</span>HR executive</li>
+              </ol>
+              <footer class="dyfr-foot"><span>Confidential &middot; for the student</span><span>Page 1 of 1</span>
+              </footer>
             </article>
             <article class="dyfr dyfr--c" aria-label="Sample DYF Report for a made-up student">
               <header class="dyfr-brand">
                 <img src="kompetenzen%20logo-02.webp" alt="" width="120" height="29" />
-                <svg class="dyfr-chev" viewBox="0 0 112 16" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="#1947FF" stroke-width="3.6" stroke-linejoin="miter"><path d="M0 1.5 L6 8 L0 14.5"/><path d="M8 1.5 L14 8 L8 14.5"/><path d="M16 1.5 L22 8 L16 14.5"/><path d="M24 1.5 L30 8 L24 14.5"/><path d="M32 1.5 L38 8 L32 14.5"/><path d="M40 1.5 L46 8 L40 14.5"/><path d="M48 1.5 L54 8 L48 14.5"/><path d="M56 1.5 L62 8 L56 14.5"/><path d="M64 1.5 L70 8 L64 14.5"/><path d="M72 1.5 L78 8 L72 14.5"/><path d="M80 1.5 L86 8 L80 14.5"/><path d="M88 1.5 L94 8 L88 14.5"/><path d="M96 1.5 L102 8 L96 14.5"/><path d="M104 1.5 L110 8 L104 14.5"/><path d="M112 1.5 L118 8 L112 14.5"/><path d="M120 1.5 L126 8 L120 14.5"/><path d="M128 1.5 L134 8 L128 14.5"/></g></svg>
+                <svg class="dyfr-chev" viewBox="0 0 112 16" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"
+                  focusable="false">
+                  <g fill="none" stroke="#1947FF" stroke-width="3.6" stroke-linejoin="miter">
+                    <path d="M0 1.5 L6 8 L0 14.5" />
+                    <path d="M8 1.5 L14 8 L8 14.5" />
+                    <path d="M16 1.5 L22 8 L16 14.5" />
+                    <path d="M24 1.5 L30 8 L24 14.5" />
+                    <path d="M32 1.5 L38 8 L32 14.5" />
+                    <path d="M40 1.5 L46 8 L40 14.5" />
+                    <path d="M48 1.5 L54 8 L48 14.5" />
+                    <path d="M56 1.5 L62 8 L56 14.5" />
+                    <path d="M64 1.5 L70 8 L64 14.5" />
+                    <path d="M72 1.5 L78 8 L72 14.5" />
+                    <path d="M80 1.5 L86 8 L80 14.5" />
+                    <path d="M88 1.5 L94 8 L88 14.5" />
+                    <path d="M96 1.5 L102 8 L96 14.5" />
+                    <path d="M104 1.5 L110 8 L104 14.5" />
+                    <path d="M112 1.5 L118 8 L112 14.5" />
+                    <path d="M120 1.5 L126 8 L120 14.5" />
+                    <path d="M128 1.5 L134 8 L128 14.5" />
+                  </g>
+                </svg>
               </header>
               <div class="dyfr-head"><b>DYF Career Report</b><span>Sample &middot; No. 0419</span></div>
-              <div class="dyfr-person"><span class="dyfr-avatar" aria-hidden="true">AM</span><div><b>Aarav Menon</b><small>B.Com graduate &middot; Kochi</small></div></div>
-              <div class="dyfr-direction"><small>Best-fit direction</small><b>Digital Marketing &amp; Analytics</b><span class="dyfr-fit">86% fit</span></div>
+              <div class="dyfr-person"><span class="dyfr-avatar" aria-hidden="true">AM</span>
+                <div><b>Aarav Menon</b><small>B.Com graduate &middot; Kochi</small></div>
+              </div>
+              <div class="dyfr-direction"><small>Best-fit direction</small><b>Digital Marketing &amp; Analytics</b><span
+                  class="dyfr-fit">86% fit</span></div>
               <p class="dyfr-h">Where you stand</p>
-              <div class="dyfr-row"><div>Strengths <span>Strong</span></div><p class="dyfr-bar"><i style="--w:86%; --i:0"></i></p></div><div class="dyfr-row"><div>Career clarity <span>Clear</span></div><p class="dyfr-bar"><i style="--w:74%; --i:1"></i></p></div><div class="dyfr-row"><div>AI readiness <span>Growing</span></div><p class="dyfr-bar"><i style="--w:58%; --i:2"></i></p></div>
+              <div class="dyfr-row">
+                <div>Strengths <span>Strong</span></div>
+                <p class="dyfr-bar"><i style="--w:86%; --i:0"></i></p>
+              </div>
+              <div class="dyfr-row">
+                <div>Career clarity <span>Clear</span></div>
+                <p class="dyfr-bar"><i style="--w:74%; --i:1"></i></p>
+              </div>
+              <div class="dyfr-row">
+                <div>AI readiness <span>Growing</span></div>
+                <p class="dyfr-bar"><i style="--w:58%; --i:2"></i></p>
+              </div>
               <p class="dyfr-h">Skills to build next</p>
-              <ul class="dyfr-chips"><li>Data storytelling</li><li>SEO basics</li><li>AI prompting</li></ul>
+              <ul class="dyfr-chips">
+                <li>Data storytelling</li>
+                <li>SEO basics</li>
+                <li>AI prompting</li>
+              </ul>
               <p class="dyfr-h">Your roadmap</p>
-              <ol class="dyfr-road"><li><span>Now</span>Build a portfolio</li><li><span>Month 3</span>Marketing internship</li><li><span>Month 6</span>First role</li></ol>
-              <footer class="dyfr-foot"><span>Confidential &middot; for the student</span><span>Page 1 of 1</span></footer>
+              <ol class="dyfr-road">
+                <li><span>Now</span>Build a portfolio</li>
+                <li><span>Month 3</span>Marketing internship</li>
+                <li><span>Month 6</span>First role</li>
+              </ol>
+              <footer class="dyfr-foot"><span>Confidential &middot; for the student</span><span>Page 1 of 1</span>
+              </footer>
             </article>
           </div>
           <p class="dyfr-note">Made-up examples. Your report is personalised to you.</p>
@@ -2458,6 +3127,124 @@
         <span class="eyebrow">Who it's for</span>
         <h2>For anyone standing at a <span class="serif">crossroad.</span></h2>
       </div>
+      <figure class="aud-art">
+        <svg viewBox="0 0 600 340" role="img"
+          aria-label="A student with a backpack standing where the road splits three ways: towards a job, further studies and a start-up">
+          <defs>
+            <radialGradient id="audGround" cx="50%" cy="40%" r="50%">
+              <stop offset="0" stop-color="#EEF2FF" />
+              <stop offset="1" stop-color="#EEF2FF" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="audHorizon" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="576" y2="0">
+              <stop offset="0" stop-color="#0A1530" stop-opacity="0" />
+              <stop offset=".5" stop-color="#0A1530" stop-opacity=".14" />
+              <stop offset="1" stop-color="#0A1530" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <!-- sky and ground -->
+          <circle cx="470" cy="58" r="22" fill="#E8ECFF" />
+          <ellipse cx="300" cy="240" rx="300" ry="120" fill="url(#audGround)" />
+          <path d="M20 120Q100 84 200 120Z" fill="#EEF2FF" />
+          <path d="M230 120Q300 100 370 120Z" fill="#F3F5FF" />
+          <path d="M400 120Q490 78 580 120Z" fill="#EEF2FF" />
+          <path d="M24 120H576" stroke="url(#audHorizon)" stroke-width="1.2" />
+
+          <!-- trees -->
+          <rect x="138" y="212" width="4" height="20" rx="2" fill="#B9C6FF" />
+          <circle cx="140" cy="203" r="16" fill="#DCE3FF" />
+          <rect x="499" y="186" width="3" height="16" rx="1.5" fill="#B9C6FF" />
+          <circle cx="500.5" cy="179" r="12" fill="#DCE3FF" />
+          <rect x="88" y="282" width="4" height="22" rx="2" fill="#B9C6FF" />
+          <circle cx="90" cy="272" r="18" fill="#E3E8FF" />
+
+          <!-- the three roads out of the junction -->
+          <g fill="#E8ECFF">
+            <path d="M226 340L374 340L322 222L278 222Z" />
+            <path d="M284 222L297 120L303 120L316 222Z" />
+            <path d="M292 214C220 180 140 140 62 121L56 126C132 150 210 196 272 236Z" />
+            <path d="M308 214C380 180 460 140 538 121L544 126C468 150 390 196 328 236Z" />
+            <path d="M272 236L290 212H310L328 236Z" />
+          </g>
+          <g class="aud-art-dash" fill="none" stroke="#fff" stroke-linecap="round">
+            <path class="aud-art-dash--main" d="M300 334L300 234" stroke-width="3" stroke-dasharray="12 9" />
+            <path d="M300 212L300 126" stroke-width="1.6" stroke-dasharray="6 6" />
+            <path d="M284 222C214 186 136 146 60 124" stroke-width="1.6" stroke-dasharray="6 6" />
+            <path d="M316 222C386 186 464 146 540 124" stroke-width="1.6" stroke-dasharray="6 6" />
+          </g>
+
+          <!-- where each road leads: a job, further studies, a start-up -->
+          <g fill="none" stroke="#1947FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <g transform="translate(60 98)">
+              <circle r="16" fill="#fff" stroke-width="1.5" />
+              <rect x="-7" y="-4" width="14" height="10" rx="2" />
+              <path d="M-3 -4V-6.5H3V-4" />
+            </g>
+            <g transform="translate(300 90)">
+              <circle r="16" fill="#fff" stroke-width="1.5" />
+              <path d="M-9 -2L0 -6L9 -2L0 2Z" />
+              <path d="M-5 0V4Q0 7.5 5 4V0" />
+            </g>
+            <g transform="translate(540 98)">
+              <circle r="16" fill="#fff" stroke-width="1.5" />
+              <g transform="rotate(45)">
+                <path d="M0 -9.5C4 -6.5 4.5 -1.5 3.5 3.5H-3.5C-4.5 -1.5 -4 -6.5 0 -9.5Z" />
+                <circle cy="-3" r="1.6" stroke-width="1.4" />
+                <path d="M-3.5 0.5L-6.5 5L-3.5 4M3.5 0.5L6.5 5L3.5 4M-1.5 6L0 8.5L1.5 6" />
+              </g>
+            </g>
+          </g>
+
+          <!-- signpost -->
+          <ellipse cx="392" cy="270" rx="14" ry="3" fill="#0A1530" opacity=".08" />
+          <rect x="389" y="150" width="6" height="120" rx="2" fill="#14204A" />
+          <path d="M352 170L362 160H404V180H362Z" fill="#1947FF" />
+          <path d="M370 170H396" stroke="#fff" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M380 188H424L434 198L424 208H380Z" fill="#fff" stroke="#14204A" stroke-width="1.6"
+            stroke-linejoin="round" />
+          <path d="M388 198H416" stroke="#C9D3FF" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M356 216L366 206H404V226H366Z" fill="#E8ECFF" stroke="#1947FF" stroke-width="1.6"
+            stroke-linejoin="round" />
+          <path d="M372 216H396" stroke="#1947FF" stroke-width="2.5" stroke-linecap="round" opacity=".45" />
+          <circle cx="392" cy="150" r="4" fill="#14204A" />
+
+          <!-- the student, seen from behind (shifted left so the road's centre line stays clear) -->
+          <g transform="translate(-14 0)">
+            <ellipse cx="284" cy="331" rx="26" ry="4" fill="#0A1530" opacity=".1" />
+            <ellipse cx="276" cy="328" rx="7" ry="3.5" fill="#02050E" />
+            <ellipse cx="292" cy="328" rx="7" ry="3.5" fill="#02050E" />
+            <path d="M271 290H297L296 327H288L284 302L280 327H272Z" fill="#1B2A55" />
+            <g stroke="#1947FF" stroke-width="8" stroke-linecap="round">
+              <path d="M269 256L261 284" />
+              <path d="M299 256L307 284" />
+            </g>
+            <circle cx="260" cy="288" r="3.6" fill="#C68A62" />
+            <circle cx="308" cy="288" r="3.6" fill="#C68A62" />
+            <path d="M268 258Q268 250 276 249H292Q300 250 300 258L301 293H267Z" fill="#1947FF" />
+            <rect x="280" y="238" width="8" height="13" fill="#B57A55" />
+            <path d="M274 251Q284 243 294 251Z" fill="#0E2EC9" />
+            <path d="M276 256Q276 249 280 249M292 256Q292 249 288 249" fill="none" stroke="#14204A" stroke-width="3"
+              stroke-linecap="round" />
+            <rect x="272" y="254" width="24" height="31" rx="7" fill="#14204A" />
+            <rect x="276" y="270" width="16" height="11" rx="3.5" fill="none" stroke="#2C3F7A" stroke-width="1.5" />
+            <path d="M281 254Q284 250 287 254" fill="none" stroke="#14204A" stroke-width="2" />
+            <circle cx="284" cy="232" r="11" fill="#C68A62" />
+            <path d="M273 234Q272 219 284 219Q296 219 295 234Q293 241 284 241.5Q275 241 273 234Z" fill="#1B1F2E" />
+            <ellipse cx="273.4" cy="234" rx="2.4" ry="3.4" fill="#C68A62" />
+            <ellipse cx="294.6" cy="234" rx="2.4" ry="3.4" fill="#C68A62" />
+
+            <!-- which way? -->
+            <g class="aud-art-think">
+              <circle cx="268" cy="216" r="2" fill="#fff" stroke="#1947FF" stroke-width="1.4" />
+              <circle cx="261" cy="207" r="3" fill="#fff" stroke="#1947FF" stroke-width="1.4" />
+              <circle cx="248" cy="192" r="12" fill="#fff" stroke="#1947FF" stroke-width="1.6" />
+              <path d="M244 188.5Q244 183.5 248.5 183.5Q253 183.5 253 188Q253 191 248.5 192.5V195" fill="none"
+                stroke="#1947FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="248.5" cy="199.5" r="1.4" fill="#1947FF" />
+            </g>
+          </g>
+        </svg>
+      </figure>
       <div class="aud-grid">
         <div class="aud-card">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -2511,60 +3298,88 @@
         <h2>Two days. Eight sessions. <span class="serif">One clear direction.</span></h2>
       </div>
       <div class="days">
-      <article class="day-card">
-        <header class="day-head">
-          <span class="day-tag">Day 1</span>
-          <span class="day-big" aria-hidden="true">01</span>
-          <h3>Discover Yourself &amp; Your Possibilities</h3>
-          <p class="day-meta">7 hours &middot; 4 sessions</p>
-          <p class="day-bar" aria-hidden="true"><i style="--h:1; --i:0"></i><i style="--h:1; --i:1"></i><i style="--h:1; --i:2"></i><i style="--h:1; --i:3"></i></p>
-        </header>
-        <ol class="day-list">
-          <li>
-            <span class="day-n">01</span>
-            <div><h3>Understand the World</h3><p>Understand the changing world you are entering, and why designing your career has become important.</p></div>
-          </li>
-          <li>
-            <span class="day-n">02</span>
-            <div><h3>Discover Yourself</h3><p>Begin understanding yourself more deeply: your strengths, your potential and what holds you back.</p></div>
-          </li>
-          <li>
-            <span class="day-n">03</span>
-            <div><h3>Learn, Express &amp; Connect</h3><p>Become a better learner and a more confident communicator.</p></div>
-          </li>
-          <li>
-            <span class="day-n">04</span>
-            <div><h3>Discover Your Starting Point</h3><p>Begin your personal self-analysis, the starting point for your DYF Career Report.</p></div>
-          </li>
-        </ol>
-      </article>
-      <article class="day-card">
-        <header class="day-head">
-          <span class="day-tag">Day 2</span>
-          <span class="day-big" aria-hidden="true">02</span>
-          <h3>Build Your Capabilities &amp; Career Engine</h3>
-          <p class="day-meta">7 hours &middot; 4 sessions</p>
-          <p class="day-bar" aria-hidden="true"><i style="--h:1; --i:0"></i><i style="--h:1; --i:1"></i><i style="--h:1; --i:2"></i><i style="--h:1; --i:3"></i></p>
-        </header>
-        <ol class="day-list">
-          <li>
-            <span class="day-n">05</span>
-            <div><h3>Master Your Human Advantage</h3><p>Strengthen the human capabilities that help you perform well in any career path.</p></div>
-          </li>
-          <li>
-            <span class="day-n">06</span>
-            <div><h3>Build Your AI Engine</h3><p>Build a practical foundation for using AI in your learning, work and career.</p></div>
-          </li>
-          <li>
-            <span class="day-n">07</span>
-            <div><h3>Show Your Value</h3><p>Learn to present yourself and your value with confidence in professional situations.</p></div>
-          </li>
-          <li>
-            <span class="day-n">08</span>
-            <div><h3>Your Career Map</h3><p>Receive and understand your personalised DYF Report, skill gaps, career direction and practical pathway.</p></div>
-          </li>
-        </ol>
-      </article>
+        <article class="day-card">
+          <header class="day-head">
+            <span class="day-tag">Day 1</span>
+            <span class="day-big" aria-hidden="true">01</span>
+            <h3>Discover Yourself &amp; Your Possibilities</h3>
+            <p class="day-meta">7 hours &middot; 4 sessions</p>
+            <p class="day-bar" aria-hidden="true"><i style="--h:1; --i:0"></i><i style="--h:1; --i:1"></i><i
+                style="--h:1; --i:2"></i><i style="--h:1; --i:3"></i></p>
+          </header>
+          <ol class="day-list">
+            <li>
+              <span class="day-n">01</span>
+              <div>
+                <h3>Understand the World</h3>
+                <p>Understand the changing world you are entering, and why designing your career has become important.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="day-n">02</span>
+              <div>
+                <h3>Discover Yourself</h3>
+                <p>Begin understanding yourself more deeply: your strengths, your potential and what holds you back.</p>
+              </div>
+            </li>
+            <li>
+              <span class="day-n">03</span>
+              <div>
+                <h3>Learn, Express &amp; Connect</h3>
+                <p>Become a better learner and a more confident communicator.</p>
+              </div>
+            </li>
+            <li>
+              <span class="day-n">04</span>
+              <div>
+                <h3>Discover Your Starting Point</h3>
+                <p>Begin your personal self-analysis, the starting point for your DYF Career Report.</p>
+              </div>
+            </li>
+          </ol>
+        </article>
+        <article class="day-card">
+          <header class="day-head">
+            <span class="day-tag">Day 2</span>
+            <span class="day-big" aria-hidden="true">02</span>
+            <h3>Build Your Capabilities &amp; Career Engine</h3>
+            <p class="day-meta">7 hours &middot; 4 sessions</p>
+            <p class="day-bar" aria-hidden="true"><i style="--h:1; --i:0"></i><i style="--h:1; --i:1"></i><i
+                style="--h:1; --i:2"></i><i style="--h:1; --i:3"></i></p>
+          </header>
+          <ol class="day-list">
+            <li>
+              <span class="day-n">05</span>
+              <div>
+                <h3>Master Your Human Advantage</h3>
+                <p>Strengthen the human capabilities that help you perform well in any career path.</p>
+              </div>
+            </li>
+            <li>
+              <span class="day-n">06</span>
+              <div>
+                <h3>Build Your AI Engine</h3>
+                <p>Build a practical foundation for using AI in your learning, work and career.</p>
+              </div>
+            </li>
+            <li>
+              <span class="day-n">07</span>
+              <div>
+                <h3>Show Your Value</h3>
+                <p>Learn to present yourself and your value with confidence in professional situations.</p>
+              </div>
+            </li>
+            <li>
+              <span class="day-n">08</span>
+              <div>
+                <h3>Your Career Map</h3>
+                <p>Receive and understand your personalised DYF Report, skill gaps, career direction and practical
+                  pathway.</p>
+              </div>
+            </li>
+          </ol>
+        </article>
       </div>
     </div>
   </section>
@@ -2593,33 +3408,33 @@
           </div>
           <div class="report-path">Today <em>→</em> Skill up <em>→</em> Next role</div>
         </div>
-          <ul class="take-list">
-            <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <div><b>Your DYF Report</b><span>Where you stand and where to go next.</span></div>
-            </li>
-            <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <div><b>AI Prompt PDF</b><span>Ready-to-use prompts, yours to keep.</span></div>
-            </li>
-            <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <div><b>Clarity on skill gaps</b><span>Know exactly what to work on.</span></div>
-            </li>
-            <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <div><b>Continued support</b><span>Career platform and consultant access, subject to programme
-                  terms.</span></div>
-            </li>
-          </ul>
+        <ul class="take-list">
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <div><b>Your DYF Report</b><span>Where you stand and where to go next.</span></div>
+          </li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <div><b>AI Prompt PDF</b><span>Ready-to-use prompts, yours to keep.</span></div>
+          </li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <div><b>Clarity on skill gaps</b><span>Know exactly what to work on.</span></div>
+          </li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <div><b>Continued support</b><span>Career platform and consultant access, subject to programme
+                terms.</span></div>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
@@ -2630,7 +3445,7 @@
       <div class="faq-wrap">
         <div class="dyf-head dyf-head--center">
           <span class="eyebrow">FAQ</span>
-          <h2>Common questions</h2>
+          <h2>Common questions Answered</h2>
         </div>
         <div class="faq-list">
           <details>
@@ -2738,7 +3553,8 @@
   </dialog>
 
   <footer class="site-footer">
-    <p>&copy; 2026 Kompetenzen Technologies. All rights reserved. · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="disclaimer.html">Disclaimer</a></p>
+    <p>&copy; 2026 Kompetenzen Technologies. All rights reserved. · <a href="privacy.html">Privacy Policy</a> · <a
+        href="terms.html">Terms of Use</a> · <a href="disclaimer.html">Disclaimer</a></p>
     <p style="margin-top: 8px;">
       <a href="https://wa.me/918590886009" target="_blank" rel="noopener">Contact us via WhatsApp</a>
     </p>
