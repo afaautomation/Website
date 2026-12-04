@@ -87,6 +87,8 @@
     textarea { min-height: 96px; resize: vertical; }
     input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
     .hint { font-size: 12.5px; color: var(--ink-dim); font-weight: 400; }
+    .auth-other { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--border); }
+    .auth-other a { color: var(--blue-mid); font-weight: 600; }
     .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 13.5px; color: var(--ink-mute); }
     .check input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
     .check-legal { margin: -4px 0 0 28px; }
@@ -470,7 +472,9 @@
           <button class="btn btn-primary" id="otp-submit" type="submit">Verify and continue</button>
           <button class="link" id="otp-resend" type="button">Send a new code</button>
           <button class="link" id="otp-back" type="button">Use a different email</button>
+          <p class="hint">No code? An email that already has a Kompetenzen candidate (job seeker) account cannot also be an employer account. Use a different work email.</p>
         </form>
+        <p class="hint auth-other">Looking for a job? Candidate accounts are separate from employer accounts. <a href="/">Sign in on the main site</a>.</p>
       </div>
     </div>
   </header>
@@ -780,7 +784,8 @@
   </footer>
 
   <script src="js/vendor/supabase-2.116.0.js" integrity="sha384-iLddHTLokph6Omwoyid4XKxHaWa6w41BnoEj0q5oOrzmYPpHIKt1wyjReA7s//pP"></script>
-  <script src="supabase-config.js"></script>
+  <!-- data-auth-scope: employer sign-ins are kept apart from the candidate sign-in used on the rest of the site. -->
+  <script src="supabase-config.js" data-auth-scope="employer"></script>
   <script src="js/matching-terms.js"></script>
   <script src="js/career-catalog.js"></script>
   <script src="js/applicant-matching.js"></script>
@@ -912,7 +917,8 @@
         say('auth-msg', '');
         try {
           if (mode === 'signup') {
-            const { error } = await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/employer' } });
+            // account_type makes this an employer account for good (it can never hold a candidate profile).
+            const { error } = await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/employer', data: { account_type: 'employer' } } });
             if (error) throw error;
             // The same screen whether or not the address already has an account.
             $('auth-password').value = '';
@@ -995,12 +1001,30 @@
         profile = null; $('app-profile').replaceChildren(); $('app-profile').hidden = true; $('app-browse').hidden = false;
       }
 
+      // A candidate (job seeker) account never gets into the portal: it is signed out here (only here; its
+      // sign-in on the main site is separate and stays) and told to create an employer account instead.
+      async function refuseCandidateAccount(email) {
+        try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (e) {}
+        showSignedOut();
+        setMode('signin');
+        say('auth-msg', (email ? email + ' is' : 'This is') + ' a candidate (job seeker) account. Employer accounts are separate: choose "Create account" and register with your work email.');
+      }
+
       async function showSignedIn(session) {
         const token = ++loadToken;
         user = session.user;
+        let kind = null, failed = null;
+        try {
+          const { data, error } = await supabaseClient.rpc('my_account_kind');
+          if (error) throw error;
+          kind = data;
+        } catch (e) { failed = e; }
+        if (token !== loadToken) return;
+        if (!failed && kind !== 'employer') { await refuseCandidateAccount(user.email); return; }
         $('intro').hidden = true; $('info').hidden = true; $('dash').hidden = false;
         $('dash-email').textContent = user.email || '';
         try {
+          if (failed) throw failed;
           const { data, error } = await supabaseClient.from('employer_companies').select('*').eq('owner_id', user.id).maybeSingle();
           if (token !== loadToken) return;
           if (error) throw error;

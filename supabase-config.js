@@ -15,15 +15,23 @@ const SUPABASE_URL = (typeof window !== 'undefined' && /^(www\.)?(kompetenzen\.i
   : SUPABASE_DIRECT_URL;
 const SUPABASE_ANON_KEY = "sb_publishable_3Sq9ZteA_RLrGgP-nSx1gA_zncBTMdG";
 
+// Candidates (students, job seekers) and employers have separate accounts and separate sign-ins.
+// The employer portal loads this file with data-auth-scope="employer" and keeps its sign-in under its
+// own name, so signing in on one side never signs anyone in on the other. The database enforces the
+// same split (migrations/20261204_separate_employer_accounts.sql).
+const AUTH_SCOPE = (typeof document !== 'undefined' && document.currentScript && document.currentScript.dataset &&
+  document.currentScript.dataset.authScope === 'employer') ? 'employer' : 'candidate';
+// supabase-js names the saved session after the URL's hostname; the candidate side keeps the original
+// name so visitors who signed in before the /sb switch stay signed in.
+const AUTH_STORAGE_KEY = AUTH_SCOPE === 'employer' ? 'kz-employer-auth-token' : 'sb-lmimmujaqznybtcinwdo-auth-token';
+
 let supabaseClient = null;
 
 function initializeSupabaseClient() {
   if (supabaseClient) return;
   if (typeof supabase !== 'undefined' && SUPABASE_URL !== "YOUR_SUPABASE_URL" && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY") {
-    // supabase-js names the saved session after the URL's hostname; pin the original name
-    // so visitors who signed in before the /sb switch stay signed in.
     supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { storageKey: 'sb-lmimmujaqznybtcinwdo-auth-token' }
+      auth: { storageKey: AUTH_STORAGE_KEY }
     });
   }
 }
@@ -193,6 +201,15 @@ function extractTokenFromHash() {
     showPasswordRecoveryForm(sessionReady);
     return;
   }
+  if (tokens && tokens.accessToken && AUTH_SCOPE === 'employer') {
+    // Employer email-confirmation link: sign in on the portal only. No candidate details are saved
+    // and no candidate redirect (such as a job application) is followed.
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (supabaseClient && tokens.refreshToken) {
+      supabaseClient.auth.setSession({ access_token: tokens.accessToken, refresh_token: tokens.refreshToken }).catch(() => {});
+    }
+    return;
+  }
   if (tokens && tokens.accessToken) {
     try {
       localStorage.setItem('token', tokens.accessToken);
@@ -284,4 +301,68 @@ async function supabaseGetSessionUser() {
 async function supabaseSignOut() {
   try { await supabaseClient.auth.signOut(); } catch (e) {}
 }
+
+/**
+ * Candidate pages never keep an employer account signed in (for example a sign-in saved on the employer
+ * portal before the two were separated). Each account is checked once per browser tab. The database
+ * refuses employer accounts on candidate features anyway; this keeps the page from looking signed in.
+ */
+const EMPLOYER_NOTICE_KEY = 'kz_employer_signed_out';
+(function keepEmployerAccountsOut() {
+  if (AUTH_SCOPE !== 'candidate' || typeof window === 'undefined' || !supabaseClient || !supabaseClient.auth ||
+      typeof supabaseClient.auth.onAuthStateChange !== 'function') return;
+  // The staff consoles sign in staff, who are checked by the staff rules instead.
+  if (/^\/(admin|marketing)/.test(window.location.pathname || '')) return;
+  const checked = new Set();
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    const uid = session && session.user && session.user.id;
+    if (!uid || checked.has(uid)) return;
+    checked.add(uid);
+    // Deferred: the auth callback must not call back into the client directly.
+    setTimeout(async () => {
+      const cacheKey = 'kz_account_kind_' + uid;
+      let kind = null;
+      try { kind = sessionStorage.getItem(cacheKey); } catch (e) {}
+      if (!kind) {
+        try {
+          const { data, error } = await supabaseClient.rpc('my_account_kind');
+          if (error || typeof data !== 'string') return; // offline or an older database: try again next page
+          kind = data;
+          try { sessionStorage.setItem(cacheKey, kind); } catch (e) {}
+        } catch (e) { return; }
+      }
+      if (kind !== 'employer') return;
+      // Only this browser's candidate sign-in ends; the employer portal stays signed in.
+      try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (e) {}
+      ['token', 'access_token', 'kompetenzen_user', 'user', 'kompetenzen_google_user', 'kompetenzen_candidate_profile',
+        'kompetenzen_last_auth_email', 'kompetenzen_applied_jobs', 'kompetenzen_user_resume_name',
+        'kompetenzen_pending_auth_redirect', 'kompetenzen_pending_auth_section'
+      ].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      try { sessionStorage.setItem(EMPLOYER_NOTICE_KEY, '1'); } catch (e) {}
+      window.location.reload();
+    }, 0);
+  });
+})();
+
+// After that sign-out: say why, once.
+(function showEmployerSignedOutNotice() {
+  if (AUTH_SCOPE !== 'candidate' || typeof window === 'undefined' || typeof sessionStorage === 'undefined') return;
+  try {
+    if (!sessionStorage.getItem(EMPLOYER_NOTICE_KEY)) return;
+    sessionStorage.removeItem(EMPLOYER_NOTICE_KEY);
+  } catch (e) { return; }
+  const render = () => {
+    const note = document.createElement('div');
+    note.setAttribute('role', 'status');
+    note.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2147483000;width:calc(100% - 32px);max-width:460px;' +
+      'background:#0f172a;color:#fff;border-radius:14px;padding:14px 44px 14px 16px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 18px 40px -18px rgba(15,23,42,.6);';
+    note.innerHTML = 'You were signed in with an <b>employer account</b>, so we signed you out here. Employer accounts work only on the ' +
+      '<a href="/employer" style="color:#93c5fd;">employer portal</a>. To look for jobs, sign up with a different email.' +
+      '<button type="button" aria-label="Close" style="position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:20px;line-height:1;cursor:pointer;">&times;</button>';
+    note.querySelector('button').addEventListener('click', () => note.remove());
+    document.body.appendChild(note);
+    setTimeout(() => note.remove(), 15000);
+  };
+  if (document.body) render(); else document.addEventListener('DOMContentLoaded', render);
+})();
 
