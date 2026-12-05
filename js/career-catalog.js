@@ -37,12 +37,6 @@
       'Electrical & Electronics': ['Circuit Design', 'Electrical Testing', 'PLC', 'Embedded Systems', 'Troubleshooting'],
       'Architecture & Interior Design': ['AutoCAD', 'SketchUp', 'Revit', 'Space Planning', 'Rendering']
     },
-    'Healthcare & Life Sciences': {
-      'Nursing & Patient Care': ['Patient Care', 'Clinical Documentation', 'First Aid', 'Infection Control'],
-      'Allied Health & Diagnostics': ['Laboratory Techniques', 'Medical Equipment', 'Quality Control', 'Clinical Documentation'],
-      'Pharmacy & Life Sciences': ['Pharmacology', 'Laboratory Techniques', 'Research', 'Quality Assurance'],
-      'Healthcare Administration': ['Hospital Operations', 'Medical Records', 'Scheduling', 'Billing', 'Excel']
-    },
     'Education & Social Impact': {
       'Teaching & Training': ['Lesson Planning', 'Subject Knowledge', 'Classroom Management', 'Assessment', 'Online Teaching'],
       'Research': ['Literature Review', 'Data Collection', 'Statistics', 'Academic Writing'],
@@ -56,14 +50,6 @@
     'Logistics, Retail & Supply Chain': {
       'Logistics & Supply Chain': ['Inventory Management', 'Procurement', 'Excel', 'Warehouse Operations', 'ERP Tools'],
       'Retail & E-commerce': ['Merchandising', 'Customer Service', 'Product Listings', 'Inventory Management', 'Sales Reporting']
-    },
-    'Law & Public Services': {
-      'Legal & Compliance': ['Legal Research', 'Drafting', 'Compliance', 'Case Analysis'],
-      'Public Administration': ['Policy Research', 'Administration', 'Documentation', 'Public Service']
-    },
-    'Agriculture & Environment': {
-      'Agriculture & Food Technology': ['Crop Management', 'Food Safety', 'Quality Testing', 'Farm Operations'],
-      'Environment & Sustainability': ['Environmental Research', 'Data Collection', 'GIS', 'Sustainability Reporting']
     }
   };
   const softSkills = ['Communication', 'Teamwork', 'Problem-solving', 'Time management', 'Adaptability', 'Critical thinking', 'Leadership', 'Empathy', 'Creativity', 'Negotiation', 'Attention to detail', 'Presentation skills', unknown];

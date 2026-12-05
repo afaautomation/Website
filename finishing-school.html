@@ -63,7 +63,7 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
         "@id": "https://www.kompetenzen.in/finishing-school#course",
         "name": "Design Your Future",
         "alternateName": "DYF",
-        "description": "A 2-day, 8-session, 14-hour career discovery and future-readiness programme that helps you understand your strengths, interests and career options, explore employment, freelancing, entrepreneurship and hybrid paths, identify the capabilities you need to develop, and leave with a personalised DYF Report and practical roadmap.",
+        "description": "A 2-day, 14-hour career discovery programme that helps you understand your strengths and career options and leave with a personalised DYF Report and practical roadmap.",
         "url": "https://www.kompetenzen.in/finishing-school",
         "provider": {
           "@id": "https://www.kompetenzen.in/#organization"
@@ -71,10 +71,10 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
         "inLanguage": "en",
         "educationalLevel": "Beginner",
         "teaches": [
-          "Understanding your strengths, interests and motivations",
-          "Exploring employment, freelancing, startup and hybrid career paths",
-          "Finding your skill gaps",
-          "Human skills and a foundation in AI",
+          "Understanding your strengths and career options",
+          "Exploring job, freelancing and business paths",
+          "Communication and confidence",
+          "Using AI in learning and work",
           "Building a personal career roadmap"
         ],
         "audience": {
@@ -146,7 +146,7 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
             "name": "How long is the programme?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Two days, with eight sessions and 14 hours in total."
+              "text": "Two days, 14 hours in total."
             }
           },
           {
@@ -178,7 +178,7 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
             "name": "How is it different from a career consultation?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A career consultation is a 1-to-1 session that assesses your strengths and skill gaps and gives you a personal career roadmap. Design Your Future is a two-day programme, run in batches over eight sessions, where you explore your options, build capabilities and leave with your DYF Report. If you want to talk first, book a career consultation."
+              "text": "A career consultation is a 1-to-1 session that assesses your strengths and skill gaps and gives you a personal career roadmap. Design Your Future is a two-day programme, run in batches, where you explore your options and leave with your DYF Report. If you want to talk first, book a career consultation."
             }
           },
           {
@@ -678,12 +678,12 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
       color: var(--ink-mute);
     }
 
-    /* Programme: two day cards, four sessions each */
+    /* Programme: two day cards with a short overview (no session-by-session plan) */
     .days {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 24px;
-      align-items: start;
+      align-items: stretch;
     }
 
     .day-card {
@@ -735,7 +735,7 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.2;
-      max-width: 14em;
+      max-width: 20em;
     }
 
     .day-meta {
@@ -747,80 +747,41 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
       opacity: 0.85;
     }
 
-    .day-bar {
-      display: flex;
-      gap: 4px;
-      height: 6px;
-      margin-top: 20px;
+    .day-body {
+      padding: 26px 32px 30px;
     }
 
-    .day-bar i {
-      flex: var(--h);
-      position: relative;
-      overflow: hidden;
-      border-radius: 3px;
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    .day-bar i::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: #fff;
-      border-radius: 3px;
-      transform-origin: left;
-      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) calc(0.3s + var(--i) * 0.18s);
-    }
-
-    .js-anim .day-bar i::after {
-      transform: scaleX(0);
-    }
-
-    .js-anim .day-card.is-visible .day-bar i::after {
-      transform: scaleX(1);
-    }
-
-    .day-list {
-      list-style: none;
-      padding: 6px 32px 10px;
-    }
-
-    .day-list li {
-      display: grid;
-      grid-template-columns: 34px 1fr;
-      gap: 4px 14px;
-      padding: 20px 0;
-      border-bottom: 1px solid var(--line-soft);
-    }
-
-    .day-list li:last-child {
-      border-bottom: 0;
-    }
-
-    .day-n {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--blue);
-      letter-spacing: -0.01em;
-      padding-top: 1px;
-    }
-
-    .day-list h3 {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      color: var(--ink);
-      margin-bottom: 5px;
-    }
-
-    .day-list p {
-      font-size: 14.5px;
-      line-height: 1.55;
+    .day-sum {
+      font-size: 16px;
+      line-height: 1.6;
       color: var(--ink-mute);
     }
 
-    .day-list li {
-      transition: background 0.3s;
+    .day-points {
+      list-style: none;
+      margin-top: 18px;
+      padding-top: 6px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .day-points li {
+      position: relative;
+      padding: 12px 0 0 30px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .day-points li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 13px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.6 2.6L13 6.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
     }
 
     @media (max-width: 860px) {
@@ -832,14 +793,8 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
         padding: 26px 22px 24px;
       }
 
-      .day-list {
-        padding: 4px 22px 8px;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .day-list li {
-        grid-template-columns: 28px 1fr;
+      .day-body {
+        padding: 22px 22px 26px;
       }
     }
 
@@ -3125,7 +3080,7 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
     <div class="fs-wrap">
       <div class="dyf-head">
         <span class="eyebrow">Who it's for</span>
-        <h2>For anyone standing at a <span class="serif">crossroad.</span></h2>
+        <h2>For anyone unsure <span class="serif">what to do next.</span></h2>
       </div>
       <figure class="aud-art">
         <svg viewBox="0 0 600 340" role="img"
@@ -3290,95 +3245,45 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
     </div>
   </section>
 
-  <!-- HOW IT WORKS: the two days and eight sessions of the programme guide -->
+  <!-- HOW IT WORKS: an overview of each day. The session-by-session plan is deliberately not published. -->
   <section class="dyf-section" id="how-it-works">
     <div class="fs-wrap">
       <div class="dyf-head">
         <span class="eyebrow">The programme</span>
-        <h2>Two days. Eight sessions. <span class="serif">One clear direction.</span></h2>
+        <h2>Two days.<br /><span class="serif">One clear direction.</span></h2>
       </div>
       <div class="days">
         <article class="day-card">
           <header class="day-head">
             <span class="day-tag">Day 1</span>
             <span class="day-big" aria-hidden="true">01</span>
-            <h3>Discover Yourself &amp; Your Possibilities</h3>
-            <p class="day-meta">7 hours &middot; 4 sessions</p>
-            <p class="day-bar" aria-hidden="true"><i style="--h:1; --i:0"></i><i style="--h:1; --i:1"></i><i
-                style="--h:1; --i:2"></i><i style="--h:1; --i:3"></i></p>
+            <h3>Discover yourself &amp; your options</h3>
+            <p class="day-meta">7 hours</p>
           </header>
-          <ol class="day-list">
-            <li>
-              <span class="day-n">01</span>
-              <div>
-                <h3>Understand the World</h3>
-                <p>Understand the changing world you are entering, and why designing your career has become important.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span class="day-n">02</span>
-              <div>
-                <h3>Discover Yourself</h3>
-                <p>Begin understanding yourself more deeply: your strengths, your potential and what holds you back.</p>
-              </div>
-            </li>
-            <li>
-              <span class="day-n">03</span>
-              <div>
-                <h3>Learn, Express &amp; Connect</h3>
-                <p>Become a better learner and a more confident communicator.</p>
-              </div>
-            </li>
-            <li>
-              <span class="day-n">04</span>
-              <div>
-                <h3>Discover Your Starting Point</h3>
-                <p>Begin your personal self-analysis, the starting point for your DYF Career Report.</p>
-              </div>
-            </li>
-          </ol>
+          <div class="day-body">
+            <p class="day-sum">Get a clear picture of who you are and what the world of work looks like today.</p>
+            <ul class="day-points">
+              <li>Your strengths, interests and potential</li>
+              <li>How careers and workplaces are changing</li>
+              <li>Paths open to you: a job, freelancing or your own business</li>
+            </ul>
+          </div>
         </article>
         <article class="day-card">
           <header class="day-head">
             <span class="day-tag">Day 2</span>
             <span class="day-big" aria-hidden="true">02</span>
-            <h3>Build Your Capabilities &amp; Career Engine</h3>
-            <p class="day-meta">7 hours &middot; 4 sessions</p>
-            <p class="day-bar" aria-hidden="true"><i style="--h:1; --i:0"></i><i style="--h:1; --i:1"></i><i
-                style="--h:1; --i:2"></i><i style="--h:1; --i:3"></i></p>
+            <h3>Build your skills &amp; your plan</h3>
+            <p class="day-meta">7 hours</p>
           </header>
-          <ol class="day-list">
-            <li>
-              <span class="day-n">05</span>
-              <div>
-                <h3>Master Your Human Advantage</h3>
-                <p>Strengthen the human capabilities that help you perform well in any career path.</p>
-              </div>
-            </li>
-            <li>
-              <span class="day-n">06</span>
-              <div>
-                <h3>Build Your AI Engine</h3>
-                <p>Build a practical foundation for using AI in your learning, work and career.</p>
-              </div>
-            </li>
-            <li>
-              <span class="day-n">07</span>
-              <div>
-                <h3>Show Your Value</h3>
-                <p>Learn to present yourself and your value with confidence in professional situations.</p>
-              </div>
-            </li>
-            <li>
-              <span class="day-n">08</span>
-              <div>
-                <h3>Your Career Map</h3>
-                <p>Receive and understand your personalised DYF Report, skill gaps, career direction and practical
-                  pathway.</p>
-              </div>
-            </li>
-          </ol>
+          <div class="day-body">
+            <p class="day-sum">Build the skills every career needs and turn what you learned into a clear plan.</p>
+            <ul class="day-points">
+              <li>Communication and confidence</li>
+              <li>Using AI in your learning and work</li>
+              <li>Your personal DYF Report and career roadmap</li>
+            </ul>
+          </div>
         </article>
       </div>
     </div>
@@ -3461,7 +3366,7 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
           </details>
           <details>
             <summary>How long is the programme?</summary>
-            <p>Two days, with eight sessions and 14 hours in total.</p>
+            <p>Two days, 14 hours in total.</p>
           </details>
           <details>
             <summary>Does it guarantee a job?</summary>
@@ -3482,8 +3387,7 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
             <summary>How is it different from a career consultation?</summary>
             <p>A <a href="career-consultation.html">career consultation</a> is a 1-to-1 session that assesses your
               strengths and skill gaps and gives you a personal career roadmap. Design Your Future is a two-day
-              programme, run in batches over eight sessions, where you explore your options, build capabilities and
-              leave with your DYF Report. If you want to talk first, book a career consultation.</p>
+              programme, run in batches, where you explore your options and leave with your DYF Report. If you want to talk first, book a career consultation.</p>
           </details>
           <details>
             <summary>How do I join Design Your Future?</summary>
@@ -3659,7 +3563,7 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
       document.querySelectorAll('.dyf-head, .faq-list details, .report, .take-list li, .final-card, .day-card').forEach(el => {
         if (!hero.contains(el)) el.classList.add('sr');
       });
-      document.querySelectorAll('.aud-grid, .steps, .take-list, .day-list').forEach(group => {
+      document.querySelectorAll('.aud-grid, .steps, .take-list').forEach(group => {
         [...group.children].forEach((card, i) => card.classList.add('sr', 'sr-scale', `sr-delay-${Math.min(i + 1, 8)}`));
       });
       const observer = new IntersectionObserver(entries => {

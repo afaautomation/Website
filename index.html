@@ -297,7 +297,7 @@
             "name": "What is Design Your Future?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A two-day, in-person career programme with eight sessions and 14 hours in total. You discover your strengths, explore employment, freelancing and startup paths, find your skill gaps and leave with a personalised DYF Report and roadmap. See Design Your Future."
+              "text": "A two-day, in-person career programme. You discover your strengths and career options and leave with a personalised DYF Report and roadmap. See Design Your Future."
             }
           },
           {
@@ -1044,10 +1044,12 @@
       stroke-linejoin: round
     }
 
+    /* Every card reads the same way: icon (or big number) top left, label and title pinned to the bottom */
     .tcard .tag {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      margin-top: auto;
       font-size: 9.5px;
       font-weight: 700;
       letter-spacing: .14em;
@@ -1169,18 +1171,13 @@
       box-shadow: 0 0 14px rgba(124, 58, 237, .6)
     }
 
-    /* Big-number stat card */
-    .tcard.stat {
-      justify-content: center
-    }
-
+    /* Big-number stat card: the number takes the icon's place */
     .tcard .tc-figure {
       font-family: 'Instrument Serif', Georgia, serif;
       font-style: italic;
       font-size: 46px;
       line-height: .9;
-      letter-spacing: -.02em;
-      margin: 2px 0 2px
+      letter-spacing: -.02em
     }
 
     @media (max-width:980px) {
@@ -3294,8 +3291,8 @@
           </div>
           <div class="tcol r">
             <div class="tcard brand stat">
-              <span class="tag">Placements</span>
               <span class="tc-figure">5,000+</span>
+              <span class="tag">Placements</span>
               <span class="tname">Students placed</span>
             </div>
             <div class="tcard">
@@ -3304,8 +3301,8 @@
               <span class="tname">HR &amp; Analytics</span>
             </div>
             <div class="tcard navy stat">
-              <span class="tag">Partners</span>
               <span class="tc-figure">500+</span>
+              <span class="tag">Partners</span>
               <span class="tname">Hiring partners</span>
             </div>
             <div class="tcard">
@@ -3321,8 +3318,8 @@
               <span class="tname">Data Analytics</span>
             </div>
             <div class="tcard navy stat">
-              <span class="tag">Reviews</span>
               <span class="tc-figure">4.8★</span>
+              <span class="tag">Reviews</span>
               <span class="tname">Google rating</span>
             </div>
             <div class="tcard">
@@ -5008,7 +5005,7 @@
         </details>
         <details>
           <summary>What is Design Your Future?</summary>
-          <p>A two-day, in-person career programme with eight sessions and 14 hours in total. You discover your strengths, explore employment, freelancing and startup paths, find your skill gaps and leave with a personalised DYF Report and roadmap. <a href="finishing-school.html">See Design Your Future</a>.</p>
+          <p>A two-day, in-person career programme. You discover your strengths and career options and leave with a personalised DYF Report and roadmap. <a href="finishing-school.html">See Design Your Future</a>.</p>
         </details>
         <details>
           <summary>Is there a Generative AI course in Kerala?</summary>

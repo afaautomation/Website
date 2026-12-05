@@ -432,11 +432,23 @@
       border-left: 1px solid rgba(255, 255, 255, 0.14);
       font: inherit; font-weight: 600; color: #60A5FA; transition: color 0.2s;
     }
+    /* Jobs link in the hero: a larger pill, centred under the free note */
+    .hero-intern {
+      width: fit-content; max-width: 100%; margin: 26px auto 0;
+      gap: 12px; padding: 7px 24px 7px 7px; text-align: left;
+      position: relative; z-index: 2;
+    }
+    .hero-intern .tool-ic { width: 44px; height: 44px; font-size: 20px; }
+    .hero-intern small { font-size: 12.5px; }
+    .hero-intern strong { font-size: 16px; }
+    .hero-intern .tool-arrow { margin-left: 18px; font-size: 17px; }
+
     .free-note-cta span { display: inline-block; transition: transform 0.2s; }
     .free-note-cta:hover { color: #93C5FD; }
     .free-note-cta:hover span { transform: translateX(3px); }
     @media (max-width: 640px) {
       .free-note { margin-top: 22px; font-size: 13px; gap: 8px 10px; }
+      .hero-intern { margin-top: 18px; }
       .free-note-text { flex-basis: calc(100% - 40px); text-align: left; line-height: 1.6; }
       .free-note-sep { margin: 0 8px 2px; }
       .free-note-cta { min-height: 44px; border-left: 0; padding: 0; }
@@ -1100,7 +1112,8 @@
         <span class="lbl">Live Internships</span>
       </div>
       <div class="hero-stat">
-        <span class="val">500+</span>
+        <span class="val">500+</span>
+        <span class="lbl">Hiring Partners</span>
       </div>
       <div class="hero-stat">
         <span class="val">5,000+</span>
@@ -1115,6 +1128,12 @@
       <span class="free-note-text"><strong>Applying is <em>100% free</em></strong><span class="free-note-sep" aria-hidden="true"></span>No payment, no limits<span class="free-note-sep" aria-hidden="true"></span>One saved profile for every internship</span>
       <button type="button" id="free-strip-signup" class="free-note-cta" onclick="openAuthModal('signup')">Sign up free <span aria-hidden="true">&rarr;</span></button>
     </div>
+    <!-- Jobs link, centred under the free note (same place as the Internships link on the jobs page) -->
+    <a href="jobs.html" class="tool-link hero-intern">
+      <span class="tool-ic" aria-hidden="true">💼</span>
+      <span><small>Graduated already?</small><strong>Browse jobs</strong></span>
+      <span class="tool-arrow" aria-hidden="true">→</span>
+    </a>
   </section>
 
   <!-- MAIN -->
@@ -1126,11 +1145,6 @@
         <input id="jobs-search-input" type="search" placeholder="Search internships, companies or skills" aria-label="Search internships" autocomplete="off" enterkeyhint="search" />
         <button type="button" id="jobs-search-clear" class="jobs-search-clear" aria-label="Clear search" style="display: none;">&times;</button>
       </div>
-      <a href="jobs.html" class="tool-link">
-        <span class="tool-ic" aria-hidden="true">💼</span>
-        <span><small>Graduated already?</small><strong>Browse jobs</strong></span>
-        <span class="tool-arrow" aria-hidden="true">→</span>
-      </a>
       <!-- Internship profile: shares its answers with create-profile.html -->
       <a href="internship-profile.html" class="tool-link">
         <span class="tool-ic" aria-hidden="true">📝</span>
