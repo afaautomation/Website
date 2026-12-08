@@ -273,6 +273,6 @@
     setTimeout(close, 1700);
   }
 
-  // btn.addEventListener('click', cutRibbon);
-  // ribbon.addEventListener('click', cutRibbon);
+  btn.addEventListener('click', cutRibbon);
+  ribbon.addEventListener('click', cutRibbon);
 })();
