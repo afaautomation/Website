@@ -77,6 +77,7 @@ test('worker routes email to Gmail, records acceptance, and protects old-provide
   const gmail=await import('../supabase/functions/notification-worker/gmail.mjs');
   const messages=await import('../supabase/functions/notification-worker/messages.mjs');
   const policy=await import('../supabase/functions/notification-worker/email-policy.mjs');
+  const secret=await import('../supabase/functions/_shared/secret.mjs');
   const source=stripTypeScriptTypes(fs.readFileSync('supabase/functions/notification-worker/index.ts','utf8').replace(/^import .*;\r?\n/gm,''));
   for(const scenario of ['normal','phone-only','unverified','optout','previous-provider']) {
     const queue={id:'queue-1',user_id:'user-1',channel:'email',created_at:new Date().toISOString(),first_attempt_at:new Date().toISOString(),attempts:1,payload:{event:'received',title:'Engineer'}};
@@ -93,7 +94,7 @@ test('worker routes email to Gmail, records acceptance, and protects old-provide
       throw new Error('Unexpected request');
     };
     const settings={...config,SUPABASE_URL:'https://database.example.test',SUPABASE_SERVICE_ROLE_KEY:'service-test',SITE_URL:'https://example.test',NOTIFICATION_WORKER_SECRET:'worker-test'};
-    vm.runInNewContext(source,{...messages,...gmail,...policy,createGmailSender:e=>gmail.createGmailSender(e,fakeFetch),DEFAULT_TEMPLATES:{},Deno:{env:{get:k=>settings[k]},serve:fn=>handler=fn},fetch:fakeFetch,Response,AbortSignal,URLSearchParams,console});
+    vm.runInNewContext(source,{...messages,...gmail,...policy,...secret,createGmailSender:e=>gmail.createGmailSender(e,fakeFetch),DEFAULT_TEMPLATES:{},Deno:{env:{get:k=>settings[k]},serve:fn=>handler=fn},fetch:fakeFetch,Response,AbortSignal,URLSearchParams,console});
     assert.equal((await handler(new Request('https://worker.example.test',{method:'POST'}))).status,401);
     const response=await handler(new Request('https://worker.example.test',{method:'POST',headers:{'x-worker-secret':'worker-test'},body:'{}'}));
     assert.equal(response.status,200);

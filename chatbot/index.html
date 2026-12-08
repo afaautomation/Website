@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Questions about Kompetenzen? Ask here.">
+  <meta name="robots" content="noindex">
+  <title>Kompaz Help · Kompetenzen</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="fonts/Lexend-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="help.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <!-- KOMPAZ, the Kompetenzen lion, in his glass window (kompaz/kompaz-window.js); hidden if he can't load -->
+      <div class="mascot" id="mascot" aria-hidden="true" role="presentation"></div>
+      <div class="who">
+        <img class="logo" src="media/logo.webp" alt="Kompetenzen" width="142" height="35">
+        <p class="online">Online now</p>
+        <span class="name" id="name"></span>
+        <span class="links">
+          <button class="link" id="helpme" type="button">Need to talk to someone?</button>
+          <button class="link" id="restart" type="button" aria-label="Start a new chat">New chat</button>
+        </span>
+      </div>
+    </header>
+    <p class="sample" id="sample" hidden>Sample answers: the team has not added the real answers yet.</p>
+    <main class="log" id="log" role="log" aria-live="polite" aria-relevant="additions"></main>
+    <form class="dock" id="dock" autocomplete="off">
+      <label class="sr" for="q">Your question</label>
+      <input id="q" name="q" type="text" maxlength="300" enterkeyhint="send">
+      <button class="send" id="send" type="submit" aria-label="Send">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.5 21 3l-8.5 18-2.2-7.3L3 11.5z" fill="currentColor"/></svg>
+      </button>
+    </form>
+  </div>
+  <noscript><p class="noscript">This chat needs JavaScript. Please open it in Chrome or Safari, or contact Kompetenzen directly.</p></noscript>
+  <script src="kompaz/kompaz-window.js"></script>
+  <script src="config.js"></script>
+  <script src="kb.js"></script>
+  <script src="kz_match.js"></script>
+  <script src="help.js"></script>
+</body>
+</html>

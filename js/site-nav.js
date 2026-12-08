@@ -328,3 +328,14 @@
     if (typeof window.handleSignOut === 'function') window.handleSignOut(e);
   });
 })();
+
+/* Help chat: the chat icon and popup (bottom right) on every page that uses this top bar.
+   Everything lives in chatbot/launcher.js; to turn it off, delete this block. */
+(function () {
+  var me = document.currentScript;
+  if (!me || !me.src || window.__kzhLauncher) return;
+  var s = document.createElement('script');
+  s.src = new URL('../chatbot/launcher.js', me.src).href;
+  s.defer = true;
+  document.head.appendChild(s);
+})();

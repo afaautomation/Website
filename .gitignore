@@ -6,6 +6,13 @@ scratch/
 .DS_Store
 Thumbs.db
 
+# Security review write-ups: kept local because the repository is public.
+SECURITY.md
+
+# Vendored Transformers.js 4.3.2 for the chatbot (deployed by uploading chatbot/ to its own Pages
+# project, not from git). GitHub push protection misreads a class name in it as a Mistral API key.
+chatbot/lib/transformers.min.js
+
 # Environment & Secret Credentials (CRITICAL - NEVER COMMIT)
 .env
 .env.*

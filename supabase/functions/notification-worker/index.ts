@@ -2,6 +2,7 @@ import { messageFor, whatsappParams, failureState } from './messages.mjs';
 import { emailDestination } from './email-policy.mjs';
 import { emailProvider, gmailConfigured, createGmailSender } from './gmail.mjs';
 import { DEFAULT_TEMPLATES, templateMessage, effectiveStatus } from '../_shared/whatsapp.mjs';
+import { sameSecret } from '../_shared/secret.mjs';
 
 const env=(key:string)=>Deno.env.get(key)||'';
 const base=env('SUPABASE_URL');
@@ -15,7 +16,7 @@ async function db(path:string,method='GET',body?:unknown) {
 }
 async function update(id:string, values:unknown) { await db(`notification_queue?id=eq.${id}`,'PATCH',values); }
 Deno.serve(async request=>{
-  if(request.method!=='POST' || !env('NOTIFICATION_WORKER_SECRET') || request.headers.get('x-worker-secret')!==env('NOTIFICATION_WORKER_SECRET')) return new Response('Unauthorized',{status:401});
+  if(request.method!=='POST' || !sameSecret(request.headers.get('x-worker-secret'),env('NOTIFICATION_WORKER_SECRET'))) return new Response('Unauthorized',{status:401});
   if(!env('SITE_URL').startsWith('https://')) return new Response('Configure SITE_URL',{status:503});
   const site=env('SITE_URL').replace(/\/$/,'');
   let processed=0;

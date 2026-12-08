@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOMPAZ chatbot window: demo</title>
+<style>
+  :root { --ink:#0A1628; --text:#33415C; --slate:#7A869C; --line:#E4E9F1; --blue:#0559F9; --mist:#F4F6FA; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: #FBFCFE;
+         background-image: radial-gradient(#D6DEEA 1.2px, transparent 1.2px); background-size: 28px 28px; min-height: 100vh; }
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 24px 160px; }
+  h1 { color: var(--ink); font-size: 28px; letter-spacing: -.02em; margin: 0 0 4px; }
+  h2 { color: var(--ink); font-size: 15px; margin: 28px 0 10px; }
+  p.lead { margin: 0 0 24px; color: var(--slate); }
+  .stage { display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap; }
+  .preview { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 56px 48px 72px; display: grid; place-items: center; min-width: 360px; }
+  .controls { flex: 1; min-width: 300px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; font-size: 13px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--blue); color: var(--blue); }
+  button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  code { background: var(--mist); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+
+  /* ---- mock chatbot widget (bottom-right) ---- */
+  .chat-launch { position: fixed; right: 24px; bottom: 24px; cursor: pointer; }
+  .chat-panel { position: fixed; right: 24px; bottom: 24px; width: 360px; max-width: calc(100vw - 32px); height: 540px; max-height: calc(100vh - 48px);
+                background: #fff; border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 24px 60px rgba(10,22,40,.18);
+                display: none; flex-direction: column; overflow: visible; }
+  .chat-panel.open { display: flex; }
+  .chat-head { display: flex; align-items: flex-end; gap: 12px; padding: 0 16px 12px; border-bottom: 1px solid var(--line); margin-top: -46px; }
+  .chat-head .meta { padding-bottom: 6px; flex: 1; }
+  .chat-head b { color: var(--ink); display: block; }
+  .chat-head small { color: var(--slate); }
+  .chat-head .x { border: 0; font-size: 20px; padding: 2px 8px; margin-bottom: 4px; }
+  .msgs { flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 82%; padding: 9px 13px; border-radius: 16px; }
+  .msg.bot { background: var(--mist); color: var(--ink); border-bottom-left-radius: 4px; align-self: flex-start; }
+  .msg.me { background: var(--blue); color: #fff; border-bottom-right-radius: 4px; align-self: flex-end; }
+  .msg.typing { color: var(--slate); font-style: italic; }
+  form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  form input { flex: 1; font: inherit; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line); outline: none; }
+  form input:focus { border-color: var(--blue); }
+  form button { background: var(--blue); color: #fff; border-color: var(--blue); }
+</style>
+</head>
+<body>
+<main>
+  <h1>KOMPAZ chatbot window</h1>
+  <p class="lead">Preview every face and gesture with the buttons, or open the mock chat in the bottom-right corner to see how the states work together.</p>
+
+  <div class="stage">
+    <div class="preview"><div id="big"></div></div>
+    <div class="controls">
+      <h2>Expressions <small>(<code>k.setExpression(name)</code>)</small></h2>
+      <div class="btns" id="faces"></div>
+      <h2>Gestures &amp; emotions <small>(<code>k.play(name)</code>)</small></h2>
+      <div class="btns" id="moves"></div>
+      <h2>States</h2>
+      <div class="btns">
+        <button data-act="talk">talk(true / false)</button>
+        <button data-act="think">think(true / false)</button>
+        <button data-act="say">say("…")</button>
+        <button data-act="facing">setFacing(left / right)</button>
+        <button data-act="close">close()</button>
+        <button data-act="open">open()</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- mock chatbot -->
+<div class="chat-launch" id="launch" title="Chat with KOMPAZ"><div id="mini"></div></div>
+<div class="chat-panel" id="panel">
+  <div class="chat-head">
+    <div id="head"></div>
+    <div class="meta"><b>KOMPAZ</b><small>Career guide · online</small></div>
+    <button class="x" id="closeChat" aria-label="Close chat">×</button>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <form id="form"><input id="input" placeholder="Ask about your career…" autocomplete="off"><button>Send</button></form>
+</div>
+
+<script src="kompaz-window-data.js"></script>
+<script src="kompaz-window.js"></script>
+<script>
+(function () {
+  // ---------- big preview with controls ----------
+  KompazWindow.mount(document.getElementById('big'), { scale: 3 }).then(function (k) {
+    k.open();
+    var faces = document.getElementById('faces');
+    k.expressions().forEach(function (e) {
+      var b = document.createElement('button');
+      b.textContent = e;
+      if (e === 'default') b.className = 'on';
+      b.onclick = function () {
+        faces.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        k.setExpression(e);
+      };
+      faces.appendChild(b);
+    });
+    var moves = document.getElementById('moves');
+    k.clips().filter(function (c) { return c !== 'popIn' && c !== 'poofOut'; }).forEach(function (c) {
+      var b = document.createElement('button');
+      b.textContent = c;
+      b.onclick = function () { k.play(c); };
+      moves.appendChild(b);
+    });
+    var talking = false, thinking = false, left = false;
+    document.querySelectorAll('[data-act]').forEach(function (b) {
+      b.onclick = function () {
+        var a = b.getAttribute('data-act');
+        if (a === 'talk') { talking = !talking; k.talk(talking); b.classList.toggle('on', talking); }
+        if (a === 'think') { thinking = !thinking; k.think(thinking); b.classList.toggle('on', thinking); }
+        if (a === 'say') k.say('Hi! I can help you explore the four career models.');
+        if (a === 'facing') { left = !left; k.setFacing(left ? 'left' : 'right'); b.classList.toggle('on', left); }
+        if (a === 'close') k.close();
+        if (a === 'open') k.open();
+      };
+    });
+  });
+
+  // ---------- mock chatbot ----------
+  var launch = document.getElementById('launch'), panel = document.getElementById('panel');
+  var msgs = document.getElementById('msgs'), form = document.getElementById('form'), input = document.getElementById('input');
+  var mini, head;
+
+  // launcher: small window, faces left (toward the page), no name plate
+  KompazWindow.mount(document.getElementById('mini'), { scale: 1, facing: 'left', name: false }).then(function (k) {
+    mini = k;
+    setTimeout(function () { k.play('wave'); }, 1500);
+  });
+  // header avatar inside the chat panel
+  KompazWindow.mount(document.getElementById('head'), { scale: 1, name: false, open: false }).then(function (k) { head = k; });
+
+  function add(text, who) {
+    var d = document.createElement('div');
+    d.className = 'msg ' + who;
+    d.textContent = text;
+    msgs.appendChild(d);
+    msgs.scrollTop = msgs.scrollHeight;
+    return d;
+  }
+
+  launch.onclick = function () {
+    launch.style.display = 'none';
+    panel.classList.add('open');
+    if (!head) return;
+    head.open().then(function () {
+      if (!msgs.children.length) {
+        var t = "Hi, I'm KOMPAZ! Ask me anything about your career direction.";
+        add(t, 'bot');
+        head.say(t);
+      }
+    });
+    input.focus();
+  };
+  document.getElementById('closeChat').onclick = function () {
+    head.close().then(function () {
+      panel.classList.remove('open');
+      launch.style.display = '';
+    });
+  };
+
+  input.addEventListener('input', function () { if (head) head.setExpression(input.value ? 'curious' : 'default'); });
+
+  var REPLIES = [
+    { t: 'Good question! There are four career models: Employment, Freelance / Independent, Entrepreneurship and Hybrid.', g: 'present', e: 'happy' },
+    { t: 'That depends on what you enjoy and where you want to grow. Shall we look at your options together?', g: 'nod', e: 'empathetic' },
+    { t: 'Great idea! Mapping your skills first will make the next step much clearer.', g: 'thumbsUp', e: 'excited' },
+    { t: "Hmm, I'm not sure about that one. Could you tell me a bit more?", g: 'shrug', e: 'concerned' },
+  ];
+  var n = 0;
+  form.onsubmit = function (ev) {
+    ev.preventDefault();
+    var q = input.value.trim();
+    if (!q || !head) return;
+    add(q, 'me');
+    input.value = '';
+    head.setExpression('focused');
+    head.think(true);                                  // waiting for the bot
+    var typing = add('KOMPAZ is thinking…', 'bot typing');
+    var r = REPLIES[n++ % REPLIES.length];
+    setTimeout(function () {
+      typing.remove();
+      head.think(false);
+      head.setExpression(r.e);
+      add(r.t, 'bot');
+      head.play(r.g).then(function () { return head.say(r.t); }).then(function () { head.setExpression('default'); });
+    }, 1400);
+  };
+})();
+</script>
+</body>
+</html>

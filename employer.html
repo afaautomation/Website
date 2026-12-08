@@ -426,7 +426,7 @@
     <a href="index.html" class="ebar-brand" aria-label="Kompetenzen home"><img src="kompetenzen%20logo-02.webp" alt="Kompetenzen" width="150" height="36" /></a>
     <span class="ebar-tag">Employer portal</span>
     <nav class="ebar-links" aria-label="Portal links">
-      <a href="mailto:hr@kompetenzen.in">Help</a>
+      <a href="mailto:info@kompetenzen.in">Help</a>
     </nav>
   </header>
 
@@ -502,7 +502,7 @@
           <b>Need help hiring?</b>
           <p>Our placement team can help you write a listing or find the right candidates.</p>
           <a href="https://wa.me/918590886009" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 20l1.1-4.6A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>WhatsApp +91 85908 86009</a>
-          <a href="mailto:hr@kompetenzen.in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>hr@kompetenzen.in</a>
+          <a href="mailto:info@kompetenzen.in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>info@kompetenzen.in</a>
         </div>
         <button class="btn btn-ghost btn-sm side-out" id="signout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign out</button>
       </aside>
@@ -719,7 +719,7 @@
           <div class="panel-head"><h2 id="company-title">Company details</h2></div>
         <form id="company-form" class="card" novalidate>
           <div id="c-logo"></div>
-          <p class="hint">Your company name and registration document cannot be changed here. Email hr@kompetenzen.in if they need to change.</p>
+          <p class="hint">Your company name and registration document cannot be changed here. Email info@kompetenzen.in if they need to change.</p>
           <div class="row2">
             <label>Website<input id="c-website" type="url" maxlength="300" placeholder="https://" /></label>
             <label>City<input id="c-city" maxlength="80" /></label>
@@ -767,7 +767,7 @@
           <details><summary>Why does my company need approval?</summary><p>Candidates trust Kompetenzen because every employer is real. We check each company before its listings appear, and we can hide a company's listings at any time.</p></details>
           <details><summary>Where do applications go?</summary><p>Candidates apply on Kompetenzen with their profile and resume. These are stored safely with us. Our team screens the applications and shares the matched candidates with you.</p></details>
           <details><summary>Can I add my own application link?</summary><p>No. Applications always come through Kompetenzen, so candidates are never sent to unknown sites.</p></details>
-          <details><summary>How do I contact you?</summary><p>Email <a href="mailto:hr@kompetenzen.in">hr@kompetenzen.in</a> or message +91 85908 86009 on WhatsApp.</p></details>
+          <details><summary>How do I contact you?</summary><p>Email <a href="mailto:info@kompetenzen.in">info@kompetenzen.in</a> or message +91 85908 86009 on WhatsApp.</p></details>
         </div>
       </div>
     </section>
@@ -801,8 +801,8 @@
       const STATUS_TEXT = {
         pending: ['Your company is waiting for approval', 'Our team is reviewing it, usually within one working day. You will be able to post jobs here as soon as it is approved.'],
         approved: ['Your company is approved', 'Your listings are visible to candidates until their last date to apply.'],
-        rejected: ['Your company was not approved', 'Please contact hr@kompetenzen.in if you think this is a mistake.'],
-        suspended: ['Your company is suspended', 'Your listings are hidden and candidates cannot apply. Please contact hr@kompetenzen.in.']
+        rejected: ['Your company was not approved', 'Please contact info@kompetenzen.in if you think this is a mistake.'],
+        suspended: ['Your company is suspended', 'Your listings are hidden and candidates cannot apply. Please contact info@kompetenzen.in.']
       };
       let mode = 'signin', user = null, company = null, jobs = [], editingId = null, loadToken = 0, currentTab = 'jobs', formKind = 'job';
       let keepExperience = ''; // an older job's own experience wording, kept until its months are set
@@ -1627,7 +1627,7 @@
       function contactBlock(a) {
         // No contact object means the database did not release it (for example an older database rule):
         // say so instead of wrongly claiming there is no resume.
-        if (!a.contact) return el('p', 'Contact details and the resume are not available right now. Please refresh, or contact hr@kompetenzen.in.', 'locked');
+        if (!a.contact) return el('p', 'Contact details and the resume are not available right now. Please refresh, or contact info@kompetenzen.in.', 'locked');
         const c = el('div', null, 'contact');
         const k = a.contact;
         if (k.email) { const m = el('a', k.email); m.href = 'mailto:' + encodeURIComponent(k.email).replace(/%40/g, '@'); c.append(m); }
@@ -1926,6 +1926,8 @@
       start();
     })();
   </script>
+  <!-- Help chat icon and popup -->
+  <script src="chatbot/launcher.js" defer></script>
 </body>
 
 </html>

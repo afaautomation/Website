@@ -2,12 +2,17 @@
 // Only a keyed hash is stored; send limits are enforced atomically by issue_phone_otp.
 import { INDIAN_MOBILE, allowedOrigins, jsonEndpoint, newCode, otpHash, serviceHeaders } from '../_shared/otp.mjs';
 import { otpMessage } from '../_shared/whatsapp.mjs';
+import { PROXY_SECRET_HEADER, sameSecret } from '../_shared/secret.mjs';
 
 export function whatsappOtpHandler({env,fetcher=fetch,code=newCode}) {
   const base=env('SUPABASE_URL'), key=env('SUPABASE_SERVICE_ROLE_KEY'), allowed=allowedOrigins(env);
   return async request=>{
     const {respond,early}=jsonEndpoint(request,allowed);
     if(early)return early;
+    // The per-IP limit trusts X-Forwarded-For, which only the website's /sb proxy sets reliably; a direct call to
+    // supabase.co can forge it. With EDGE_PROXY_SECRET set (same value in Cloudflare Pages), only the proxy is served.
+    const proxySecret=env('EDGE_PROXY_SECRET');
+    if(proxySecret&&!sameSecret(request.headers.get(PROXY_SECRET_HEADER),proxySecret))return respond({error:'Please request the code from the Kompetenzen website.'},403);
     try {
       const text=await request.text();if(text.length>2000)return respond({error:'Request too large'},413);
       let data;try{data=JSON.parse(text);}catch{return respond({error:'Invalid request'},400);}

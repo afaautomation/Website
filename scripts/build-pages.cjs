@@ -8,7 +8,8 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'dist');
 const PUBLIC_EXT = /\.(html|webp|png|jpe?g|ico|svg|mp4|pdf)$/i;
 const PUBLIC_FILES = ['supabase-config.js', '_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'llms.txt'];
-const PUBLIC_DIRS = ['css', 'js', 'img'];
+// .well-known holds security.txt (RFC 9116), the contact address for reporting vulnerabilities.
+const PUBLIC_DIRS = ['css', 'js', 'img', '.well-known'];
 
 // Assets are not committed to Git; every build verifies the pinned model hashes
 // and bundles the browser runtime before publishing the staff console.

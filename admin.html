@@ -2074,14 +2074,14 @@
       <p class="gate-success" id="gate-success" role="status"></p>
 
       <!-- LOGIN FORM -->
-      <form id="gate-form">
+      <form id="gate-form" autocomplete="off">
         <div class="field">
           <label for="gate-email">Staff email <span class="req">*</span></label>
-          <input id="gate-email" type="email" autocomplete="username" placeholder="you@example.com" required />
+          <input id="gate-email" type="email" name="admin-email-field" autocomplete="off" placeholder="you@example.com" required />
         </div>
         <div class="field">
           <label for="gate-key">Password <span class="req">*</span></label>
-          <input id="gate-key" type="password" autocomplete="current-password" placeholder="Enter your account password" required autofocus />
+          <input id="gate-key" type="password" name="admin-key-field" autocomplete="new-password" placeholder="Enter your account password" required autofocus />
         </div>
         <button class="btn-primary" type="submit" id="btn-gate-login">Unlock Console →</button>
       </form>
@@ -2553,10 +2553,9 @@
     /* =============================================
        CANDIDATE APPLICATIONS & RESUME REVIEW
     ============================================= */
+    // Escapes quotes too: the result is also placed inside attributes (title="...", href="...").
     function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str || '';
-      return div.innerHTML;
+      return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     }
     window.escapeHtml = escapeHtml;
 
@@ -3564,10 +3563,9 @@
         if (!data || data.length !== 1) throw new Error('Listing was not deleted. Refresh and check staff access.');
       }
 
+      // Escapes quotes too: the result is also placed inside attributes (title="...", href="...").
       function escapeHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = str || '';
-        return div.innerHTML;
+        return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
       }
 
       let draggedIndex = null;
@@ -3696,7 +3694,7 @@
               ${requirementsSummary(job.applicationRequirements) ? `<p class="desc"><strong>Application asks for:</strong> ${escapeHtml(requirementsSummary(job.applicationRequirements))}</p>` : ''}
               <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:8px;">
                 <a class="apply-link" href="job-details.html?id=${job.id}" target="_blank" style="color:var(--blue); font-weight:700;">View Details Page ↗</a>
-                ${job.applyUrl ? `<a class="apply-link" href="${escapeHtml(job.applyUrl)}" target="_blank" rel="noopener">Direct Link: ${escapeHtml(job.applyUrl)}</a>` : ''}
+                ${/^https?:\/\//i.test(job.applyUrl || '') ? `<a class="apply-link" href="${escapeHtml(job.applyUrl)}" target="_blank" rel="noopener">Direct Link: ${escapeHtml(job.applyUrl)}</a>` : ''}
                 <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--ink-mute);">
                   Expiry date
                   <input class="draft-expiry" type="date" data-id="${escapeHtml(String(job.id))}" value="${escapeHtml(job.expiresOn || '')}" style="width:auto; padding:4px 8px; font-size:12.5px;" />
@@ -4096,6 +4094,7 @@
       // The people built into our-story.html, used by "Start from the current page's staff".
       // Three of them had a placeholder stock photo on the page, so they start without a photo.
       const CURRENT_PAGE_STAFF = [
+        { name: 'Ananthu Vijayan', title: 'Communication Trainer · Language & Communication Coach', badge: 'Communication', photo: 'Ananthu.webp', bio: 'Former Assistant Professor of English with 5+ years of training and 1,000+ students trained. Combines academic depth with practical coaching to sharpen English, communication and interview skills.' },
         { name: 'Akhil Raj R C', title: 'Technical Lead', badge: 'Tech Leadership', photo: 'Akhil.webp', bio: 'Technical Lead with 4+ years of experience in software development, guiding aspiring developers in application architecture, technical problem-solving, and industry-oriented development practices.' },
         { name: 'Nafiya S', title: 'Team Lead – Learning & Training', badge: 'Python Full Stack', photo: 'Nafia.webp', bio: 'Full-stack development professional with 3+ years of experience and 2+ years in technical training, mentoring students through practical projects in Java, Python, and React.' },
         { name: 'Dibin Babu', title: 'Software Engineer', badge: 'Python Full Stack and Generative AI', photo: 'Dibin.webp', bio: 'Software engineering professional with 3 years of experience, helping students strengthen their programming, application development, and problem-solving skills through practical learning.' },
@@ -4332,6 +4331,7 @@
     });
   </script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+<script>(function(){function c(){var e=document.getElementById("gate-email"),k=document.getElementById("gate-key");if(e&&e!==document.activeElement)e.value="";if(k&&k!==document.activeElement)k.value="";}c();setTimeout(c,200);setTimeout(c,800);window.addEventListener("pageshow",c);})();</script>
 </body>
 
 </html>

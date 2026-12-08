@@ -1432,10 +1432,9 @@
       event.preventDefault();
       alert('The operation could not be completed: ' + (event.reason && event.reason.message || 'Please retry.'));
     });
+    // Escapes quotes too: the result is also placed inside attributes (src="...").
     function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str || '';
-      return div.innerHTML;
+      return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     }
 
     window.switchAdminTab = function (tabId) {
@@ -1749,7 +1748,9 @@
           item.querySelector('h3').textContent = 'Slide ' + (index + 1) + ' — ' + (slide.alt || 'Untitled');
           item.querySelector('.id-badge').textContent = slide.mobileImage ? 'Desktop + mobile image' : 'Desktop image only';
           const link = item.querySelector('.link');
-          if (slide.link) { link.href = slide.link; link.textContent = slide.link; } else link.remove();
+          // Same rule as the homepage carousel: only http(s) links (relative ones resolve to this site).
+          const webLink = (() => { try { return ['http:', 'https:'].includes(new URL(slide.link, location.href).protocol); } catch (e) { return false; } })();
+          if (slide.link && webLink) { link.href = slide.link; link.textContent = slide.link; } else link.remove();
           item.querySelectorAll('button').forEach(btn => btn.dataset.index = index);
           list.append(item);
         });
@@ -2248,6 +2249,8 @@
       }
     });
   </script>
+  <!-- Help chat icon and popup -->
+  <script src="chatbot/launcher.js" defer></script>
 </body>
 
 </html>

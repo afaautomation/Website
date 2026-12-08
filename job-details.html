@@ -1873,7 +1873,8 @@
       }
 
       // Direct Link Button
-      if (job.applyUrl) {
+      // Only web addresses: a javascript: or data: link would run code when clicked.
+      if (job.applyUrl && /^https?:\/\//i.test(job.applyUrl)) {
         const directBtn = document.getElementById('app-direct-link');
         directBtn.href = job.applyUrl;
         directBtn.style.display = 'flex';

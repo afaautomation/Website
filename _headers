@@ -1,11 +1,21 @@
 # Cloudflare Pages response headers (replaces the Apache .htaccess rules).
+# Notes on the /* block below (comments are kept outside rule blocks):
+# - "! Access-Control-Allow-Origin" removes the wildcard CORS header Cloudflare Pages adds to static
+#   files by default; nothing on this site is fetched by other websites.
+# - Content-Security-Policy-Report-Only is the script-source policy in REPORT-ONLY mode: browsers log
+#   violations in the console but block nothing. Browse the whole site (sign in, jobs, admin, forms,
+#   videos) with DevTools open; when no "[Report Only]" violations appear, rename it to
+#   Content-Security-Policy (see SECURITY.md). 'unsafe-inline' stays because the pages use
+#   inline <script> blocks and onclick= handlers.
 /*
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(self)
-  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  ! Access-Control-Allow-Origin
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com https://cdn.sheetjs.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.cdnfonts.com https://api.fontshare.com; font-src 'self' data: https://fonts.gstatic.com https://fonts.cdnfonts.com https://cdn.fontshare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://www.instagram.com; connect-src 'self' https://lmimmujaqznybtcinwdo.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 
 # Never cache or index the staff consoles (HR and Marketing).
 /create-profile*
@@ -47,14 +57,11 @@
 /js/vendor/*
   Cache-Control: public, max-age=2592000
 
-# Keep the consultation page out of search results on the staging domain until launch.
-https://kompetenzen.pages.dev/*
+# Keep every *.pages.dev copy (any project name, and each preview deployment) out of search
+# results; only www.kompetenzen.in should be indexed.
+https://:project.pages.dev/*
   X-Robots-Tag: noindex
-https://kompetenzen.pages.dev/career-consultation*
-  X-Robots-Tag: noindex
-https://kompetenzen.pages.dev/finishing-school*
-  X-Robots-Tag: noindex
-https://:version.kompetenzen.pages.dev/*
+https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
 
 # Summary of the business for AI assistants (llmstxt.org)

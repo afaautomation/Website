@@ -337,14 +337,18 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 7px 14px 7px 10px;
-      border-radius: 99px;
-      background: #fff;
-      border: 1px solid var(--line-2);
-      box-shadow: var(--shadow-sm);
       font-size: 13.5px;
       font-weight: 600;
       color: var(--ink);
+    }
+
+    /* "Post Graduate Diploma in", the line between the Featured course tag and the course name */
+    .bs-hero-pre {
+      margin: 18px 0 -6px;
+      font-size: clamp(20px, 1.7vw, 25px);
+      font-weight: 600;
+      letter-spacing: -.01em;
+      color: var(--ink-2);
     }
 
     .bs-badge-dot {
@@ -356,11 +360,11 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
     }
 
     .bs-badge-new {
-      padding: 3px 10px;
+      padding: 5px 14px;
       border-radius: 99px;
       background: var(--blue);
       color: #fff;
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: .06em;
       text-transform: uppercase;
@@ -786,7 +790,7 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
     /* ---------------- PROGRAMMES ---------------- */
     .bs-cards {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 24px;
     }
 
@@ -814,6 +818,13 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
       transform: scaleX(0);
       transform-origin: left;
       transition: transform .35s ease;
+    }
+
+    /* three across: slightly tighter inside on mid-width screens */
+    @media (max-width: 1240px) {
+      .bs-cards { gap: 18px; }
+      .bs-card { padding: 24px; }
+      .bs-card::before { left: 24px; right: 24px; }
     }
 
     .bs-card:hover {
@@ -916,6 +927,25 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
 
     .bs-card-meta strong {
       color: var(--blue);
+    }
+
+    /* mode and eligibility: the same line, pinned to the bottom of every card, above the link */
+    .bs-card-facts {
+      margin-top: auto;
+      padding-top: 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .bs-card-facts + .bs-card-link {
+      margin-top: 0;
+      padding-top: 12px;
+    }
+
+    .bs-card-link.bs-card-soon {
+      font-weight: 600;
+      color: var(--muted);
     }
 
     .bs-card-link {
@@ -1515,20 +1545,20 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
     <section class="bs-hero" id="bSchoolHero">
       <div class="bs-wrap bs-hero-grid">
         <div class="bs-hero-copy">
-          <span class="bs-badge" data-reveal><span class="bs-badge-new">Featured course</span>Professional
-            Certificate</span>
+          <span class="bs-badge" data-reveal><span class="bs-badge-new">Featured course</span></span>
+          <p class="bs-hero-pre" data-reveal style="--d:.04s">Post Graduate Diploma in</p>
 
-          <h1 data-reveal style="--d:.06s">Human Resource<br><span>Analytics</span></h1>
-          <p class="bs-hero-sub" data-reveal style="--d:.1s">Turn workforce data into clear insights and better-informed
-            HR decisions.</p>
+          <h1 data-reveal style="--d:.06s">Human Resource<br><span>Management</span></h1>
+          <p class="bs-hero-sub" data-reveal style="--d:.1s">Build practical foundations for the day-to-day work of
+            HR.</p>
           <ul class="bs-hero-tags" data-reveal style="--d:.18s" aria-label="What you will work with">
-            <li>HR metrics</li>
-            <li>Excel</li>
-            <li>Power BI</li>
-            <li>Data storytelling</li>
+            <li>Recruitment</li>
+            <li>Payroll</li>
+            <li>Labour laws</li>
+            <li>AI HR tools</li>
           </ul>
           <div class="bs-hero-cta" data-reveal style="--d:.22s">
-            <a href="hr-analytics-course-details.html" class="bs-btn bs-btn--primary">View course details
+            <a href="hr-course-details.html" class="bs-btn bs-btn--primary">View course details
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                 stroke-linejoin="round" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1545,12 +1575,12 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
           </div>
           <dl class="bs-facts" data-reveal style="--d:.26s">
             <div>
-              <dt>4 months</dt>
+              <dt>6 months</dt>
               <dd>Duration</dd>
             </div>
             <div>
               <dt>Certified</dt>
-              <dd>On capstone completion</dd>
+              <dd>On course completion</dd>
             </div>
           </dl>
         </div>
@@ -1664,12 +1694,41 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
             <span class="bs-eyebrow">Kompetenzen B-School courses</span>
             <h2>Explore the courses</h2>
           </div>
-          <p>More practical paths into careers in people and sales.</p>
+          <p>More practical paths into careers in people, sales and data.</p>
         </div>
 
         <div class="bs-cards">
-          <!-- 01 / Post Graduate Diploma in Human Resource -->
+          <!-- 01 / Human Resource Analytics -->
           <article class="bs-card" data-reveal>
+            <div class="bs-card-top">
+              <span class="bs-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg></span>
+              <span class="bs-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>4 months</span>
+            </div>
+            <h3>Human Resource Analytics</h3>
+            <p class="bs-card-tag">Turn workforce data into clear insights and better-informed HR decisions.</p>
+            <p class="bs-card-desc">Learn to read people data, build simple reports and explain what the numbers mean to HR and business teams.</p>
+            <div class="bs-card-meta"><b>Covers</b>HR metrics, Excel, Power BI and data storytelling</div>
+            <p class="bs-card-facts">Classroom and online &middot; Any graduate</p>
+            <a href="hr-analytics-course-details.html" class="bs-card-link">Explore course
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </article>
+
+          <!-- 02 / Certified Sales Professional -->
+          <article class="bs-card" data-reveal style="--d:.08s">
             <div class="bs-card-top">
               <span class="bs-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1682,15 +1741,14 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="10"></circle>
                   <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>6 months</span>
+                </svg>4 months</span>
             </div>
-            <span class="bs-card-num">01</span>
-            <h3>Post Graduate Diploma in Human Resource</h3>
-            <p class="bs-card-tag">Build practical foundations for the day-to-day work of HR.</p>
-            <p class="bs-card-desc">Explore how people operations support the employee journey, from recruitment through
-              core workplace processes.</p>
-            <div class="bs-card-meta"><b>Covers</b>Recruitment, payroll, labour laws, AI HR tools and KEKA HRMS</div>
-            <a href="hr-course-details.html" class="bs-card-link">Explore course
+            <h3>Certified Sales Professional</h3>
+            <p class="bs-card-tag">Sell by solving problems, not by reciting brochures.</p>
+            <p class="bs-card-desc">Learn to understand the customer, handle objections and build lasting relationships, with CRM and AI tools.</p>
+            <div class="bs-card-meta"><b>Covers</b>Logical thinking, persuasion, objection handling, negotiation, CRM and AI-assisted selling</div>
+            <p class="bs-card-facts">Classroom and online &middot; Any graduate</p>
+            <a href="sales-engineering-course-details.html" class="bs-card-link">Explore course
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                 stroke-linejoin="round" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1699,34 +1757,26 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
             </a>
           </article>
 
-          <!-- 02 / Certified Sales Engineer -->
-          <article class="bs-card" data-reveal style="--d:.08s">
+          <!-- 03 / Business Analytics -->
+          <article class="bs-card" data-reveal style="--d:.16s">
             <div class="bs-card-top">
               <span class="bs-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-                  <polyline points="17 6 23 6 23 12"></polyline>
+                  <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+                  <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
                 </svg></span>
               <span class="bs-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="10"></circle>
                   <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>6 months</span>
+                </svg>Up to 6 months</span>
             </div>
-            <span class="bs-card-num">02</span>
-            <h3>Certified Sales Engineer</h3>
-            <p class="bs-card-tag">Turn technical know-how into customer value.</p>
-            <p class="bs-card-desc">Learn to understand customer needs, explain technical solutions and support a more
-              structured B2B sales journey.</p>
-            <div class="bs-card-meta"><b>Covers</b>B2B sales strategies, technical account management, pipeline tracking
-              and high-ticket closing</div>
-            <a href="sales-engineering-course-details.html" class="bs-card-link">Explore course
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
+            <h3>Business Analytics</h3>
+            <p class="bs-card-tag">Turn business data into better decisions.</p>
+            <p class="bs-card-desc">Learn to analyse business data and turn reports and dashboards into clear, practical decisions.</p>
+            <div class="bs-card-meta"><b>Who it&rsquo;s for</b>Management graduates and students who want a data edge in Sales, Marketing or Operations roles</div>
+            <p class="bs-card-facts">Classroom and online &middot; Any graduate</p>
+            <span class="bs-card-link bs-card-soon">Full programme details coming soon</span>
           </article>
         </div>
       </div>
@@ -1760,7 +1810,7 @@ proportions, whatever its screen size or Windows display scaling. Phones, tablet
                 <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
               </svg></span>
             <h3>Specialised Career Pathways</h3>
-            <p>Explore focused career opportunities in Human Resource Management, HR Analytics and Sales Engineering.
+            <p>Explore focused career opportunities in Human Resource Management, HR Analytics and Sales.
             </p>
           </div>
           <div class="bs-feature">

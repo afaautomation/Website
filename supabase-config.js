@@ -9,8 +9,9 @@
 const SUPABASE_DIRECT_URL = "https://lmimmujaqznybtcinwdo.supabase.co";
 // Some Indian internet providers block *.supabase.co. On the live site the browser goes
 // through kompetenzen.in/sb/* instead (functions/sb/[[path]].js); local dev has no Pages
-// Functions, so it keeps the direct URL.
-const SUPABASE_URL = (typeof window !== 'undefined' && /^(www\.)?(kompetenzen\.in|kompetenzentech\.com)$|(^|\.)kompetenzen\.pages\.dev$/.test(window.location.hostname))
+// Functions, so it keeps the direct URL. Any *.pages.dev address is a Pages deployment of this
+// site (whatever the project is called), so it has the /sb proxy too.
+const SUPABASE_URL = (typeof window !== 'undefined' && /^(www\.)?(kompetenzen\.in|kompetenzentech\.com)$|\.pages\.dev$/.test(window.location.hostname))
   ? window.location.origin + '/sb'
   : SUPABASE_DIRECT_URL;
 const SUPABASE_ANON_KEY = "sb_publishable_3Sq9ZteA_RLrGgP-nSx1gA_zncBTMdG";

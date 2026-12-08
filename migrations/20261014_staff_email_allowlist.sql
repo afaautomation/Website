@@ -53,7 +53,9 @@ as $$
     select 1
     from auth.users u
     join public.staff_emails s on s.email = lower(u.email)
-    where u.id = auth.uid()
+    -- The email must be confirmed: phone signups carry an unconfirmed, self-chosen email.
+    where u.id = auth.uid() and u.email_confirmed_at is not null
+      and (u.banned_until is null or u.banned_until <= now())
   );
 $$;
 

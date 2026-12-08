@@ -1701,7 +1701,7 @@
     .ceo-card {
       position: relative;
       display: grid;
-      grid-template-columns: 340px minmax(0, 1fr);
+      grid-template-columns: 400px minmax(0, 1fr);
       margin-top: clamp(56px, calc(7vw / var(--fit, 1)), 96px);
       border-radius: 28px;
       overflow: hidden;
@@ -1712,6 +1712,9 @@
         linear-gradient(135deg, #0B1E43 0%, #0E2EC9 100%);
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), 0 40px 80px -36px rgba(14, 46, 201, 0.65);
     }
+
+    /* the COO's card sits close under the CEO's */
+    .ceo-card.coo-card { margin-top: 32px; }
 
     /* large faint quote mark */
     .ceo-card::after {
@@ -1756,7 +1759,7 @@
     .ceo-body {
       position: relative;
       z-index: 1;
-      padding: clamp(32px, calc(4vw / var(--fit, 1)), 52px) clamp(28px, calc(4vw / var(--fit, 1)), 56px);
+      padding: clamp(22px, calc(2.6vw / var(--fit, 1)), 34px) clamp(28px, calc(4vw / var(--fit, 1)), 52px);
     }
 
     .ceo-eyebrow {
@@ -1768,7 +1771,7 @@
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: #8FB8FF;
-      margin-bottom: 18px;
+      margin-bottom: 10px;
     }
 
     .ceo-eyebrow::before {
@@ -1780,25 +1783,25 @@
     }
 
     .ceo-body p {
-      font-size: 1rem;
-      line-height: 1.75;
+      font-size: 0.94rem;
+      line-height: 1.6;
       color: rgba(232, 238, 255, 0.82);
-      margin: 0 0 1em;
-      max-width: 68ch;
+      margin: 0 0 0.7em;
+      max-width: 92ch;
     }
 
     .ceo-body p.ceo-lead {
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: clamp(1.25rem, calc(2vw / var(--fit, 1)), 1.6rem);
-      line-height: 1.45;
+      font-size: clamp(1.15rem, calc(1.8vw / var(--fit, 1)), 1.4rem);
+      line-height: 1.4;
       font-weight: 600;
       color: #FFFFFF;
-      margin-bottom: 1.1em;
+      margin-bottom: 0.8em;
     }
 
     .ceo-body p.ceo-motto {
-      margin: 1.4em 0 1.6em;
-      padding: 14px 18px;
+      margin: 1em 0 1.1em;
+      padding: 10px 18px;
       border-left: 3px solid #8FB8FF;
       border-radius: 0 12px 12px 0;
       background: rgba(255, 255, 255, 0.06);
@@ -1807,7 +1810,7 @@
     }
 
     .ceo-sign {
-      padding-top: 18px;
+      padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
 
@@ -1832,7 +1835,8 @@
     /* Lead trainers: two highlighted cards above the carousel */
     .lead-trainers {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 700px);
+      justify-content: center;
       gap: 28px;
       /* space below the heading and above the trainer carousel */
       margin: clamp(32px, calc(4vw / var(--fit, 1)), 56px) 0 clamp(48px, calc(6vw / var(--fit, 1)), 96px);
@@ -1852,6 +1856,33 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 30px 60px -30px rgba(25, 71, 255, 0.55);
       transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
     }
+
+    /* the Executive Director's card sits under the COO's message, in the same blue as the CEO and COO cards */
+    .lead-trainers--after { margin: clamp(40px, calc(5vw / var(--fit, 1)), 72px) 0 0; }
+
+    .lead-card--top {
+      max-width: none;
+      margin: 32px 0 0;
+      color: #E8EEFF;
+      border-color: transparent;
+      background:
+        radial-gradient(700px 360px at 100% 0%, rgba(91, 138, 255, 0.35), transparent 60%),
+        radial-gradient(500px 300px at 0% 100%, rgba(56, 189, 248, 0.18), transparent 60%),
+        linear-gradient(135deg, #0B1E43 0%, #0E2EC9 100%);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), 0 40px 80px -36px rgba(14, 46, 201, 0.65);
+    }
+    .lead-card--top .lead-photo { background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02)); border-right: 1px solid rgba(255, 255, 255, 0.1); }
+    .lead-card--top .lead-badge { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: none; }
+    .lead-card--top .lead-name { color: #FFFFFF !important; }
+    .lead-card--top .lead-role { color: #8FB8FF; }
+    .lead-card--top .lead-stats li { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.16); box-shadow: none; }
+    .lead-card--top .lead-stats b { color: #FFFFFF; }
+    .lead-card--top .lead-stats span { color: rgba(232, 238, 255, 0.78); }
+    .lead-card--top .lead-bio { color: rgba(232, 238, 255, 0.84); }
+    .lead-card--top .lead-bio + .lead-bio { margin-top: 0.7em; }
+    .lead-card--top { grid-template-columns: 340px minmax(0, 1fr); }
+    .lead-card--top .lead-photo img { object-position: center 10%; }
+    @media (max-width: 600px) { .lead-card--top { grid-template-columns: 1fr; } }
 
     .lead-card:hover {
       transform: translateY(-6px);
@@ -2674,22 +2705,6 @@
               </div>
             </li>
           </ol>
-
-          <!-- Photo wall: 35 job-drive photos drifting in 3D (same engine as the Placements page).
-               The photos are packed into img/drives/drives-atlas.webp (7 x 5 grid). -->
-          <div class="drives-universe" id="drives-universe" role="img"
-            aria-label="Photos from Kompetenzen job drives, campus recruitment, talent hunts and candidate and corporate interactions">
-            <canvas id="drives-canvas"></canvas>
-            <div class="drives-overlay" aria-hidden="true">
-              <ul class="drives-tags">
-                <li>Major job drive events</li>
-                <li>Campus recruitment</li>
-                <li>Talent Hunt activities</li>
-                <li>Candidate &amp; corporate interactions</li>
-              </ul>
-              <span class="drives-hint">Drag to explore</span>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -2820,6 +2835,51 @@
             </div>
           </div>
         </article>
+
+        <!-- Message from the COO (same card as the CEO's) -->
+        <article class="ceo-card coo-card" aria-labelledby="coo-title">
+          <div class="ceo-photo">
+            <span class="ceo-initials" aria-hidden="true">MM</span>
+            <!-- Photo: Manu.webp in the website folder; until it is there the initials show -->
+            <img src="Manu.webp" alt="Manu Manohar, COO of Kompetenzen" loading="lazy" decoding="async" onerror="this.remove()" />
+          </div>
+          <div class="ceo-body">
+            <span class="ceo-eyebrow">Message from the COO</span>
+            <p class="ceo-lead">Empowering People. Building Future-Ready Professionals.</p>
+            <p>At Kompetenzen, we believe every individual has the potential to achieve greater success when equipped with the right guidance, skills, knowledge, and opportunities.</p>
+            <p>Our focus is on helping individuals identify their strengths, make informed career decisions, and bridge the gap between education and industry through personalised career consultation, practical learning, and continuous professional development.</p>
+            <p>We strive to nurture confident, competent, and adaptable individuals who can meet evolving industry expectations and pursue meaningful career opportunities.</p>
+            <p class="ceo-motto">We believe in transforming potential into performance and aspirations into professional success.</p>
+            <div class="ceo-sign">
+              <h3 class="ceo-name" id="coo-title">Manu Manohar</h3>
+              <span class="ceo-role">Chief Operating Officer, Kompetenzen</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Executive Director: sits under the COO's message, same blue as the CEO and COO cards -->
+        <article class="lead-card lead-card--top">
+          <div class="lead-photo">
+            <span class="lead-initials" aria-hidden="true">HL</span>
+            <img src="Hanna maam.webp" alt="Hanna Libabudeen" loading="lazy" decoding="async" onerror="this.remove()" />
+          </div>
+          <div class="lead-body">
+            <span class="lead-badge">Executive Director &ndash; Corporate Relations</span>
+            <h3 class="lead-name">Ms. Hanna Libabudeen</h3>
+            <p class="lead-role">Head of Human Resources · Corporate Soft Skills Trainer</p>
+            <ul class="lead-stats">
+              <li><b>15+</b><span>Years experience</span></li>
+              <li><b>10+</b><span>Years in HR</span></li>
+              <li><b>5,000+</b><span>Freshers trained</span></li>
+              <li><b>2,000+</b><span>Students placed</span></li>
+              <li><b>1,000+</b><span>Company relations</span></li>
+            </ul>
+            <p class="lead-bio">Hanna Libabudeen is an experienced HR professional, corporate leader and soft skills trainer with over 15 years of industry experience. Her expertise spans Human Resource Management, Corporate Relations, Career Consulting, Placement Management, Sales and Customer Relations.</p>
+            <p class="lead-bio">Trained more than 5000 freshers in soft skills and interview grooming for job readiness and placed more than 2000 students. Having great relations with more than 1000 companies.</p>
+            <p class="lead-bio">With a strong understanding of corporate expectations and workforce development, she specialises in empowering graduates and young professionals with essential workplace skills, professional communication, corporate etiquette and career readiness.</p>
+            <p class="lead-bio">Her practical, interactive and industry-focused approach bridges the gap between academic learning and corporate requirements, helping individuals become confident and industry-ready professionals.</p>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -2834,54 +2894,25 @@
           <h2 class="heading">Our Trainers</h2>
         </div>
 
-        <!-- Lead trainers: highlighted above the carousel -->
-        <div class="lead-trainers">
-          <article class="lead-card">
-            <div class="lead-photo">
-              <span class="lead-initials" aria-hidden="true">HL</span>
-              <img src="Hanna maam.webp" alt="Hanna Libabudeen" loading="lazy" decoding="async" onerror="this.remove()" />
-            </div>
-            <div class="lead-body">
-              <span class="lead-badge">Lead Trainer</span>
-              <h3 class="lead-name">Ms. Hanna Libabudeen</h3>
-              <p class="lead-role">Executive Director – Corporate Relations · Head of HR · Corporate Soft Skills Trainer
-              </p>
-              <ul class="lead-stats">
-                <li><b>15+</b><span>Years experience</span></li>
-                <li><b>5,000+</b><span>Freshers trained</span></li>
-                <li><b>2,000+</b><span>Students placed</span></li>
-                <li><b>1,000+</b><span>Company relations</span></li>
-              </ul>
-              <p class="lead-bio">An HR leader and soft skills trainer with 10+ years in HR, spanning corporate
-                relations, career consulting and placements. Her practical, industry-focused training turns graduates
-                into confident, workplace-ready professionals.</p>
-            </div>
-          </article>
-
-          <article class="lead-card">
-            <div class="lead-photo">
-              <span class="lead-initials" aria-hidden="true">AV</span>
-              <img src="Ananthu.webp" alt="Ananthu Vijayan" loading="lazy" decoding="async" onerror="this.remove()" />
-            </div>
-            <div class="lead-body">
-              <span class="lead-badge">Lead Trainer</span>
-              <h3 class="lead-name">Ananthu Vijayan</h3>
-              <p class="lead-role">Communication Trainer · Language &amp; Communication Coach</p>
-              <ul class="lead-stats">
-                <li><b>5+</b><span>Years training</span></li>
-                <li><b>1,000+</b><span>Students trained</span></li>
-                <li><b>Former</b><span>Asst. Professor of English</span></li>
-              </ul>
-              <p class="lead-bio">Combines academic depth with practical coaching to sharpen graduates' English,
-                communication and interview skills, helping them through every stage of the interview process and into
-                the jobs they want.</p>
-            </div>
-          </article>
-        </div>
-
         <div class="staff-coverflow" role="region" aria-roledescription="carousel" aria-label="Our trainers"
           tabindex="0">
           <div class="staff-grid" id="staff-grid">
+            <!-- Ananthu -->
+            <div class="staff-card">
+              <div class="staff-img-box">
+                <img src="Ananthu.webp" alt="Ananthu Vijayan" />
+              </div>
+              <div class="staff-info">
+                <span class="staff-role-badge">Communication</span>
+                <h3 class="staff-name">Ananthu Vijayan</h3>
+                <p class="staff-title">Communication Trainer &middot; Language &amp; Communication Coach</p>
+                <p class="staff-bio">
+                  Former Assistant Professor of English with 5+ years of training and 1,000+ students trained. Combines
+                  academic depth with practical coaching to sharpen English, communication and interview skills.
+                </p>
+              </div>
+            </div>
+
             <!-- Staff 1 -->
             <div class="staff-card">
               <div class="staff-img-box">
@@ -3041,6 +3072,7 @@
           </button>
           <div class="cf-dots"></div>
         </div>
+
       </div>
     </section>
 
@@ -3139,7 +3171,7 @@
         </div>
         <div class="ft-col">
           <h4>Contact</h4>
-          <a href="mailto:hr@kompetenzen.in">hr@kompetenzen.in</a>
+          <a href="mailto:info@kompetenzen.in">info@kompetenzen.in</a>
           <a href="tel:+918590886009">+91 85908 86009</a>
           <a href="https://www.instagram.com/kompetenzen.techschool" target="_blank" rel="noopener">Instagram ↗</a>
           <a href="index.html#contact">Visit Campus (Kochi)</a>

@@ -5,9 +5,11 @@
 
 const UPSTREAM = 'https://lmimmujaqznybtcinwdo.supabase.co';
 const ALLOWED = ['/auth/v1/', '/rest/v1/', '/storage/v1/', '/functions/v1/'];
-const STRIP = ['host', 'cookie', 'cf-connecting-ip', 'cf-ipcountry', 'cf-ray', 'cf-visitor', 'x-forwarded-for', 'x-real-ip'];
+const STRIP = ['host', 'cookie', 'cf-connecting-ip', 'cf-ipcountry', 'cf-ray', 'cf-visitor', 'x-forwarded-for', 'x-real-ip', 'x-kz-proxy-secret'];
 
-export async function onRequest({ request }) {
+// Pages secret EDGE_PROXY_SECRET (same value as the Supabase Edge Function secret of that name): sent with
+// Edge Function calls so whatsapp-otp can tell this proxy, which sets a true client IP, from direct callers.
+export async function onRequest({ request, env }) {
   const source = new URL(request.url);
   // Assign pathname instead of resolving an untrusted URL, then check the normalised result.
   const target = new URL(UPSTREAM);
@@ -20,6 +22,7 @@ export async function onRequest({ request }) {
   for (const name of STRIP) headers.delete(name);
   // The visitor's verified address, so per-IP rate limits (e.g. WhatsApp codes) stay per visitor.
   headers.set('x-forwarded-for', request.headers.get('cf-connecting-ip') || '');
+  if (env?.EDGE_PROXY_SECRET && target.pathname.startsWith('/functions/v1/')) headers.set('x-kz-proxy-secret', env.EDGE_PROXY_SECRET);
   // Manual redirects pass Google sign-in's 302 back to the browser untouched.
   const init = { method: request.method, headers, redirect: 'manual', signal: AbortSignal.timeout(60000) };
   if (request.method !== 'GET' && request.method !== 'HEAD') init.body = request.body;

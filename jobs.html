@@ -607,101 +607,121 @@
     .jobs-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
-      gap: 26px;
+      gap: 22px;
       align-items: stretch;
     }
 
-    /* JOB CARDS: company header, status pills, four fact tiles, the role, tags, one button.
-       Internship cards (.is-intern) swap the blue accents for violet. */
+    /* JOB CARDS, built for first-job seekers. The card answers their questions in the order they ask them:
+       1 What is the job, is it new? category label + when it was posted, then the big title
+       2 Who is hiring, and where?   logo, company (blue tick = verified), place
+       3 Can I apply as a fresher?   "Freshers welcome", on one line with full-time / on-site (icon + word)
+       4 What do I need?             skills, one line of plain text, only when the listing names them
+       5 What do I get?              salary, with a monthly figure, beside the one button
+       Nothing is reserved for a part a listing does not have, so the card stays compact.
+       Each category has its own colour, so the grid can be scanned at a glance. Internships use violet. */
     .job-card,
     .job-card.sr {
-      --card-bg: #0F1524;
-      --tile-bg: #161D2F;
-      --card-line: rgba(148, 163, 184, 0.16);
-      --card-accent: linear-gradient(90deg, #38BDF8 0%, #3B82F6 45%, #818CF8 100%);
-      --card-dot: #60A5FA;
-      --card-hover: rgba(96, 165, 250, 0.4);
-      --avatar-bg: linear-gradient(135deg, rgba(37, 99, 235, 0.3) 0%, rgba(99, 102, 241, 0.14) 100%);
-      --avatar-ink: #93C5FD;
+      /* Tech uses the page's own blue; the card itself is the page's dark surface, so it sits in the page */
+      --cat: #60A5FA;
+      --cat-soft: rgba(96, 165, 250, 0.12);
+      --cat-line: rgba(96, 165, 250, 0.45);
+      --cat-ink: #93C5FD;
       opacity: 1 !important;
       visibility: visible !important;
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 10px;
       height: 100%;
-      padding: 22px 20px 18px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-line);
-      border-radius: 16px;
+      padding: 18px 20px 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.012) 100%), var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       color: inherit;
       overflow: hidden;
-      box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.75);
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
     }
+    .job-card[data-category="sales"] { --cat: #FBBF24; --cat-soft: rgba(251, 191, 36, 0.11); --cat-line: rgba(251, 191, 36, 0.5); --cat-ink: #FCD34D; }
+    .job-card[data-category="hr"] { --cat: #A78BFA; --cat-soft: rgba(167, 139, 250, 0.13); --cat-line: rgba(167, 139, 250, 0.5); --cat-ink: #C4B5FD; }
+    .job-card.is-intern { --cat: #C084FC; --cat-soft: rgba(192, 132, 252, 0.13); --cat-line: rgba(192, 132, 252, 0.5); --cat-ink: #D8B4FE; }
 
-    .job-card.is-intern {
-      --card-accent: linear-gradient(90deg, #818CF8 0%, #A855F7 55%, #C084FC 100%);
-      --card-dot: #C084FC;
-      --card-hover: rgba(192, 132, 252, 0.4);
-      --avatar-bg: linear-gradient(135deg, rgba(139, 92, 246, 0.32) 0%, rgba(99, 102, 241, 0.14) 100%);
-      --avatar-ink: #D8B4FE;
-    }
-
-    /* the coloured line along the top */
+    /* a short glowing bar in the category colour, top left */
     .job-card::before {
       content: '';
       position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: var(--card-accent);
+      top: 0; left: 20px;
+      width: 52px; height: 3px;
+      border-radius: 0 0 3px 3px;
+      background: var(--cat);
+      box-shadow: 0 0 14px var(--cat);
     }
 
     .job-card:hover {
-      border-color: var(--card-hover);
-      box-shadow: 0 22px 46px -16px rgba(0, 0, 0, 0.85);
+      background-color: #111727;
+      border-color: var(--cat-line);
+      box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
       transform: translateY(-4px);
     }
 
     /* Opened from the job portal's "Hiring right now" (?job=<id>): that opening comes first, outlined */
-    .job-card.is-focused {
-      border-color: var(--card-hover);
-      outline: 2px solid var(--card-dot, #60A5FA);
-      outline-offset: 3px;
+    .job-card.is-focused { border-color: var(--cat-line); outline: 2px solid var(--cat); outline-offset: 3px; }
+
+    /* 1. category · posted, + share / save */
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px; }
+    .card-head-info { display: flex; align-items: center; min-width: 0; }
+    .card-cat { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cat-ink); }
+    .card-posted { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; color: #94A3B8; }
+    .card-posted::before { content: '\2022'; margin: 0 8px; color: #475569; }
+    .card-posted.is-fresh { color: #34D399; }
+    .card-cat::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--cat); box-shadow: 0 0 8px var(--cat); }
+
+    /* the headline: always two lines tall, so every card's rows line up */
+    .job-card .job-title {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      min-height: 2.5em;
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700 !important; /* headings are 400 site-wide */
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      color: #FFFFFF;
     }
 
-    .card-top { display: flex; align-items: center; gap: 12px; }
-
+    /* 2. logo, company, verified tick, place: one line */
+    .card-company { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .company-avatar {
-      width: 48px;
-      height: 48px;
+      width: 36px;
+      height: 36px;
       flex-shrink: 0;
       display: grid;
       place-items: center;
-      border-radius: 12px;
-      background: var(--avatar-bg);
+      border-radius: 10px;
+      background: var(--cat-soft);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      color: var(--avatar-ink);
+      color: var(--cat-ink);
       font-family: 'Space Grotesk', 'Outfit', sans-serif;
-      font-size: 14px;
+      font-size: 12.5px;
       font-weight: 800;
       letter-spacing: 0.04em;
     }
-
     /* a company's own logo is round, on white, so dark and colourful logos both read */
     .company-avatar.has-logo { overflow: hidden; border-radius: 50%; background: #fff; border-color: rgba(255, 255, 255, 0.18); }
     .company-avatar img { width: 100%; height: 100%; object-fit: contain; display: block; }
-
-    .company-block { flex: 1; min-width: 0; }
-    .company-name { font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: #F8FAFC; }
-    .company-loc { margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--ink-mute); }
+    .company-line { flex: 1; min-width: 0; display: flex; align-items: center; line-height: 1.3; }
+    .company-name { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 700; color: #E2E8F0; }
+    .company-loc { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: #94A3B8; }
+    .company-loc::before { content: '\2022'; margin: 0 8px; color: #475569; }
 
     /* share and save sit above the link that covers the card */
-    .card-actions { position: relative; z-index: 2; display: flex; gap: 2px; align-self: flex-start; margin: -4px -6px 0 0; }
+    .card-actions { position: relative; z-index: 2; display: flex; gap: 2px; margin: -6px -8px -6px 0; }
 
     .card-icon-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       display: grid;
       place-items: center;
       border: 0;
@@ -717,13 +737,15 @@
     .save-btn[aria-pressed="true"] { color: #FB7185; }
     .save-btn[aria-pressed="true"] svg { fill: currentColor; }
 
-    .card-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-
+    /* 3. reassurance and urgency badges, then the job at a glance (icon + plain words), on one line */
+    .card-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+    .card-fact { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: #CBD5E1; white-space: nowrap; }
+    .card-fact svg { width: 15px; height: 15px; flex-shrink: 0; color: #64748B; }
     .card-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 11px;
+      padding: 4px 11px;
       border: 1px solid transparent;
       border-radius: 999px;
       font-size: 12px;
@@ -731,16 +753,36 @@
       line-height: 1.2;
       white-space: nowrap;
     }
-    .card-pill svg { width: 12px; height: 12px; }
+    .card-pill svg { width: 13px; height: 13px; }
+    .pill-fresher { background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.32); color: #6EE7B7; }
+    .pill-exp { background: rgba(148, 163, 184, 0.1); border-color: rgba(148, 163, 184, 0.28); color: #CBD5E1; }
     .pill-deadline { background: rgba(16, 185, 129, 0.1); border-color: rgba(52, 211, 153, 0.35); color: #6EE7B7; }
     .pill-deadline.is-soon { background: rgba(245, 158, 11, 0.12); border-color: rgba(251, 191, 36, 0.4); color: #FCD34D; }
     .pill-deadline.is-last { background: rgba(239, 68, 68, 0.12); border-color: rgba(248, 113, 113, 0.45); color: #FCA5A5; }
-    .pill-live { background: rgba(16, 185, 129, 0.16); color: #34D399; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
-    .pill-live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
     .pill-portal { background: rgba(129, 140, 248, 0.12); border-color: rgba(129, 140, 248, 0.4); color: #C7D2FE; }
-    .pill-verified { background: rgba(59, 130, 246, 0.12); border-color: rgba(96, 165, 250, 0.4); color: #93C5FD; }
 
-    /* The Verified tick is a button: it opens a note under it about our checks, with the legal pages */
+    /* The blue tick after the company opens a note about our checks, with the legal pages */
+    button.pill-verified { position: relative; z-index: 2; cursor: pointer; }
+    button.pill-verified.verified-tick {
+      flex-shrink: 0;
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      margin-left: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #3B82F6;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    button.pill-verified.verified-tick svg { width: 10px; height: 10px; }
+    button.pill-verified.verified-tick:hover,
+    button.pill-verified.verified-tick[aria-expanded="true"] { background: #60A5FA; box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.28); }
+    button.pill-verified.verified-tick:focus-visible { outline: 2px solid #93C5FD; outline-offset: 3px; }
+
     button.pill-verified { position: relative; z-index: 2; font: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; cursor: pointer; transition: background 0.2s ease, border-color 0.2s ease; }
     button.pill-verified:hover,
     button.pill-verified[aria-expanded="true"] { background: rgba(59, 130, 246, 0.22); border-color: rgba(147, 197, 253, 0.7); }
@@ -784,62 +826,28 @@
     .verify-pop-links a:hover { color: #FFFFFF; text-decoration: underline; }
     .verify-pop-links a:focus-visible { outline: 2px solid #93C5FD; outline-offset: 2px; border-radius: 4px; }
 
-    .card-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .card-facts > div { min-width: 0; padding: 9px 12px; background: var(--tile-bg); border: 1px solid var(--card-line); border-radius: 10px; }
-    .card-facts dt { font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #8391A7; }
-    .card-facts dd { margin-top: 2px; font-size: 14px; font-weight: 700; line-height: 1.35; color: #F1F5F9; }
+    /* 4. skills: one line of text under the facts, cut short with "+N" */
+    .card-skills { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 9px 0 0; font-size: 13px; line-height: 1.4; }
+    .skills-label { flex-shrink: 0; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #64748B; }
+    .skills-list { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: #A8B4C7; }
+    .skills-more { flex-shrink: 0; font-weight: 700; color: var(--cat-ink); }
 
-    .card-role { display: flex; flex-direction: column; gap: 8px; }
-    .card-label { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #CBD5E1; }
+    /* 5. salary + the one button, pinned to the bottom */
+    .card-footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+    .card-pay { flex: 1; min-width: 0; }
+    .card-pay strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: #FFFFFF; }
+    .card-pay strong.is-long { font-size: 16px; line-height: 1.3; white-space: normal; }
+    .card-pay small { display: block; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; color: #94A3B8; }
 
-    .job-title {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 16.5px;
-      font-weight: 700;
-      line-height: 1.35;
-      letter-spacing: -0.01em;
-      color: #F8FAFC;
-    }
-    .job-title::before {
-      content: '';
-      flex-shrink: 0;
-      width: 6px;
-      height: 6px;
-      margin-top: 0.48em;
-      border-radius: 2px;
-      background: var(--card-dot);
-      box-shadow: 0 0 8px var(--card-dot);
-    }
-
-    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
-    .card-tag {
-      padding: 4px 10px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.03);
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #94A3B8;
-    }
-    .card-tag.is-cat { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #CBD5E1; }
-
-    .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    /* "View Details" is the card's one link; its ::after stretches over the whole card */
+    /* "View & Apply" is the card's one link; its ::after stretches over the whole card */
     .view-btn {
       display: inline-flex;
       align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      margin-left: auto;
       min-height: 42px;
-      padding: 10px 22px;
+      padding: 10px 18px 10px 20px;
       border-radius: 999px;
       background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
       color: #FFFFFF;
@@ -850,19 +858,27 @@
       box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.6);
       transition: box-shadow 0.25s ease, filter 0.25s ease;
     }
-    .view-btn::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 16px; }
+    .view-btn svg { width: 16px; height: 16px; transition: transform 0.25s ease; }
+    .view-btn::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 20px; }
     .job-card:hover .view-btn { filter: brightness(1.1); box-shadow: 0 8px 24px -4px rgba(56, 189, 248, 0.6); }
+    .job-card:hover .view-btn svg { transform: translateX(3px); }
     .view-btn:focus-visible { outline: 2px solid #93C5FD; outline-offset: 2px; }
     .view-btn:focus-visible::after { box-shadow: inset 0 0 0 2px #60A5FA; }
     .job-card.is-intern .view-btn { background: linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%); box-shadow: 0 6px 18px -4px rgba(124, 58, 237, 0.6); }
     .job-card.is-intern:hover .view-btn { box-shadow: 0 8px 24px -4px rgba(168, 85, 247, 0.6); }
 
-    .card-pay { min-width: 0; text-align: right; }
-    .card-pay small { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #8391A7; }
-    .card-pay strong { display: block; font-size: 14px; font-weight: 700; color: #F1F5F9; }
+    /* Where the browser can, cards next to each other share their row heights (subgrid): titles, company lines,
+       facts and the salary row line up across a row without reserving empty space.
+       A card is always these 5 rows: head, title, company, body (facts + skills), footer. */
+    @supports (grid-template-rows: subgrid) {
+      .job-card,
+      .job-card.sr { display: grid; grid-row: span 5; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 10px; height: auto; align-content: start; }
+      .job-card .job-title { min-height: 0; }
+      .card-footer { margin-top: 0; align-self: end; }
+    }
 
     @media (prefers-reduced-motion: reduce) {
-      .job-card, .view-btn { transition: none; }
+      .job-card, .view-btn, .view-btn svg { transition: none; }
       .job-card:hover { transform: none; }
     }
 
@@ -1489,6 +1505,34 @@
     const ICON_HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
     const ICON_CARET = '<svg class="pill-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
     const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+    const svgIcon = (body, extra) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${extra || 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+    const ICON_BRIEF = svgIcon('<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>');
+    const ICON_OFFICE = svgIcon('<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>');
+    const ICON_HOME = svgIcon('<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>');
+    const ICON_LINK = svgIcon('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>');
+    const ICON_SPARK = svgIcon('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15v4M17 17h4"/>');
+    const ICON_CAP = svgIcon('<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>');
+    const ICON_ARROW = svgIcon('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 2.4);
+
+    // "1.8 - 2.4 LPA + incentives" -> { main: "₹1.8 – 2.4 LPA", sub: "≈ ₹15k – 20k / month · + incentives" }.
+    // First-job seekers think in monthly pay, so an LPA figure gets its monthly equivalent unless the text already gives one.
+    function payParts(pay) {
+      const text = String(pay || '').trim();
+      const both = text.match(/^fresher\s+(.+?LPA)\s*\/\s*experienced\s+(.+)$/i);
+      if (both) {
+        const first = payParts(both[1]);
+        return { main: first.main, sub: `Freshers · ₹${both[2].replace(/^₹/, '')} if experienced` };
+      }
+      const m = text.match(/^₹?\s*(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?\s*LPA\b\s*(.*)$/i);
+      if (!m) return { main: text, sub: '' };
+      const toK = v => String(Math.round(v * 100000 / 12 / 100) / 10).replace(/\.0$/, '') + 'k';
+      const lo = parseFloat(m[1]);
+      const hi = m[2] ? parseFloat(m[2]) : null;
+      const rest = m[3].trim().replace(/^\((.*)\)$/, '$1').trim();
+      const monthly = `≈ ₹${toK(lo)}${hi ? ' – ' + toK(hi) : ''} / month`;
+      const sub = /month/i.test(rest) ? rest.charAt(0).toUpperCase() + rest.slice(1) : [monthly, rest].filter(Boolean).join(' · ');
+      return { main: `₹${m[1]}${hi ? ' – ' + m[2] : ''} LPA`, sub };
+    }
 
     // Saved listings are kept in this browser only: the heart on a card, and the "Saved" filter above the list.
     const SAVED_KEY = 'kompetenzen_saved_jobs';
@@ -1515,13 +1559,23 @@
       const category = job.category || 'tech';
       const categoryLabel = CATEGORY_LABELS[category] || category;
       const skills = String(job.skills || '').split(',').map(s => s.trim()).filter(Boolean);
-      const moreSkills = skills.slice(3);
+      // Freshers worry they are not qualified: say plainly when they are welcome.
+      const freshersWelcome = /fresher|entry|student|all levels|^0\b|0\s*[-–]/i.test(experience);
+      const expPill = freshersWelcome
+        ? `<span class="card-pill pill-fresher">${ICON_SPARK}Freshers welcome</span>`
+        : `<span class="card-pill pill-exp">${ICON_CAP}${escapeHtml(experience)}</span>`;
+      const posted = job.isDirectLink ? '' : postedLabel(job.createdAt);
+      const isFresh = posted === 'Today' || posted === 'Yesterday';
+      // "Posted 5 Dec": this year's dates drop the year to keep the header on one line
+      const postedText = posted
+        ? `Posted ${isFresh ? posted.toLowerCase() : posted.replace(new RegExp(' ' + todayInIndia().slice(0, 4) + '$'), '')}`
+        : '';
       const facts = [
-        ['Type', type],
-        ['Mode', mode],
-        ['Experience', experience],
-        job.isDirectLink ? ['Apply on', 'Company site'] : ['Posted', postedLabel(job.createdAt) || 'Recently']
+        [ICON_BRIEF, type],
+        [mode === 'Remote' ? ICON_HOME : ICON_OFFICE, mode]
       ];
+      const SKILLS_SHOWN = 3;
+      const payInfo = payParts(pay);
       const roleName = `${job.title} at ${company}`;
       const logo = typeof companyLogoUrl === 'function' ? companyLogoUrl(job.companyLogo) : '';
 
@@ -1535,40 +1589,39 @@
         job.isDirectLink ? 'official portal' : ''].join(' ').toLowerCase();
 
       card.innerHTML = `
-        <div class="card-top">
-          <div class="company-avatar${logo ? ' has-logo' : ''}" aria-hidden="true">${logo
-            ? `<img src="${escapeHtml(logo)}" alt="" width="48" height="48" loading="lazy" decoding="async" />`
-            : escapeHtml(getCompanyInitials(company))}</div>
-          <div class="company-block">
-            <div class="company-name">${escapeHtml(company)}</div>
-            ${place ? `<div class="company-loc">${escapeHtml(place)}</div>` : ''}
+        <div class="card-head">
+          <div class="card-head-info">
+            <span class="card-cat">${escapeHtml(isIntern ? `Internship · ${categoryLabel}` : categoryLabel)}</span>
+            ${postedText ? `<span class="card-posted${isFresh ? ' is-fresh' : ''}">${escapeHtml(postedText)}</span>` : ''}
           </div>
           <div class="card-actions">
             <button type="button" class="card-icon-btn share-btn" aria-label="Share ${escapeHtml(roleName)}" title="Share">${ICON_SHARE}</button>
             <button type="button" class="card-icon-btn save-btn" aria-label="Save ${escapeHtml(roleName)}" title="Save" aria-pressed="${savedJobIds.has(id)}">${ICON_HEART}</button>
           </div>
         </div>
-        <div class="card-pills">
-          ${deadlinePill(job.expiresOn)}
-          <span class="card-pill pill-live">Live</span>
-          ${job.isDirectLink ? '<span class="card-pill pill-portal">Official portal</span>' : ''}
-          <button type="button" class="card-pill pill-verified" aria-expanded="false" aria-controls="verify-pop">${ICON_CHECK}Verified${ICON_CARET}</button>
+        <h3 class="job-title">${escapeHtml(job.title)}</h3>
+        <div class="card-company">
+          <div class="company-avatar${logo ? ' has-logo' : ''}" aria-hidden="true">${logo
+            ? `<img src="${escapeHtml(logo)}" alt="" width="36" height="36" loading="lazy" decoding="async" />`
+            : escapeHtml(getCompanyInitials(company))}</div>
+          <div class="company-line">
+            <span class="company-name">${escapeHtml(company)}</span>
+            <button type="button" class="pill-verified verified-tick" aria-expanded="false" aria-controls="verify-pop" aria-label="Verified listing: what this means" title="Verified listing">${ICON_CHECK}</button>
+            ${place ? `<span class="company-loc">${escapeHtml(place)}</span>` : ''}
+          </div>
         </div>
-        <dl class="card-facts">
-          ${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
-        </dl>
-        <div class="card-role">
-          <div class="card-label">${isIntern ? 'Internship role' : 'Open role'}</div>
-          <div class="job-title">${escapeHtml(job.title)}</div>
-        </div>
-        <div class="card-tags">
-          <span class="card-tag is-cat">${escapeHtml(categoryLabel)}</span>
-          ${skills.slice(0, 3).map(s => `<span class="card-tag">${escapeHtml(s)}</span>`).join('')}
-          ${moreSkills.length ? `<span class="card-tag" title="${escapeHtml(moreSkills.join(', '))}">+${moreSkills.length}</span>` : ''}
+        <div class="card-body">
+          <div class="card-facts">
+            ${expPill}
+            ${deadlinePill(job.expiresOn)}
+            ${job.isDirectLink ? `<span class="card-pill pill-portal">${ICON_LINK}Apply on company site</span>` : ''}
+            ${facts.map(([icon, text]) => `<span class="card-fact">${icon}${escapeHtml(text)}</span>`).join('')}
+          </div>
+          ${skills.length ? `<p class="card-skills"><span class="skills-label">Skills</span><span class="skills-list">${escapeHtml(skills.slice(0, SKILLS_SHOWN).join(' · '))}</span>${skills.length > SKILLS_SHOWN ? `<span class="skills-more">+${skills.length - SKILLS_SHOWN}</span>` : ''}</p>` : ''}
         </div>
         <div class="card-footer">
-          <a class="view-btn" href="job-details.html?id=${encodeURIComponent(id)}" aria-label="View details: ${escapeHtml(roleName)}">View Details</a>
-          ${pay ? `<div class="card-pay"><small>${isIntern ? 'Stipend' : 'Salary'}</small><strong>${escapeHtml(pay)}</strong></div>` : ''}
+          ${pay ? `<div class="card-pay"><strong${payInfo.main.length > 16 ? ' class="is-long"' : ''}>${escapeHtml(payInfo.main)}</strong>${payInfo.sub ? `<small>${escapeHtml(payInfo.sub)}</small>` : ''}</div>` : ''}
+          <a class="view-btn" href="job-details.html?id=${encodeURIComponent(id)}" aria-label="View and apply: ${escapeHtml(roleName)}">View &amp; Apply${ICON_ARROW}</a>
         </div>
       `;
       const logoImg = card.querySelector('.company-avatar img');
@@ -1654,7 +1707,7 @@
       const wasOpen = tick.getAttribute('aria-expanded') === 'true';
       closeVerifyPop(false);
       if (wasOpen) return;
-      tick.closest('.job-card').querySelector('.card-pills').after(verifyPop);
+      tick.closest('.card-company').after(verifyPop);
       // the tick is positioned, so its offsets are measured from the card, like the note
       verifyPop.style.setProperty('--pop-top', (tick.offsetTop + tick.offsetHeight + 10) + 'px');
       verifyPop.style.setProperty('--arrow-x', Math.max(12, tick.offsetLeft + tick.offsetWidth / 2 - 16 - 6) + 'px');
