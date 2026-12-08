@@ -18,6 +18,8 @@ The domain `kompetenzen.in` is registered at **GoDaddy**. Its DNS and the old we
 
 ## Phase 0: Create the new Pages project
 
+> **Skipped at launch (8 December 2026).** `www.kompetenzen.in` and `kompetenzen.in` were added as custom domains to the existing project `kompetenzen` instead, which now serves both domains. Wherever this guide says "the new project", read `kompetenzen`. The steps below remain for reference if a separate project is ever wanted.
+
 The new project is built from the same GitHub repository as the old one. Both deploy on every push to `main`, and the old project keeps serving `kompetenzentech.com` until section 4.4.
 
 **Create it in the Cloudflare account that will hold `kompetenzen.in`** (the account used in section 1.2). Pages can attach the bare `kompetenzen.in` only when the domain is in the same account as the project. If this is a different account from the old project's, buy **Workers Paid** on it too before a big push (`DEPLOY.md` section 5); plans are per account.
@@ -79,23 +81,26 @@ If Google sign-in returns to the wrong page, check that **Supabase → Authentic
 
 ### 1.1 The records that exist today
 
-These are the public DNS records of `kompetenzen.in` on 8 December 2026. They were read with a DNS lookup because nobody has the TeqZero panel. Use this table to check Cloudflare's copy (1.3) and to roll back.
+These are the DNS records of `kompetenzen.in` on 8 December 2026, read from TeqZero's own nameserver and matched against the cPanel **Domains** list (2 CNAME, 5 MX and 7 TXT, as Cloudflare's scan found, plus 14 A records). Use this table to check Cloudflare's copy (1.3) and to roll back.
 
 | Type | Name | Value | What it is |
 |---|---|---|---|
 | A | `@` (`kompetenzen.in`) | `91.204.209.6` | Old website |
 | CNAME | `www` | `kompetenzen.in` | Old website |
+| A | `info`, `www.info` | `91.204.209.6` | Password-protected area on the old server (answers 401); find out what it is before 4.3 |
+| A | `n8n`, `www.n8n`, `techschool`, `www.techschool` | `91.204.209.6` | Empty subdomains (answer 404) |
 | CNAME | `mail` | `kompetenzen.in` | Old server's mail page |
-| A | `webmail`, `cpanel`, `ftp` | `91.204.209.6` | Old server's control panel and file upload |
+| A | `webmail`, `cpanel`, `whm`, `webdisk`, `ftp`, `cpcalendars`, `cpcontacts` | `91.204.209.6` | Old server's control panel, file upload and cPanel extras |
 | MX | `@` | `aspmx.l.google.com` (priority 1), `alt1.aspmx.l.google.com` (5), `alt2.aspmx.l.google.com` (5), `alt3.aspmx.l.google.com` (10), `alt4.aspmx.l.google.com` (10) | **Google Workspace email** |
 | TXT | `google._domainkey` | `v=DKIM1; k=rsa; p=…` (**two** records) | Google Workspace email signature (DKIM) |
 | TXT | `default._domainkey` | `v=DKIM1; k=rsa; p=…` | Old server's email signature |
 | TXT | `_dmarc` | `v=DMARC1; p=none;` | Email policy |
 | TXT | `@` | `v=spf1 ip4:91.204.209.6 include:spf.hostns.io +a +mx -all` | Servers allowed to send email (fixed in 1.3) |
+| TXT | `_cpanel-dcv-test-record`, `_acme-challenge` | (long codes) | Old SSL certificate checks; harmless, can stay |
 
 DNSSEC is **off** (the `.in` registry has no DS record for the domain), so there is nothing to switch off before the nameserver change.
 
-Other subdomains may exist that a lookup cannot find. If anyone still has the old cPanel login (`https://cpanel.kompetenzen.in`), screenshot its **Zone Editor** and back up the old website. If not, carry on: the table above covers everything in use that matters.
+Before step 1.4, back up the old website from cPanel (**Files → Backup → Download a Full Account Backup**, or **File Manager** → `public_html` → Compress → Download). After the nameserver change, the cPanel **Zone Editor** no longer has any effect; every DNS change is made in Cloudflare.
 
 ### 1.2 Add the domain to Cloudflare
 
@@ -107,7 +112,7 @@ Other subdomains may exist that a lookup cannot find. If anyone still has the ol
 
 1. Compare the list with the table in 1.1 and add anything missing. The five Google **MX** records and the `google._domainkey` record matter most: if they are missing, company email stops after step 1.4.
 2. **Keep** the records for `@` and `www`. They still point to the old website, so visitors notice nothing.
-3. Set every record that points at the old server (`@`, `www`, `mail`, `webmail`, `cpanel`, `ftp`) to **DNS only** (grey cloud). Visitors then reach the old server exactly as before, using its own SSL certificate.
+3. Set **every A and CNAME record** to **DNS only** (grey cloud): click **Edit** on the row, switch **Proxy status** off, **Save**. The scan marks them all **Proxied**, but all of them point at the old server; DNS only makes visitors reach it exactly as before, using its own SSL certificate. `ftp`, `cpcalendars` and `cpcontacts` do not work at all through the proxy.
 4. Edit `@` and `www` and set **TTL** to the lowest value offered (1 min, otherwise **Auto**). This makes the switch on launch day spread quickly.
 5. Change `mail` from a CNAME to `kompetenzen.in` into an **A** record `91.204.209.6`, so it stays on the old server when `kompetenzen.in` moves on launch day.
 6. Replace the SPF **TXT** record for `@` with:
@@ -209,7 +214,7 @@ The first two take two hops (to `www`, then to the new page); that is fine. Then
 
 ## Phase 3: Launch day (start 30–45 minutes before the announcement)
 
-1. **DNS → Records:** delete the old `@` A record (`91.204.209.6`) and the `www` CNAME. Keep the MX and TXT email records, and keep `mail`, `webmail`, `cpanel` and `ftp`.
+1. **DNS → Records:** delete the old `@` A record (`91.204.209.6`) and the `www` CNAME. Keep every other record (email records and the old server's subdomains).
 2. **Workers & Pages → the new project (Phase 0) → Custom domains → Set up a custom domain:**
    - `www.kompetenzen.in` → **Activate domain**
    - `kompetenzen.in` → **Activate domain**
@@ -272,7 +277,7 @@ The site is set up for search with `www.kompetenzen.in` as its address: every pa
 
 - **Keep** the domain registration at GoDaddy with **auto-renew on**. If it expires, the website and email stop.
 - Keep the nameservers at GoDaddy pointing to Cloudflare.
-- After a week of everything working, the old TeqZero hosting can be cancelled if nothing else uses it. Then, in Cloudflare **DNS → Records**, delete `mail`, `webmail`, `cpanel`, `ftp` and `default._domainkey`, and change the SPF record for `@` to:
+- After a week of everything working, the old TeqZero hosting can be cancelled if nothing else uses it. Check first what the password-protected `info.kompetenzen.in` is, because it stops with the hosting. Then, in Cloudflare **DNS → Records**, delete every record that points at `91.204.209.6`, plus `mail`, `default._domainkey`, `_cpanel-dcv-test-record` and `_acme-challenge`, and change the SPF record for `@` to:
 
   ```
   v=spf1 include:_spf.google.com ~all
@@ -287,9 +292,9 @@ After a week of `www.kompetenzen.in` working, send everyone who still uses the o
    - **If incoming requests match:** **Hostname** *is in* `kompetenzentech.com`, `www.kompetenzentech.com`
    - **Then:** Type **Dynamic**, expression `concat("https://www.kompetenzen.in", http.request.uri.path)`, status **301**, tick **Preserve query string** → **Deploy**.
 2. Check: `https://kompetenzentech.com/jobs` should land on `https://www.kompetenzen.in/jobs`.
-3. **Old project → Custom domains:** remove `kompetenzentech.com` and `www.kompetenzentech.com`.
+3. **Workers & Pages → kompetenzen → Custom domains:** remove `kompetenzentech.com` and `www.kompetenzentech.com` (leave `www.kompetenzen.in` and `kompetenzen.in`).
 4. **kompetenzentech.com → DNS → Records:** delete the CNAME records that pointed to `kompetenzen.pages.dev`, and add two placeholder records so Cloudflare still answers and the redirect keeps working:
    - **AAAA** `@` → `100::`, **Proxied** (orange cloud)
    - **AAAA** `www` → `100::`, **Proxied**
-5. **Old project → Settings → Builds → Branch control:** turn off automatic deployments. Do **not** delete the old project: deleting it frees the name `kompetenzen.pages.dev` for anyone to claim, and the WhatsApp sign-up functions still trust that address.
+5. Leave the `kompetenzen` project and its automatic deployments **on**: it is the live website for `www.kompetenzen.in`. (Only if a separate project was created in Phase 0 would the old one be switched off; never delete it, because that frees the name `kompetenzen.pages.dev` for anyone to claim, and the WhatsApp sign-up functions still trust that address.)
 6. Keep `kompetenzentech.com` registered for at least a year, while old links and search results still point to it.
