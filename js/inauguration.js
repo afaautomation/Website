@@ -124,15 +124,15 @@
     '<div class="kzi-door kzi-l"></div><div class="kzi-door kzi-r"></div>' +
     '<div class="kzi-deco" aria-hidden="true"><i class="kzi-grid"></i><i class="kzi-ring kzi-r1"></i><i class="kzi-ring kzi-r2"></i><i class="kzi-ring kzi-r3"></i><i class="kzi-orb kzi-o1"></i><i class="kzi-orb kzi-o2"></i><i class="kzi-orb kzi-o3"></i></div>' +
     '<div class="kzi-stage">' +
-      '<div class="kzi-top">' +
-        '<img class="kzi-logo" src="kompetenzen%20logo-02.webp" alt="Kompetenzen Technologies" width="150" height="36" />' +
-        '<span class="kzi-eyebrow">Grand Inauguration</span>' +
-        '<h2 class="kzi-title" id="kzi-title">The Exclusive Platform for <span>Entry Level Jobs &amp; Internships</span></h2>' +
-      '</div>' +
-      '<div class="kzi-ribbon" aria-hidden="true"><span class="kzi-half kzi-hl"></span><span class="kzi-half kzi-hr"></span><span class="kzi-tail kzi-t1"></span><span class="kzi-tail kzi-t2"></span><span class="kzi-knot"></span></div>' +
-      '<div class="kzi-bottom">' +
-        '<button type="button" class="kzi-btn">' + scissors + 'Cut the Ribbon</button>' +
-      '</div>' +
+    '<div class="kzi-top">' +
+    '<img class="kzi-logo" src="kompetenzen%20logo-02.webp" alt="Kompetenzen Technologies" width="150" height="36" />' +
+    '<span class="kzi-eyebrow">Grand Inauguration</span>' +
+    '<h2 class="kzi-title" id="kzi-title">The Exclusive Platform for <span>Entry Level Jobs &amp; Internships</span></h2>' +
+    '</div>' +
+    '<div class="kzi-ribbon" aria-hidden="true"><span class="kzi-half kzi-hl"></span><span class="kzi-half kzi-hr"></span><span class="kzi-tail kzi-t1"></span><span class="kzi-tail kzi-t2"></span><span class="kzi-knot"></span></div>' +
+    '<div class="kzi-bottom">' +
+    '<button type="button" class="kzi-btn">' + scissors + 'Cut the Ribbon</button>' +
+    '</div>' +
     '</div>';
 
   // The script sits at the top of <body>, so the screen is up before the page paints.
@@ -168,7 +168,7 @@
 
     // [front, back] of each paper colour: the brand blues and violets, and a little gold
     var COLORS = [['#2563EB', '#1D4ED8'], ['#3B82F6', '#1E40AF'], ['#60A5FA', '#2563EB'], ['#38BDF8', '#0284C7'],
-      ['#6366F1', '#4338CA'], ['#8B5CF6', '#6D28D9'], ['#A5B4FC', '#6366F1'], ['#FBBF24', '#D97706']];
+    ['#6366F1', '#4338CA'], ['#8B5CF6', '#6D28D9'], ['#A5B4FC', '#6366F1'], ['#FBBF24', '#D97706']];
     var GOLD = ['#FCD34D', '#FBBF24', '#F59E0B'];
     var GRAVITY = 0.12, DRAG = 0.97, FADE_AT = 4600, END = 5600;   // light paper: it floats down slowly
     var P = [], small = W < 640;
@@ -178,9 +178,11 @@
     // One piece: tumbling paper (most), a curly streamer, a small dot or a twinkling gold sparkle
     function piece(x, y, vx, vy, delay) {
       var r = Math.random(), c = COLORS[(Math.random() * COLORS.length) | 0];
-      var p = { x: x, y: y, vx: vx, vy: vy, delay: delay, rot: rnd(0, 6.28), vr: rnd(-0.12, 0.12),
+      var p = {
+        x: x, y: y, vx: vx, vy: vy, delay: delay, rot: rnd(0, 6.28), vr: rnd(-0.12, 0.12),
         flip: rnd(0, 6.28), vflip: rnd(0.07, 0.2), wob: rnd(0, 6.28), vwob: rnd(0.03, 0.08), amp: rnd(0.3, 1.1),
-        front: c[0], back: c[1] };
+        front: c[0], back: c[1]
+      };
       if (r < 0.56) { p.kind = 'paper'; p.w = rnd(6, 9.5); p.h = rnd(3.5, 5); }
       else if (r < 0.76) { p.kind = 'ribbon'; p.len = rnd(15, 24); p.vr *= 0.5; }
       else if (r < 0.86) { p.kind = 'dot'; p.size = rnd(1.8, 3); }
@@ -271,6 +273,6 @@
     setTimeout(close, 1700);
   }
 
-  btn.addEventListener('click', cutRibbon);
-  ribbon.addEventListener('click', cutRibbon);
+  // btn.addEventListener('click', cutRibbon);
+  // ribbon.addEventListener('click', cutRibbon);
 })();
