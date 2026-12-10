@@ -312,6 +312,9 @@
     }
 
     /* PAGE LAYOUT */
+    /* Hidden until the listing arrives, so the template text ("Job Title", "Hiring Company") never flashes. */
+    .details-main { transition: opacity .25s ease; }
+    .details-main.is-loading { opacity: 0; }
     .details-main {
       max-width: var(--maxw);
       margin: 0 auto;
@@ -1397,6 +1400,7 @@
       }
     }
   </style>
+<noscript><style>.details-main.is-loading{opacity:1}</style></noscript>
 </head>
 
 <body>
@@ -1420,7 +1424,7 @@
   </div>
 
   <!-- MAIN -->
-  <main class="details-main">
+  <main class="details-main is-loading" id="details-main">
 
     <!-- HERO HEADER CARD -->
     <section class="job-header-card">
@@ -2523,7 +2527,9 @@
     }
 
     document.addEventListener('DOMContentLoaded', async function () {
-      await loadJobDetails();
+      const showMain = () => { const m = document.getElementById('details-main'); if (m) m.classList.remove('is-loading'); };
+      setTimeout(showMain, 8000); // never leave the page blank if the database is slow
+      try { await loadJobDetails(); } finally { showMain(); }
       resumeOAuthSessionIfAny();
     });
   </script>
