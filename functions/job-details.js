@@ -11,6 +11,7 @@ export const SUPABASE = 'https://lmimmujaqznybtcinwdo.supabase.co';
 // lets it read open listings only.
 export const ANON_KEY = 'sb_publishable_3Sq9ZteA_RLrGgP-nSx1gA_zncBTMdG';
 export const SITE = 'https://www.kompetenzen.in';
+export const JOBS_SITE = 'https://jobs.kompetenzen.in';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function supabaseGet(path, init = {}) {
@@ -251,7 +252,7 @@ export async function onRequestGet(context) {
     }
   }
   const html = await response.text();
-  const page = job ? withJob(html, job, `${SITE}/job-details?id=${id}`) : withNoindex(html);
+  const page = job ? withJob(html, job, `${JOBS_SITE}/job-details?id=${id}`) : withNoindex(html);
   const headers = new Headers(response.headers);
   headers.delete('content-length');
   headers.delete('etag');
