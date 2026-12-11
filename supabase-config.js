@@ -11,7 +11,7 @@ const SUPABASE_DIRECT_URL = "https://lmimmujaqznybtcinwdo.supabase.co";
 // through kompetenzen.in/sb/* instead (functions/sb/[[path]].js); local dev has no Pages
 // Functions, so it keeps the direct URL. Any *.pages.dev address is a Pages deployment of this
 // site (whatever the project is called), so it has the /sb proxy too.
-const SUPABASE_URL = (typeof window !== 'undefined' && /^((www|jobs)\.)?(kompetenzen\.in|kompetenzentech\.com)$|\.pages\.dev$/.test(window.location.hostname))
+const SUPABASE_URL = (typeof window !== 'undefined' && /^(www\.)?(kompetenzen\.in|kompetenzentech\.com)$|\.pages\.dev$/.test(window.location.hostname))
   ? window.location.origin + '/sb'
   : SUPABASE_DIRECT_URL;
 const SUPABASE_ANON_KEY = "sb_publishable_3Sq9ZteA_RLrGgP-nSx1gA_zncBTMdG";
