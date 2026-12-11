@@ -9,7 +9,7 @@ test('Pages has an actual 404 document and an indexable public sitemap',()=>{
   for(const value of urls){
     const url=new URL(value);assert.ok(['https://www.kompetenzen.in','https://jobs.kompetenzen.in'].includes(url.origin),value); // job pages live on the jobs address
     if(url.pathname==='/Resume/')continue; // served by functions/Resume/[[path]].js
-    const name=url.pathname==='/'?'index.html':url.pathname.slice(1)+'.html';
+    const name=url.pathname==='/'?(url.origin==='https://jobs.kompetenzen.in'?'job-portal.html':'index.html'):url.pathname.slice(1)+'.html'; // the jobs address's home page is job-portal.html
     const html=fs.readFileSync(path.join(root,name),'utf8');
     assert.ok(html.includes(`rel="canonical" href="${value}"`),name);
     assert.doesNotMatch(html,/<meta\s+name="robots"\s+content="[^"]*noindex/i,name);
