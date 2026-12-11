@@ -215,6 +215,12 @@
     document.body.insertAdjacentHTML('afterbegin', html);
   }
 
+  // Pages that load the sign-in box (the job pages) open it in place. Others go to the home page, which opens it.
+  var signUpLink = document.getElementById('kz-login');
+  if (signUpLink) signUpLink.addEventListener('click', function (e) {
+    if (typeof window.openAuthModal === 'function') { e.preventDefault(); window.openAuthModal('signup'); }
+  });
+
   var nav = document.getElementById('nav');
   var burger = document.getElementById('kz-hamburger');
   var links = document.getElementById('kz-nav-links');
