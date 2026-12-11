@@ -289,7 +289,7 @@
             "name": "How do I book a career consultation?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Open the Career Consultation page, tap Book My Consultation and share your name and WhatsApp number; our team will call you to fix a time. You can also message us on WhatsApp at +91 85908 86009."
+              "text": "Open the Career Consultation page, tap Book My Consultation and share your name and WhatsApp number; our team will call you to fix a time. You can also message us on WhatsApp at +91 62383 02063."
             }
           },
           {
@@ -5001,7 +5001,7 @@
         </details>
         <details>
           <summary>How do I book a career consultation?</summary>
-          <p>Open the <a href="career-consultation.html">Career Consultation</a> page, tap Book My Consultation and share your name and WhatsApp number; our team will call you to fix a time. You can also message us on WhatsApp at <a href="https://wa.me/918590886009" target="_blank" rel="noopener">+91 85908 86009</a>.</p>
+          <p>Open the <a href="career-consultation.html">Career Consultation</a> page, tap Book My Consultation and share your name and WhatsApp number; our team will call you to fix a time. You can also message us on WhatsApp at <a href="https://wa.me/916238302063" target="_blank" rel="noopener">+91 62383 02063</a>.</p>
         </details>
         <details>
           <summary>What is Design Your Future?</summary>
@@ -5468,7 +5468,7 @@
       const box = holder.closest('.glowing-box-container');
       const section = document.getElementById('training');
       const track = section && section.querySelector('.scroll-track');
-      const safe = url => { try { const u = new URL(url, location.href); return ['http:', 'https:'].includes(u.protocol) ? u.href : ''; } catch (e) { return ''; } };
+      const safe = url => { try { const u = new URL(mediaUrl(url), location.href); return ['http:', 'https:'].includes(u.protocol) ? u.href : ''; } catch (e) { return ''; } };
       let value;
       try {
         const { data, error } = await window.kzCachedRead('kz_showcase_v1', () => supabaseClient.from('site_content').select('value').eq('key', 'kompetenzen_showcase').maybeSingle());

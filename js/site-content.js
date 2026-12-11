@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       for (const student of matches) {
         const card = document.createElement('div'); card.className = 'student-card';
         const photo = document.createElement('img'); photo.className = 'student-photo'; photo.alt = student.name;
-        photo.loading = 'lazy'; photo.decoding = 'async'; photo.src = new URL(student.photo, location.href).href;
+        photo.loading = 'lazy'; photo.decoding = 'async'; photo.src = new URL(mediaUrl(student.photo), location.href).href;
         const frame = document.createElement('div'); frame.className = 'student-photo-frame';
         frame.append(photo); card.append(frame);
         for (const [tag, className, value] of [['h4','student-name',student.name],['div','student-role',student.role],['span','student-company',student.company],['div','student-badge',student.badge || 'Placed Candidate']]) {

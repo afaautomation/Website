@@ -1829,7 +1829,7 @@
   <footer class="site-footer">
     <p>&copy; 2026 Kompetenzen Technologies. All rights reserved. · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="disclaimer.html">Disclaimer</a></p>
     <p style="margin-top: 8px;">
-      <a href="https://wa.me/918590886009" target="_blank" rel="noopener">Contact us via WhatsApp</a>
+      <a href="https://wa.me/916238302063" target="_blank" rel="noopener">Contact us via WhatsApp</a>
     </p>
   </footer>
 
@@ -2370,7 +2370,7 @@
       function safeUrl(value) {
         if (!value) return '';
         try {
-          const url = new URL(value, location.href);
+          const url = new URL(mediaUrl(value), location.href);
           return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
         } catch (e) { return ''; }
       }

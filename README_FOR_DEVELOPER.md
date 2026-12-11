@@ -37,7 +37,7 @@ Add one line to every page (or the shared layout), before `</body>`:
 
 ## 3. Settings you may edit: `site/config.js`
 
-- `whatsapp`: number with country code, digits only (`918590886009`). It's shown as a button when the chat can't answer.
+- `whatsapp`: number with country code, digits only (`916238302063`). It's shown as a button when the chat can't answer.
 - `bookingUrl`: `https://www.kompetenzen.in/career-consultation`. It's also shown when the chat can't answer.
 - `models`: `'auto'` (default), `'potion'` (small model only) or `'off'` (keywords only, no model download).
 

@@ -18,7 +18,7 @@ async function render(page, students) {
     addEventListener: (_, fn) => { ready = fn; }
   };
   const ctx = { document, location: { href: 'https://kompetenzentech.com/' + page.replace('.html', ''), pathname: '/' + page.replace('.html', '') }, URL, console,
-    isSupabaseConfigured: () => true, localStorage: {} };
+    isSupabaseConfigured: () => true, mediaUrl: v => v, localStorage: {} };
   ctx.window = ctx;
   vm.runInNewContext(fs.readFileSync(path.join(root, 'js/site-content.js'), 'utf8'), ctx);
   ctx.siteContent.read = async (key, fallback) => key === 'kompetenzen_placed_students' ? students : fallback;

@@ -3,7 +3,7 @@
 > **Purpose:** Single source of truth for building a customer-facing AI chatbot / RAG knowledge base for **Kompetenzen Technologies** (`https://www.kompetenzen.in`). Contains all public information across every webpage, course details page, official PDF syllabus, job/internship/employer portal, resume builder, team directory, placement record, FAQ, and legal policy.
 >
 > **Important Chatbot Guardrails (Dynamic / Unlisted Info):**
-> - **Course Fees & Batch Start Dates:** Exact fees, installment plans, refund terms, and upcoming batch start dates are **not published on the static site** (pages show `"Next Batch: Coming Soon"` and pull live dates from the CMS). Direct users to confirm current fees, schedules, and next batch dates with Admissions on **WhatsApp/Phone: `+91 85908 86009`** or via the **Enrollment / Consultation forms**.
+> - **Course Fees & Batch Start Dates:** Exact fees, installment plans, refund terms, and upcoming batch start dates are **not published on the static site** (pages show `"Next Batch: Coming Soon"` and pull live dates from the CMS). Direct users to confirm current fees, schedules, and next batch dates with Admissions on **WhatsApp/Phone: `+91 62383 02063`** or via the **Enrollment / Consultation forms**.
 > - **Live Job & Internship Counts / Specific Openings:** Live job and internship listings are fetched dynamically from the database on `/jobs` and `/internships`. Never fabricate open job titles or salaries; direct users to `https://www.kompetenzen.in/jobs` and `https://www.kompetenzen.in/internships`.
 > - **No Job Guarantees / No Placement Fees:** Never promise a guaranteed job, interview, or specific salary. Clarify that **"100% Placement Support"** means dedicated preparation, referrals, and drive access—not a guarantee of employment. Job applications on Kompetenzen are **100% free**; never ask candidates to pay for jobs or share WhatsApp OTPs.
 
@@ -21,7 +21,7 @@
 - **CEO:** **Santhosh Kumar S L** — *"Empowering People. Strengthening Industries. Building a Better Nation."* (Note: Founded by an entrepreneur with 10+ years of experience in skill development, corporate training, fresher recruitment, soft skills development, and employability enhancement.)
 
 ### Campuses & Contact Details
-- **Primary Contact / Admissions / Placement / Grievance Phone & WhatsApp:** `+91 85908 86009` (`https://wa.me/918590886009`)
+- **Primary Contact / Admissions / Placement / Grievance Phone & WhatsApp:** `+91 62383 02063` (`https://wa.me/916238302063`)
 - **Official Email:** `info@kompetenzen.in`
 - **Instagram:** `@kompetenzen.techschool` (`https://www.instagram.com/kompetenzen.techschool`)
 - **Kochi Centre:**
@@ -106,7 +106,7 @@ On `our-story.html`, Kompetenzen structures its ecosystem into six connected sta
 - **Outcome:** A personalised career roadmap. If the roadmap shows skills to build, learners can join programmes like *Design Your Future*, *Tech School*, or *B-School*, or apply directly on the free job portal.
 - **How to Book:**
   - Click **"Book My Consultation"** on `/career-consultation` and submit **Name**, **WhatsApp number (+91)**, and category (**Final Year Student**, **Fresh Graduate**, **Job Seeker**, or **Working Professional**) for a callback.
-  - Or message directly on **WhatsApp at `+91 85908 86009`**.
+  - Or message directly on **WhatsApp at `+91 62383 02063`**.
 - **Important Note:** Career consultations provide guidance based on what the user shares; final career decisions remain the user's own.
 
 ---
@@ -135,7 +135,7 @@ On `our-story.html`, Kompetenzen structures its ecosystem into six connected sta
   - **Career Consultation** is a 1-to-1 session assessing strengths and skill gaps with a personal roadmap.
   - **Design Your Future** is a 2-day, batch-based in-person programme where participants explore career paths (jobs, freelancing, startups) and leave with their DYF Report.
 - **Job Guarantee Policy:** **No.** Design Your Future helps participants find direction and next steps; it explicitly **does not promise jobs, interviews, or income**.
-- **How to Join:** Tap **"Reserve My Seat"** on `/finishing-school` (enter Name, WhatsApp number, and status: *Student Pursuing a Degree*, *Graduate Seeking Career Direction*, *Job Seeker*, or *Exploring a New Career Path*) or message `+91 85908 86009` on WhatsApp.
+- **How to Join:** Tap **"Reserve My Seat"** on `/finishing-school` (enter Name, WhatsApp number, and status: *Student Pursuing a Degree*, *Graduate Seeking Career Direction*, *Job Seeker*, or *Exploring a New Career Path*) or message `+91 62383 02063` on WhatsApp.
 
 ---
 
@@ -314,7 +314,7 @@ On `our-story.html`, Kompetenzen structures its ecosystem into six connected sta
   2. **Module 02 (Month 2) — Working with HR Data in Excel:** Data cleaning, lookups, Pivot Tables, headcount & attrition reports.
   3. **Module 03 (Month 3) — HR Dashboards & Visualisation:** Power BI basics, visual design, recruitment & attrition dashboards, engagement insights.
   4. **Module 04 (Month 4) — Insights, Storytelling & Capstone:** Trend analysis, data storytelling, HR reporting, Capstone Project.
-- **Syllabus PDF:** Not directly hosted as a PDF link on the page; users tap **"Request the Syllabus"** to receive it via WhatsApp (`+91 85908 86009`).
+- **Syllabus PDF:** Not directly hosted as a PDF link on the page; users tap **"Request the Syllabus"** to receive it via WhatsApp (`+91 62383 02063`).
 
 ### 6.3 Sales Engineering Professional Certificate / Sales Engineering Program
 - **Web Page:** `/sales-engineering-course-details` | **Official Syllabus PDF:** `Sales Engineering_Syllabus_2026.pdf` | **Enroll Param:** `?course=sales-engineering`
@@ -366,7 +366,7 @@ On `our-story.html`, Kompetenzen structures its ecosystem into six connected sta
   - **100% Free to Apply:** Zero fees, zero limits, zero placement charges — never pay for a job, interview, or offer letter.
   - **Verified Openings:** Every listing shows a **Verified** badge (posted either by Kompetenzen's placement team or by an employer company vetted and approved by Kompetenzen). Listings marked **"Official portal"** redirect to the hiring company's own careers site. Expired listings are automatically removed after their last application date.
   - **Single Saved Profile:** Create your profile once and reuse it for every job or internship application.
-  - **Job Alerts:** Opt in to receive matching job alerts and application updates via **Email** and/or **WhatsApp** (can turn off anytime in profile or reply `STOP` on WhatsApp; can also register on WhatsApp at `+91 85908 86009`).
+  - **Job Alerts:** Opt in to receive matching job alerts and application updates via **Email** and/or **WhatsApp** (can turn off anytime in profile or reply `STOP` on WhatsApp; can also register on WhatsApp at `+91 62383 02063`).
 
 ### Candidate Account Sign-Up & Login (`auth-modal.js`)
 - **Passwordless WhatsApp OTP Authentication:**
@@ -444,7 +444,7 @@ On `our-story.html`, Kompetenzen structures its ecosystem into six connected sta
 - **Overview:** Kerala's large-scale recruitment drive connecting graduates directly with hiring companies.
 - **For Companies:** Access curated, job-ready candidates trained in modern tech stacks, HR, and sales.
 - **For Colleges:** Give students direct industry exposure and placement opportunities via mega job drives.
-- **How to Partner / Register:** Message on WhatsApp at `+91 85908 86009` or email `info@kompetenzen.in`.
+- **How to Partner / Register:** Message on WhatsApp at `+91 62383 02063` or email `info@kompetenzen.in`.
 
 ---
 
@@ -537,7 +537,7 @@ TCS, Infosys, Accenture, IBM, Tech Mahindra, UST, Allianz, Quest Global, Sutherl
    - **Thiruvananthapuram:** Sunny Meads Lane, Opp. JKV Charging Station, Vanross, Palayam, Thiruvananthapuram 695001 (`085908 49708`)
    - **Online:** Career consultations and live courses are also available online.
 3. **How do I contact Kompetenzen or book a consultation?**
-   Call or WhatsApp **`+91 85908 86009`**, email **`info@kompetenzen.in`**, or submit the booking form on `https://www.kompetenzen.in/career-consultation`.
+   Call or WhatsApp **`+91 62383 02063`**, email **`info@kompetenzen.in`**, or submit the booking form on `https://www.kompetenzen.in/career-consultation`.
 4. **Is the Generative AI course for complete beginners?**
    No. **Python Full Stack with Generative AI** (115 days) is an advanced course requiring basic Python and programming logic. Complete beginners should start with **Full Stack Python + AI Development** (6 months / 125 days).
 5. **What courses are offered in Tech School vs B-School vs Finishing School?**
@@ -553,6 +553,6 @@ TCS, Infosys, Accenture, IBM, Tech Mahindra, UST, Allianz, Quest Global, Sutherl
 9. **How do I sign up / log in as a candidate?**
    Use your **WhatsApp number** to receive a one-time verification code (OTP). No password is needed. One saved profile works across jobs and internships.
 10. **How can a company hire freshers through Kompetenzen?**
-    Register for free on `https://www.kompetenzen.in/employer` using a work email and company registration document (GST/incorporation/licence). Once approved (usually within 1 working day), you can post jobs/internships and receive scored applicants. For Talent Hunt 2026 or direct hiring help, email `info@kompetenzen.in` or WhatsApp `+91 85908 86009`.
+    Register for free on `https://www.kompetenzen.in/employer` using a work email and company registration document (GST/incorporation/licence). Once approved (usually within 1 working day), you can post jobs/internships and receive scored applicants. For Talent Hunt 2026 or direct hiring help, email `info@kompetenzen.in` or WhatsApp `+91 62383 02063`.
 11. **What are the course fees and next batch dates?**
-    Fees and upcoming batch dates are confirmed directly by the admissions team (`+91 85908 86009` on WhatsApp/phone or via `/enroll`).
+    Fees and upcoming batch dates are confirmed directly by the admissions team (`+91 62383 02063` on WhatsApp/phone or via `/enroll`).

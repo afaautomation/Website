@@ -188,7 +188,7 @@
             '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
             '<span>Sign up</span>' +
           '</a>' : '') +
-          '<a href="https://wa.me/918590886009" target="_blank" rel="noopener" class="kz-cta">Talk to us</a>' +
+          '<a href="https://wa.me/916238302063" target="_blank" rel="noopener" class="kz-cta">Talk to us</a>' +
           (account ?
           '<div id="nav-user-badge" class="nav-user-badge" style="display:none;">' +
             '<button type="button" class="nav-user-btn" id="nav-user-toggle-btn" aria-label="Candidate account menu">' +

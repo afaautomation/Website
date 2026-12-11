@@ -26,6 +26,13 @@ const AUTH_SCOPE = (typeof document !== 'undefined' && document.currentScript &&
 // name so visitors who signed in before the /sb switch stay signed in.
 const AUTH_STORAGE_KEY = AUTH_SCOPE === 'employer' ? 'kz-employer-auth-token' : 'sb-lmimmujaqznybtcinwdo-auth-token';
 
+// Photos published from the marketing console before the move to kompetenzen.in were saved with the old
+// address (kompetenzentech.com/sb/...), which no longer answers. Those files are in the same storage, so
+// they are loaded through this site's own /sb address instead.
+function mediaUrl(value) {
+  return typeof value === 'string' ? value.replace(/^https?:\/\/(?:www\.)?kompetenzentech\.com\/sb\//i, SUPABASE_URL + '/') : value;
+}
+
 let supabaseClient = null;
 
 function initializeSupabaseClient() {
