@@ -59,8 +59,8 @@
     const row = cachedRows.find(a => String(a.id) === String(id));
     if (row) row.hr_status = status;
   }
-  function review(app, minimum = 60) {
-    const cutoff = Number.isFinite(Number(minimum)) ? Math.max(0, Math.min(100, Number(minimum))) : 60;
+  function review(app, minimum = 30) {
+    const cutoff = Number.isFinite(Number(minimum)) ? Math.max(0, Math.min(100, Number(minimum))) : 30;
     const ai = app.ai_result;
     const score = Number.isFinite(ai?.score) && ai.score >= 0 && ai.score <= 100 ? ai.score : null;
     const eligibility = ai?.engine === 'keywords' && ai.eligibilityChecked ? 'matched' : app.match_result?.status || 'pending';
@@ -87,7 +87,7 @@
     }
     return { status, label: labels[status], score, minimum: cutoff, explanation };
   }
-  function page(applicants, { status = 'all', minimum = 60, offset = 0, limit = 25 } = {}) {
+  function page(applicants, { status = 'all', minimum = 30, offset = 0, limit = 25 } = {}) {
     const rows = applicants.map(a => ({ ...a, ai_review: review(a, minimum) }));
     const counts = { all: rows.length, matched: 0, not_matched: 0, needs_information: 0, unconfigured: 0 };
     rows.forEach(a => counts[a.ai_review.status]++);

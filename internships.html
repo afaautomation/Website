@@ -1203,7 +1203,7 @@
         <h3>No internship that fits yet? <span>We got you.</span></h3>
         <p>Complete your internship profile and we'll match you the moment a relevant internship drops. No spam, just the right fit. 🎯</p>
       </div>
-      <a href="internship-profile.html">
+      <a href="internship-profile.html" id="alert-cta-link">
         Complete Internship Profile →
       </a>
     </div>
@@ -1869,6 +1869,25 @@
 
   <!-- Unified Auth Modal -->
   <script src="js/auth-modal.js?v=13"></script>
+  <!-- Alert banner: signed out -> sign up, then the internship profile form; signed in -> the form
+       (internship-profile.html shows the saved profile for editing when one exists). -->
+  <script>
+    (function () {
+      const link = document.getElementById('alert-cta-link');
+      if (!link) return;
+      link.addEventListener('click', async function (event) {
+        event.preventDefault();
+        let session = null;
+        try {
+          const { data } = await supabaseClient.auth.getSession();
+          session = (data && data.session) || null;
+        } catch (e) { /* treat as signed out */ }
+        if (session) { window.location.href = 'internship-profile.html'; return; }
+        if (typeof window.openAuthModal === 'function') window.openAuthModal('signup', 'internship-profile.html');
+        else window.location.href = 'internship-profile.html';
+      });
+    })();
+  </script>
   <!-- Mobile Menu Toggle -->
   <script>
     (function () {

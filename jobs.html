@@ -1334,8 +1334,7 @@
         <h3>Don't see your perfect role? <span>We got you.</span></h3>
         <p>Register with us and we'll match you the moment a relevant opening drops. No spam, just the right fit. 🎯</p>
       </div>
-      <a href="https://wa.me/916238302063?text=Hi%20Kompetenzen,%20I%20would%20like%20to%20register%20for%20job%20alerts%20and%20be%20notified%20of%20new%20openings."
-         target="_blank" rel="noopener">
+      <a href="create-profile.html" id="alert-cta-link">
         Register for Job Alerts →
       </a>
     </div>
@@ -2042,6 +2041,25 @@
   <script>initializeSupabaseClient();</script>
   <!-- Unified Auth Modal -->
   <script src="js/auth-modal.js?v=13"></script>
+  <!-- "Register for Job Alerts": signed out -> sign up, then the profile form; signed in -> the profile form
+       (create-profile.html shows the saved profile for editing when one exists). -->
+  <script>
+    (function () {
+      const link = document.getElementById('alert-cta-link');
+      if (!link) return;
+      link.addEventListener('click', async function (event) {
+        event.preventDefault();
+        let session = null;
+        try {
+          const { data } = await supabaseClient.auth.getSession();
+          session = (data && data.session) || null;
+        } catch (e) { /* treat as signed out */ }
+        if (session) { window.location.href = 'create-profile.html'; return; }
+        if (typeof window.openAuthModal === 'function') window.openAuthModal('signup', 'create-profile.html');
+        else window.location.href = 'create-profile.html';
+      });
+    })();
+  </script>
   <!-- Mobile Menu Toggle -->
   <script>
     (function () {

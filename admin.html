@@ -1469,12 +1469,47 @@
     .app-match-percent { display:flex; flex-direction:column; text-align:center; color:#1D4ED8; }
     .app-match-percent strong { font-size:24px; }
     .app-match-percent span { font-size:12px; color:var(--ink-mute); }
-    .applicant-details-dialog { width:min(1000px,94vw); max-height:90vh; margin:auto; padding:22px; border:1px solid #CBD5E1; border-radius:18px; color:var(--ink); background:#fff; }
+    .applicant-details-dialog { width:min(1180px,96vw); max-height:92vh; margin:auto; padding:22px; border:1px solid #CBD5E1; border-radius:18px; color:var(--ink); background:#F8FAFC; }
     .applicant-details-dialog::backdrop { background:rgba(15,23,42,.55); }
-    .applicant-dialog-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; }
-    .applicant-dialog-header h2 { font-size:20px; }
+    .applicant-dialog-header { display:flex; align-items:center; justify-content:flex-start; gap:16px; margin-bottom:14px; }
+    .applicant-dialog-header .btn-secondary { font-weight:600; }
     .applicant-details-dialog .app-card { box-shadow:none; padding:16px; }
-    .applicant-details-dialog .app-detail-item span { overflow-wrap:anywhere; }
+    /* Applicant profile (same layout as the employer portal) */
+    .ap-head { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:18px; align-items:center; padding:22px 26px; margin-bottom:18px; background:#fff; border:1px solid var(--line); border-radius:16px; }
+    .ap-av { width:56px; height:56px; font-size:22px; }
+    .ap-who h2 { font-size:26px; letter-spacing:-.02em; overflow-wrap:anywhere; margin:0; }
+    .ap-tags { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+    .ap-sub { color:var(--ink-mute); font-size:14px; }
+    .ap-score strong { font-size:24px; }
+    .ap-layout { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:18px; align-items:start; }
+    .ap-main { display:grid; gap:26px; padding:26px; background:#fff; border:1px solid var(--line); border-radius:16px; }
+    .ap-side { display:grid; gap:18px; position:sticky; top:0; }
+    .ap-box { padding:20px; background:#fff; border:1px solid var(--line); border-radius:16px; }
+    .ap-sec h3, .ap-box h3 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-mute); margin:0 0 10px; }
+    .ap-grid2 { display:grid; grid-template-columns:repeat(2,1fr); gap:10px 24px; }
+    .ap-row { margin-bottom:8px; }
+    .ap-grid2 .ap-row { margin-bottom:0; }
+    .ap-row span { display:block; font-size:12.5px; color:var(--ink-mute); }
+    .ap-row b { font-weight:600; font-size:15px; overflow-wrap:anywhere; }
+    .ap-actions { display:grid; gap:8px; margin:14px 0; }
+    .ap-actions > * { justify-content:center; }
+    .ap-note { font-size:13px; color:var(--ink-mute); }
+    .ap-delete { width:100%; }
+    .ap-stages { display:grid; gap:6px; }
+    .ap-stage { --dot:#94A3B8; --tint:#F8FAFC; display:flex; align-items:center; gap:10px; width:100%; min-height:42px; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:#fff; font:inherit; font-size:14.5px; font-weight:600; color:var(--ink); text-align:left; cursor:pointer; }
+    .ap-stage:hover { border-color:var(--dot); }
+    .ap-stage:disabled { opacity:.6; cursor:progress; }
+    .ap-stage[aria-pressed="true"] { background:var(--tint); border-color:var(--dot); cursor:default; }
+    .ap-stage .dot { width:10px; height:10px; border-radius:50%; background:var(--dot); flex:none; }
+    .ap-stage .now { margin-left:auto; font-size:12px; font-weight:700; color:var(--ink-mute); }
+    .ap-stage.s-under_review { --dot:#F59E0B; --tint:#FFFBEB; }
+    .ap-stage.s-shortlisted { --dot:#22C55E; --tint:#F0FDF4; }
+    .ap-stage.s-interview { --dot:#8B5CF6; --tint:#F5F3FF; }
+    .ap-stage.s-selected { --dot:#047857; --tint:#ECFDF5; }
+    .ap-stage.s-rejected { --dot:#EF4444; --tint:#FEF2F2; }
+    .ap-status-msg { margin-top:10px; font-size:12.5px; color:var(--ink-mute); }
+    @media(max-width:960px) { .ap-layout { grid-template-columns:1fr; } .ap-side { position:static; order:-1; } }
+    @media(max-width:560px) { .ap-head { grid-template-columns:auto minmax(0,1fr); padding:18px; } .ap-score { grid-column:1/-1; text-align:left; } .ap-main { padding:18px; } .ap-grid2 { grid-template-columns:1fr; } }
     @media(max-width:600px) { .app-compact { align-items:stretch; flex-direction:column; } .app-compact-actions { justify-content:space-between; } .applicant-details-dialog { padding:12px; } }
 
     /* MATCH BANNER & HIGHLIGHT PILLS */
@@ -2119,6 +2154,11 @@
               <button type="button" class="side-sub-btn" data-scope="company" aria-pressed="false"><span>Company listings</span><span class="tab-badge" id="n-company">0</span></button>
             </div>
           </div>
+          <button type="button" class="admin-tab-btn" onclick="switchAdminTab('applicants')" id="tab-btn-applicants">
+            <span class="dt-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg></span>
+            <span class="dt-label">Applicants</span>
+            <span class="tab-badge" id="applicants-counter-badge">0</span>
+          </button>
           <button type="button" class="admin-tab-btn" onclick="switchAdminTab('enquiries')" id="tab-btn-enquiries">
             <span class="dt-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg></span>
             <span class="dt-label">Enquiries</span>
@@ -2257,6 +2297,24 @@
       <div id="apps-container"></div><div class="apps-pager"><button id="matching-prev" class="pager-btn" type="button" onclick="loadMatchingPage(matchingOffset-25)">← Previous</button> <span id="matching-page" aria-live="polite"></span> <button id="matching-next" class="pager-btn" type="button" onclick="loadMatchingPage(matchingOffset+25)">Next →</button></div>
 
       </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PANEL: ALL APPLICANTS (every job, newest first) -->
+    <!-- ========================================== -->
+    <div id="panel-applicants" class="admin-tab-panel">
+      <div class="apps-toolbar">
+        <div class="apps-search-wrap">
+          <svg class="apps-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+          <input type="text" id="all-applicants-search" aria-label="Search all applicants" class="apps-search-input" placeholder="Search by name, email, phone, job or company..." oninput="searchAllApplicants()" />
+        </div>
+        <div class="apps-actions">
+          <button type="button" class="btn-secondary" onclick="loadAllApplicants(0)"><span>Refresh</span></button>
+        </div>
+      </div>
+      <p class="jobs-overview-summary" id="all-applicants-summary" role="status"></p>
+      <div id="all-applicants-list" class="job-pick-grid"></div>
+      <div class="apps-pager"><button id="all-applicants-prev" class="pager-btn" type="button" onclick="loadAllApplicants(allApplicantsOffset-50)">← Previous</button> <span id="all-applicants-page" aria-live="polite"></span> <button id="all-applicants-next" class="pager-btn" type="button" onclick="loadAllApplicants(allApplicantsOffset+50)">Next →</button></div>
     </div>
 
     <!-- ========================================== -->
@@ -2710,6 +2768,61 @@
       await loadMatchingPage(0);
     };
 
+    // Applicants tab: everyone who applied, across every job and internship, newest first.
+    let allApplicantsOffset = 0, allApplicantsRequest = 0, allApplicantsTimer = null;
+    window.searchAllApplicants = function () {
+      clearTimeout(allApplicantsTimer);
+      allApplicantsTimer = setTimeout(() => window.loadAllApplicants(0), 300);
+    };
+    window.loadAllApplicants = async function (offset = 0) {
+      const list = document.getElementById('all-applicants-list');
+      if (!list) return;
+      const request = ++allApplicantsRequest;
+      allApplicantsOffset = Math.max(0, offset);
+      const q = (document.getElementById('all-applicants-search')?.value || '').trim();
+      const prev = document.getElementById('all-applicants-prev'), next = document.getElementById('all-applicants-next');
+      const page = document.getElementById('all-applicants-page'), summary = document.getElementById('all-applicants-summary');
+      prev.disabled = next.disabled = true;
+      page.textContent = 'Loading…';
+      try {
+        const { data, error } = await supabaseClient.rpc('admin_all_applicants', { p_query: q || null, p_offset: allApplicantsOffset, p_limit: 50 });
+        if (request !== allApplicantsRequest) return;
+        if (error) throw error;
+        const rows = data.rows || [], total = data.total || 0;
+        if (!q) { const badge = document.getElementById('applicants-counter-badge'); if (badge) badge.textContent = String(total); }
+        summary.textContent = q ? `${total} applicant${total === 1 ? '' : 's'} match "${q}".` : `${total} applicant${total === 1 ? '' : 's'} in total, newest first. Click one to open that job's applicants.`;
+        list.innerHTML = rows.length ? rows.map(a => {
+          const intern = String(a.job_type || '').toLowerCase().includes('intern') || String(a.job_title || '').toLowerCase().includes('intern');
+          const what = a.job_title ? [a.job_title, a.job_company].filter(Boolean).join(' · ') : (a.job_role || 'Not linked to a current listing');
+          const when = a.created_at ? new Date(a.created_at).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : '';
+          const contact = [a.email, a.whatsapp].filter(Boolean).join(' · ');
+          const target = a.job_title ? String(a.job_id) : OTHER_APPS;
+          return `<button type="button" class="job-pick-card${intern ? ' is-intern' : ''}" data-open-job="${escapeHtml(target)}">
+              <span class="job-pick-main">
+                <span class="job-pick-title">${escapeHtml(a.name || 'Unnamed applicant')}<span class="job-pick-type ${intern ? 'is-intern' : ''}">${a.job_title ? (intern ? '🎓 Internship' : '💼 Job') : '📥 Other'}</span></span>
+                <span class="job-pick-meta">Applied for ${escapeHtml(what)}</span>
+                ${contact ? `<span class="job-pick-meta">${escapeHtml(contact)}</span>` : ''}
+              </span>
+              <span class="job-pick-meta">${escapeHtml(when)}</span>
+              <span class="job-pick-cta">Open job →</span>
+            </button>`;
+        }).join('') : `<div class="job-pick-none">${q ? 'No applicants match your search.' : 'No one has applied yet.'}</div>`;
+        list.querySelectorAll('[data-open-job]').forEach(btn => btn.addEventListener('click', () => {
+          window.switchAdminTab('applications');
+          setListingsOpen(true);
+          window.openJobApplicants(btn.dataset.openJob);
+        }));
+        page.textContent = total ? `${allApplicantsOffset + 1}–${allApplicantsOffset + rows.length} of ${total}` : '';
+        prev.disabled = allApplicantsOffset === 0;
+        next.disabled = allApplicantsOffset + 50 >= total;
+      } catch (err) {
+        if (request !== allApplicantsRequest) return;
+        list.innerHTML = '';
+        page.textContent = '';
+        summary.textContent = 'Could not load applicants: ' + (err.message || err) + (/admin_all_applicants/.test(err.message || '') ? ' (run migrations/20261213_admin_all_applicants.sql in Supabase)' : '');
+      }
+    };
+
     window.showJobsList = function () {
       ++matchingRequest;
       selectedJobId = null;
@@ -2733,6 +2846,7 @@
       if (tabId === 'applications') {
         loadApplicationsList();
       }
+      if (tabId === 'applicants') window.loadAllApplicants(0);
       if (tabId === 'companies' && window.loadCompanies) window.loadCompanies();
       if (tabId === 'enquiries' && window.renderLeads) window.renderLeads();
 
@@ -2793,6 +2907,8 @@
         }));
         allCandidateApplications = [];
         if (counterBadge) counterBadge.textContent = overviewTotal;
+        const applicantsBadge = document.getElementById('applicants-counter-badge');
+        if (applicantsBadge) applicantsBadge.textContent = String(overviewTotal);
 
         if (loadingBox) loadingBox.style.display = 'none';
         startAutomaticApplicantReview(automaticRequest);
@@ -2931,112 +3047,92 @@
           </article>`;
         }
 
+        // Profile page layout, like the employer portal: who they are, then details on the left
+        // and the hiring status, contact and resume on the right.
+        const result = app.ai_review || LocalApplicantAI.review(app);
+        const scored = typeof result.score === 'number' && Number.isFinite(result.score);
+        const tone = { matched: 'is-matched', needs_information: 'is-info', not_matched: 'is-not' }[result.status] || '';
+        const ev = app.matching_evidence || {};
+        const row = ([label, value]) => `<div class="ap-row"><span>${escapeHtml(label)}</span><b>${escapeHtml(String(value))}</b></div>`;
+        const section = (title, rows) => {
+          const shown = rows.filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '');
+          return shown.length ? `<section class="ap-sec"><h3>${escapeHtml(title)}</h3><div class="ap-grid2">${shown.map(row).join('')}</div></section>` : '';
+        };
+        const relocate = app.willing_to_relocate === true ? ' (willing to relocate)' : app.willing_to_relocate === false ? ' (not willing to relocate)' : '';
+        const educationHtml = section('Education', [
+          ['Qualification', ev.qualification || app.degree], ['Specialisation', ev.specialisation],
+          ['College', app.college || ev.college], ['Current semester', ev.semester],
+          ['Completion year', ev.graduationYear || app.gradYear]]);
+        const experienceHtml = section('Experience and availability', [
+          ['Experience', app.experience],
+          ['Relevant experience reported', ev.relevantMonths != null ? ev.relevantMonths + ' months' : ''],
+          ['Experience criterion', app.match_result?.rules?.experienceScope],
+          ['Available', app.availability], ['Expected salary', app.expected_salary],
+          ['Current location', app.current_location ? app.current_location + relocate : ''],
+          ['Preferred location', app.preferredLocation], ['Work mode', app.workMode]]);
+        const careerHtml = section('Career interests', [
+          ['Interest area', career.area], ['Field', career.field],
+          ['Soft skills', Array.isArray(career.softSkills) ? career.softSkills.join(', ') : '']]);
+        const portfolioHtml = app.portfolio_url && /^https?:\/\//i.test(app.portfolio_url)
+          ? `<section class="ap-sec"><h3>Portfolio</h3><a href="${escapeHtml(app.portfolio_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(app.portfolio_url)}</a></section>` : '';
+        const answers = (Array.isArray(app.screening_answers) ? app.screening_answers : []).filter(qa => qa && qa.question);
+        const answersHtml = answers.length
+          ? `<section class="ap-sec"><h3>Answers to the listing's questions</h3>${answers.map(qa => `<div class="ap-row ap-qa"><span>${escapeHtml(qa.question)}</span><b>${escapeHtml(qa.answer || '')}</b></div>`).join('')}</section>` : '';
         // Highlight matching skills
         const skillPillsHtml = skills.map(s => {
           const sLower = s.toLowerCase();
           const isHit = Array.from(highlights).some(k => k && (sLower.includes(k) || k.includes(sLower)));
           return `<span class="skill-pill ${isHit ? 'highlight-pill' : ''}">${escapeHtml(s)}${isHit ? ' ★' : ''}</span>`;
         }).join('');
+        const skillsHtml = skills.length ? `<section class="ap-sec"><h3>Skills</h3><div class="app-skills-row">${skillPillsHtml}</div></section>` : '';
+        const analysisHtml = `<section class="ap-sec"><h3>Match analysis</h3>${matchBannerHtml.replace('<details>', '<details open>')}</section>`;
+
+        const contactRows = [['WhatsApp / phone', app.phone], ['Email', app.email], ['Applied for', app.jobRole || 'Quick Apply Match']]
+          .filter(([, v]) => v).map(row).join('');
+        const resumeButtons = (app.resumeBlob || app.resumeUrl) ? `
+          <button type="button" class="btn-download-resume" onclick="handleDownloadAppResume('${app.id}', false)" title="Download Resume">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download ${escapeHtml(resumeName)} ${app.resumeFileSize ? `(${escapeHtml(app.resumeFileSize)})` : ''}</span>
+          </button>
+          <button type="button" class="btn-preview-resume" onclick="handleDownloadAppResume('${app.id}', true)" title="Preview PDF in new tab">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Preview PDF</span>
+          </button>` : (hasResume
+            ? `<span class="ap-note">📄 Attached file: <strong>${escapeHtml(resumeName)}</strong></span>`
+            : `<span class="ap-note">No resume document attached</span>`);
 
         return `
-          <div class="app-card" id="app-card-${app.id}">
-            <h3>Filtering results</h3>
-            ${matchBannerHtml.replace('<details>', '<details open>')}
-            <div class="app-card-head">
-              <div class="app-candidate-title">
-                <div class="app-candidate-avatar">${escapeHtml((app.name || 'C')[0].toUpperCase())}</div>
-                <div>
-                  <h3 class="app-candidate-name">${escapeHtml(app.name || 'Candidate')}</h3>
-                  <span class="app-date">Submitted on ${formattedDate}</span>
+          <div class="ap-page" id="app-card-${app.id}">
+            <div class="ap-head">
+              <div class="app-candidate-avatar ap-av">${escapeHtml((app.name || 'C')[0].toUpperCase())}</div>
+              <div class="ap-who">
+                <h2>${escapeHtml(app.name || 'Candidate')}</h2>
+                <div class="ap-tags">
+                  ${result.label ? `<span class="app-verdict ${tone}">${escapeHtml(result.label)}</span>` : ''}
+                  <span class="resume-badge ${hasResume ? 'attached' : 'none'}">${hasResume ? '✓ Resume uploaded' : 'No resume'}</span>
                 </div>
+                <div class="ap-sub">${escapeHtml(app.jobRole || 'Quick Apply Match')} · applied ${escapeHtml(formattedDate)}</div>
               </div>
-              <div>
-                ${hasResume ? `
-                  <span class="resume-badge attached">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span>Resume Uploaded</span>
-                  </span>
-                ` : `
-                  <span class="resume-badge none">No Resume</span>
-                `}
-              </div>
+              <div class="app-match-percent ${tone} ap-score"><strong>${scored ? result.score + '/100' : '–'}</strong><span>${scored ? 'Keyword match' : 'Not scored'}</span></div>
             </div>
-
-            <div class="app-details-grid">
-              <div class="app-detail-item">
-                <strong>Applied Job / Track</strong>
-                <span>${escapeHtml(app.jobRole || 'Quick Apply Match')}</span>
+            <div class="ap-layout">
+              <div class="ap-main">
+                ${educationHtml}${experienceHtml}${careerHtml}${skillsHtml}${portfolioHtml}${analysisHtml}${answersHtml}
               </div>
-              <div class="app-detail-item">
-                <strong>WhatsApp / Contact</strong>
-                <span>${escapeHtml(app.phone || 'Not provided')}</span>
-              </div>
-              <div class="app-detail-item">
-                <strong>Email Address</strong>
-                <span>${escapeHtml(app.email || 'Not provided')}</span>
-              </div>
-              <div class="app-detail-item">
-                <strong>Degree &amp; Branch</strong>
-                <span>${escapeHtml(app.degree || 'Not specified')} ${app.gradYear ? `(${escapeHtml(app.gradYear)})` : ''}</span>
-              </div>
-              <div class="app-detail-item">
-                <strong>Experience</strong>
-                <span>${escapeHtml(app.experience || 'Not provided')}</span>
-              </div>
-              <div class="app-detail-item">
-                <strong>Preferred Location</strong>
-                <span>${escapeHtml(app.preferredLocation || 'Not provided')}</span>
-              </div>
-            </div>
-            <div class="app-details-grid">
-              <div class="app-detail-item"><strong>Career interest</strong><span>${escapeHtml(career.area || 'Not provided')}</span></div>
-              <div class="app-detail-item"><strong>Career field</strong><span>${escapeHtml(career.field || 'Not provided')}</span></div>
-              <div class="app-detail-item"><strong>Soft skills</strong><span>${escapeHtml(Array.isArray(career.softSkills) ? career.softSkills.join(', ') : 'Not provided')}</span></div>
-            </div>
-            ${screeningHtml(app)}
-            <div class="app-details-grid">
-              <div class="app-detail-item"><strong>Matching qualification</strong><span>${escapeHtml(app.matching_evidence?.qualification || 'Not provided')}</span></div>
-              <div class="app-detail-item"><strong>College (context only)</strong><span>${escapeHtml(app.matching_evidence?.college || 'Not provided')}</span></div>
-              <div class="app-detail-item"><strong>Current semester</strong><span>${escapeHtml(app.matching_evidence?.semester || 'Not provided')}</span></div>
-              <div class="app-detail-item"><strong>Course completion year</strong><span>${escapeHtml(app.matching_evidence?.graduationYear || 'Not provided')}</span></div>
-              <div class="app-detail-item"><strong>Specialisation</strong><span>${escapeHtml(app.matching_evidence?.specialisation || 'Not provided')}</span></div>
-              <div class="app-detail-item"><strong>Relevant experience reported</strong><span>${app.matching_evidence?.relevantMonths != null ? escapeHtml(String(app.matching_evidence.relevantMonths)) + ' months' : 'Not provided'}</span></div>
-              <div class="app-detail-item"><strong>Experience criterion</strong><span>${escapeHtml(app.match_result?.rules?.experienceScope || 'No experience preference configured')}</span></div>
-            </div>
-
-            ${skills.length > 0 ? `
-              <div>
-                <strong style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--ink-mute); display:block; margin-bottom:6px;">Technical skills</strong>
-                <div class="app-skills-row">
-                  ${skillPillsHtml}
-                </div>
-              </div>
-            ` : ''}
-
-            <div class="app-card-footer">
-              <div class="app-resume-actions">
-                ${(app.resumeBlob || app.resumeUrl) ? `
-                  <button type="button" class="btn-download-resume" onclick="handleDownloadAppResume('${app.id}', false)" title="Download Resume">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>Download ${escapeHtml(resumeName)} ${app.resumeFileSize ? `(${escapeHtml(app.resumeFileSize)})` : ''}</span>
-                  </button>
-                  <button type="button" class="btn-preview-resume" onclick="handleDownloadAppResume('${app.id}', true)" title="Preview PDF in new tab">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    <span>Preview PDF</span>
-                  </button>
-                ` : (hasResume ? `
-                  <span style="font-size:13px; color:var(--ink-mute);">📄 Attached File: <strong>${escapeHtml(resumeName)}</strong></span>
-                ` : `
-                  <span style="font-size:12.5px; color:var(--ink-mute); font-style:italic;">No resume document attached</span>
-                `)}
-                ${waLink ? `
-                  <a href="${waLink}" target="_blank" rel="noopener" class="btn-whatsapp-chat" title="Chat on WhatsApp">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.634.044-1.01-.069-.242-.073-.557-.19-1.045-.4-.954-.413-1.637-1.127-2.074-1.745-.045-.064-.429-.571-.429-1.089 0-.52.271-.775.367-.88.096-.105.21-.131.281-.131.072 0 .144.001.207.004.066.003.155-.025.242.184.091.218.312.76.339.815.028.055.047.12.01.194-.037.073-.056.12-.112.185-.056.066-.118.146-.169.196-.056.056-.115.117-.05.228.065.111.288.476.618.77.426.38.784.498.895.553.111.055.176.046.241-.028.066-.074.281-.328.356-.44.075-.112.15-.093.253-.056.103.037.654.308.767.365.113.056.188.084.216.131.028.047.028.272-.116.677z"/></svg>
-                    <span>WhatsApp Candidate</span>
-                  </a>
-                ` : ''}
-              </div>
-              <button type="button" class="btn-delete-app" onclick="handleDeleteApp('${app.id}')">Delete</button>
+              <aside class="ap-side">
+                <section class="ap-box" id="ap-status-slot"></section>
+                <section class="ap-box">
+                  <h3>Contact and resume</h3>
+                  ${contactRows}
+                  <div class="ap-actions">
+                    ${resumeButtons}
+                    ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener" class="btn-whatsapp-chat" title="Chat on WhatsApp">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.634.044-1.01-.069-.242-.073-.557-.19-1.045-.4-.954-.413-1.637-1.127-2.074-1.745-.045-.064-.429-.571-.429-1.089 0-.52.271-.775.367-.88.096-.105.21-.131.281-.131.072 0 .144.001.207.004.066.003.155-.025.242.184.091.218.312.76.339.815.028.055.047.12.01.194-.037.073-.056.12-.112.185-.056.066-.118.146-.169.196-.056.056-.115.117-.05.228.065.111.288.476.618.77.426.38.784.498.895.553.111.055.176.046.241-.028.066-.074.281-.328.356-.44.075-.112.15-.093.253-.056.103.037.654.308.767.365.113.056.188.084.216.131.028.047.028.272-.116.677z"/></svg>
+                      <span>WhatsApp candidate</span></a>` : ''}
+                  </div>
+                  <button type="button" class="btn-delete-app ap-delete" onclick="handleDeleteApp('${app.id}')">Delete application</button>
+                </section>
+              </aside>
             </div>
           </div>
         `;
@@ -3052,39 +3148,48 @@
       document.getElementById('applicant-details-dialog')?.close();
       const dialog = document.createElement('dialog');
       dialog.id = 'applicant-details-dialog'; dialog.className = 'applicant-details-dialog';
-      dialog.setAttribute('aria-labelledby', 'applicant-details-title');
+      dialog.setAttribute('aria-label', 'Applicant details: ' + (app.name || 'Candidate'));
       const header = document.createElement('div'); header.className = 'applicant-dialog-header';
-      const title = document.createElement('h2'); title.id = 'applicant-details-title'; title.textContent = 'Applicant details — ' + (app.name || 'Candidate');
-      const close = document.createElement('button'); close.type = 'button'; close.className = 'btn-secondary'; close.textContent = 'Close'; close.autofocus = true;
-      close.onclick = () => dialog.close(); header.append(title, close);
+      const close = document.createElement('button'); close.type = 'button'; close.className = 'btn-secondary'; close.textContent = '← All applicants'; close.autofocus = true;
+      close.onclick = () => dialog.close(); header.append(close);
       const body = document.createElement('div');
       dialog.append(header, body); document.body.append(dialog);
       renderApplications([app], body);
-      const statusLabel = document.createElement('label'); statusLabel.textContent = 'HR application status';
-      const statusSelect = document.createElement('select'); statusSelect.setAttribute('aria-label', 'HR application status');
-      for (const [value, label] of Object.entries({received:'Received',under_review:'Under review',shortlisted:'Shortlisted',interview:'Interview',selected:'Selected',rejected:'Rejected by HR'})) {
-        const option = document.createElement('option'); option.value = value; option.textContent = label; statusSelect.append(option);
+
+      // Hiring status: one button per step, like the employer portal. Choosing a step saves it.
+      const slot = body.querySelector('#ap-status-slot');
+      const steps = {received:'Received',under_review:'Under review',shortlisted:'Shortlisted',interview:'Interview',selected:'Selected',rejected:'Rejected by HR'};
+      const feedback = document.createElement('p'); feedback.className = 'ap-status-msg'; feedback.setAttribute('role', 'status');
+      const list = document.createElement('div'); list.className = 'ap-stages'; list.setAttribute('role', 'group'); list.setAttribute('aria-label', 'HR application status');
+      const heading = document.createElement('h3'); heading.textContent = 'Hiring status';
+      const buttons = [];
+      const paint = () => buttons.forEach(([key, b]) => {
+        const current = (app.hr_status || 'received') === key;
+        b.setAttribute('aria-pressed', String(current));
+        b.querySelector('.now')?.remove();
+        if (current) { const now = document.createElement('span'); now.className = 'now'; now.textContent = 'Current'; b.append(now); }
+      });
+      for (const [key, label] of Object.entries(steps)) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'ap-stage s-' + key;
+        const dot = document.createElement('span'); dot.className = 'dot'; const text = document.createElement('span'); text.textContent = label;
+        b.append(dot, text);
+        b.addEventListener('click', async () => {
+          if ((app.hr_status || 'received') === key) return;
+          buttons.forEach(([, x]) => { x.disabled = true; });
+          try {
+            const { data, error } = await supabaseClient.from('job_applications').update({hr_status:key}).eq('id',app.id).select('id,hr_status');
+            if (error || !data || data.length !== 1) throw new Error('Status could not be saved. Check access and the notification migration.');
+            app.hr_status = data[0].hr_status;
+            LocalApplicantAI.setHRStatus(app.id, app.hr_status);
+            automaticEngine?.setHRStatus(app.id, app.hr_status);
+            feedback.textContent = 'Status saved. Email delivery is not confirmed here. Notifications require candidate opt-in and a working email sender.';
+          } catch (error) { feedback.textContent = error.message; }
+          finally { buttons.forEach(([, x]) => { x.disabled = false; }); paint(); }
+        });
+        buttons.push([key, b]); list.append(b);
       }
-      statusSelect.value = app.hr_status || 'received';
-      const saveStatus = document.createElement('button'); saveStatus.type = 'button'; saveStatus.className = 'btn-secondary'; saveStatus.textContent = 'Save HR status';
-      const statusFeedback = document.createElement('p'); statusFeedback.setAttribute('role','status');
-      saveStatus.onclick = async () => {
-        saveStatus.disabled = true;
-        try {
-          if (statusSelect.value === (app.hr_status || 'received')) {
-            statusFeedback.textContent = 'Status unchanged. No new notification was queued.';
-            return;
-          }
-          const { data, error } = await supabaseClient.from('job_applications').update({hr_status:statusSelect.value}).eq('id',app.id).select('id,hr_status');
-          if (error || !data || data.length !== 1) throw new Error('Status could not be saved. Check access and the notification migration.');
-          app.hr_status = data[0].hr_status;
-          LocalApplicantAI.setHRStatus(app.id, app.hr_status);
-          automaticEngine?.setHRStatus(app.id, app.hr_status);
-          statusFeedback.textContent = 'Status saved. Email delivery is not confirmed here. Notifications require candidate opt-in and a working email sender.';
-        } catch (error) { statusFeedback.textContent = error.message; }
-        finally { saveStatus.disabled = false; }
-      };
-      statusLabel.append(statusSelect); body.append(statusLabel,saveStatus,statusFeedback);
+      paint();
+      slot.append(heading, list, feedback);
       dialog.addEventListener('close', () => dialog.remove());
       dialog.showModal();
     };
@@ -3142,7 +3247,7 @@
       if (!selectedJobId) return;
       const request = ++matchingRequest, jobId = selectedJobId;
       const status = document.getElementById('matching-status').value;
-      const minimum = 60;
+      const minimum = 30; // match cutoff out of 100; lower it to match more applicants
       document.querySelectorAll('[data-applicant-section]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.applicantSection === status));
       });
@@ -3169,7 +3274,7 @@
         document.getElementById('rejected-section-count').textContent = counts.not_matched;
         const error = rows.find(a => a.ai_error)?.ai_error;
         document.getElementById('applicant-analysis-status').textContent = error ||
-          (rows.length ? (jobId === OTHER_APPS ? 'A linked job is needed to calculate keyword scores.' : 'Automatically scored against job keywords · Updates every minute · Match threshold 60/100') : 'No applicants for this job yet.');
+          (rows.length ? (jobId === OTHER_APPS ? 'A linked job is needed to calculate keyword scores.' : 'Automatically scored against job keywords · Updates every minute · Match threshold 30/100') : 'No applicants for this job yet.');
         document.getElementById('matching-page').textContent = data.total ? (matchingOffset+1) + '–' + (matchingOffset+data.rows.length) + ' of ' + data.total : 'No applicants in this view';
         document.getElementById('matching-prev').disabled = matchingOffset === 0;
         document.getElementById('matching-next').disabled = matchingOffset+25 >= data.total;
@@ -4323,7 +4428,7 @@
       const hash = (window.location.hash || '').replace('#', '');
       const date = document.getElementById('ph-date');
       if (date) date.textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
-      if (hash && ['applications', 'enquiries', 'jobs', 'companies', 'staff'].includes(hash)) {
+      if (hash && ['applications', 'applicants', 'enquiries', 'jobs', 'companies', 'staff'].includes(hash)) {
         if (typeof window.switchAdminTab === 'function') {
           window.switchAdminTab(hash);
         }
