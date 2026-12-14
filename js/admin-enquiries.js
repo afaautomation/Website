@@ -43,11 +43,28 @@
     if (!url) return '';
     try { return new URL(url).pathname.replace(/\.html$/, '') || '/'; } catch (e) { return String(url).slice(0, 80); }
   }
+  // A readable "where on the site" for a form's page address, e.g. "Enrol page (data-analytics)".
+  const PAGE_NAMES = {
+    '/career-consultation': 'Career consultation page', '/enroll': 'Enrol page', '/job-portal': 'Job portal page',
+    '/': 'Home page', '/index': 'Home page', '/finishing-school': 'Finishing school page', '/tech-school': 'Tech school page',
+    '/b-school': 'B-school page', '/placements': 'Placements page', '/our-story': 'Our story page', '/talent-hunt': 'Talent hunt page'
+  };
+  function enquiredFrom(url) {
+    if (!url) return '';
+    try {
+      const u = new URL(url), path = u.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1') || '/';
+      let name = PAGE_NAMES[path] || (/course-details$/.test(path) ? 'Course page: ' + path.slice(1) : 'Page: ' + path);
+      const course = u.searchParams.get('course');
+      if (course) name += ' (' + course + ')';
+      if (/kompetenzentech\.com$/i.test(u.hostname)) name += ' - old kompetenzentech.com address';
+      return name;
+    } catch (e) { return String(url).slice(0, 80); }
+  }
   function entry(source, r) {
     const s = SOURCES[source];
     return {
       source, id: r.id, at: r.created_at, name: r.name || '', phone: r.phone || '', email: r.email || '',
-      details: s.details(r) || '', page: pagePath(r.page_url),
+      details: s.details(r) || '', page: enquiredFrom(r.page_url) || pagePath(r.page_url), url: r.page_url || '',
       follow: s.followUp ? (r.status || 'new') : null, raw: r
     };
   }
@@ -138,7 +155,7 @@
     if (source === 'all' || source === 'course') cols.push({ head: 'Email', cell: r => mailLink(r.email) });
     if (source === 'all') cols.push({ head: 'Details', cell: r => r.details, cls: 'wrap' });
     else SOURCES[source].cols.forEach(([key, head, cls]) => cols.push({ head, cell: r => r.raw[key] || '', cls }));
-    cols.push({ head: 'Page', cell: r => r.page, cls: 'dim' });
+    cols.push({ head: 'Enquired from', cell: r => { const t = el('span', r.page); if (r.url) t.title = r.url; return t; }, cls: 'dim' });
     return cols;
   }
 
@@ -222,13 +239,25 @@
   function download() {
     if (!window.XLSX) { alert('The Excel download is not available right now. Please refresh the page and try again.'); return; }
     const book = XLSX.utils.book_new();
+    if (sheet === 'all') { // one combined sheet first, so nothing is missed by opening only the first tab
+      const all = visible('all').map(r => ({
+        Received: r.at ? new Date(r.at) : '', Form: SOURCES[r.source].label, Name: r.name, 'Phone / WhatsApp': r.phone, Email: r.email,
+        Details: r.details, 'Other details': r.source === 'course' ? [r.raw.qualification, r.raw.status, r.raw.batch_time, r.raw.comments].filter(Boolean).join(' · ') : '',
+        'Enquired from': r.page, 'Page address': r.url, 'Follow-up': r.follow === null ? '' : followLabel(r.follow)
+      }));
+      const wsAll = XLSX.utils.json_to_sheet(all.length ? all : [{ Received: '', Form: 'No enquiries' }], { cellDates: true, dateNF: 'dd mmm yyyy hh:mm' });
+      const hs = Object.keys(all[0] || { Received: '', Form: '' });
+      wsAll['!cols'] = hs.map(h => ({ wch: Math.min(48, Math.max(h.length + 2, ...all.map(o => String(o[h] instanceof Date ? 'dd mmm yyyy hh:mm' : o[h] || '').length + 2))) }));
+      XLSX.utils.book_append_sheet(book, wsAll, 'All enquiries');
+    }
     (sheet === 'all' ? Object.keys(SOURCES) : [sheet]).forEach(key => {
       const s = SOURCES[key];
       const data = visible(key).map(r => {
         const o = { Received: r.at ? new Date(r.at) : '', Name: r.name, [key === 'course' ? 'Phone' : 'WhatsApp']: r.phone };
         if (key === 'course') o.Email = r.email;
         s.cols.forEach(([k, head]) => { o[head] = r.raw[k] || ''; });
-        o.Page = r.raw.page_url || '';
+        o['Enquired from'] = r.page;
+        o['Page address'] = r.raw.page_url || '';
         if (s.followUp) o['Follow-up'] = followLabel(r.follow);
         return o;
       });
