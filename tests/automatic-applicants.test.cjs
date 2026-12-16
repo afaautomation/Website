@@ -126,13 +126,18 @@ test('all pages and jobs are scored once per refresh; cancellation and errors ca
   assert.equal((await engine.load(request)).length,205);
 });
 
-test('skills ticked in the application skills check count as evidence',async()=>{
-  const {keywordScore}=await core;
+test('skills ticked in the application skills check count as evidence, for half the points of profile skills',async()=>{
+  const {keywordScore,APPLIED_ONLY_CREDIT}=await core;
   const job={title:'AI/ML Intern',skills:'ML, Python'};
   const ticked={...applicant(['JavaScript']),matched_skills:['Python','ML']};
   const result=keywordScore(job,ticked);
-  assert.ok(result.matchedKeywords.includes('Python') && result.matchedKeywords.includes('ML'));
-  assert.ok(result.score>=60);
+  for(const target of ['Python','ML']) {
+    const d=result.details.find(x=>x.target===target);
+    assert.equal(d.evidence,'applied',target);assert.equal(d.credit,APPLIED_ONLY_CREDIT,target);assert.ok(d.closest,target);
+  }
+  // Claimed while applying beats nothing, and the same skills already in the profile beat both.
+  const none=keywordScore(job,applicant(['JavaScript'])).score, profile=keywordScore(job,applicant(['Python','ML'])).score;
+  assert.ok(none<result.score && result.score<profile,JSON.stringify({none,ticked:result.score,profile}));
   // "None of these yet" (empty list) adds nothing, and duplicates are not counted twice
   assert.equal(keywordScore(job,{...applicant(['JavaScript']),matched_skills:[]}).score,keywordScore(job,applicant(['JavaScript'])).score);
   assert.deepEqual(keywordScore(job,{...applicant(['Python']),matched_skills:['python']}).details.map(d=>d.exact),keywordScore(job,applicant(['Python'])).details.map(d=>d.exact));

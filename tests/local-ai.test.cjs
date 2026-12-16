@@ -172,7 +172,7 @@ test('real downloaded model runs offline and ranks related evidence above unrela
     assert.ok(related.details[0].similarity > unrelated.details[0].similarity + 15, JSON.stringify({ related, unrelated }));
     assert.equal(related.score, 0, 'Semantic similarity cannot prove an unreported skill');
     assert.equal(unrelated.score, 0);
-    assert.equal(related.checks[0].status, 'missing');
+    assert.equal(related.checks[0].status, 'unmet');
     assert.equal(related.details[0].exact, false);
     assert.equal(related.reviewRequired, true);
     assert.equal('status' in related, false, 'AI cannot override eligibility or decide hiring');

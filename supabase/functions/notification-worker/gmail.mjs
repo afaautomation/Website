@@ -25,9 +25,10 @@ export function gmailRaw(delivery,id,createdAt) {
     if(!parts.length || new TextEncoder().encode(parts.at(-1)+c).length>36) parts.push(c); else parts[parts.length-1]+=c;
     return parts;
   },[]).map(part=>`=?UTF-8?B?${base64(part)}?=`).join('\r\n ');
+  const brand=delivery.brand==='Kompaz Job Portal' ? delivery.brand : 'Kompetenzen';
   const boundary=`kompetenzen-${id}`;
-  const html=`<!doctype html><html><body style="margin:0;background:#f5f7fb;font-family:Arial,sans-serif;color:#172033"><main style="max-width:600px;margin:32px auto;padding:32px;background:white;border-radius:12px"><p style="color:#2456d8;font-weight:bold">KOMPETENZEN</p><h1 style="font-size:24px">${escape(subject)}</h1><div style="white-space:pre-wrap;line-height:1.7">${escape(delivery.text)}</div></main></body></html>`;
-  const mime=[`From: Kompetenzen <${from}>`,`To: ${to}`,`Subject: ${words}`,`Date: ${new Date(createdAt).toUTCString()}`,
+  const html=`<!doctype html><html><body style="margin:0;background:#f5f7fb;font-family:Arial,sans-serif;color:#172033"><main style="max-width:600px;margin:32px auto;padding:32px;background:white;border-radius:12px"><p style="color:#2456d8;font-weight:bold">${escape(brand.toUpperCase())}</p><h1 style="font-size:24px">${escape(subject)}</h1><div style="white-space:pre-wrap;line-height:1.7">${escape(delivery.text)}</div></main></body></html>`;
+  const mime=[`From: ${brand} <${from}>`,`To: ${to}`,`Subject: ${words}`,`Date: ${new Date(createdAt).toUTCString()}`,
     `Message-ID: <notification-${id}@${from.split('@')[1]}>`,'MIME-Version: 1.0',`Content-Type: multipart/alternative; boundary="${boundary}"`,'',
     `--${boundary}`,'Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',wrap(delivery.text),
     `--${boundary}`,'Content-Type: text/html; charset=UTF-8','Content-Transfer-Encoding: base64','',wrap(html),`--${boundary}--`,''].join('\r\n');

@@ -2319,7 +2319,8 @@
       }
       // Then the resume. It is required only when HR ticked "Resume is required" and the
       // profile has none; otherwise it is optional.
-      const showResume = missing.includes('resume') || missing.includes('matching');
+      // Candidates who already saved a resume (profile or an earlier application) are not asked again.
+      const showResume = !profile.resume_url && (missing.includes('resume') || missing.includes('matching'));
       const resumeRequired = missing.includes('resume') || (on('resume') && !profile.resume_url);
       if (showResume) {
         const resumeHint = resumeRequired ? `Required for this ${isIntern ? 'internship' : 'job'}. PDF, DOC or DOCX, up to 5 MB. It is also saved to your profile.`

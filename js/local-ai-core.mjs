@@ -1,7 +1,7 @@
 // Pure model-scoring logic shared by the browser worker and offline regression tests.
 import './matching-terms.js';
 export const MODEL_ID = 'Xenova/all-MiniLM-L6-v2';
-const { canonical, compact } = globalThis.MatchingTerms;
+const { canonical, compact, expand } = globalThis.MatchingTerms;
 const clean = value => typeof value === 'string' ? value.trim().slice(0, 200) : '';
 const known = value => clean(value) && !/^i don[’']t know yet$/i.test(clean(value));
 const names = values => Array.isArray(values) ? [...new Set(values.map(clean).filter(known))].slice(0, 40) : [];
@@ -96,10 +96,34 @@ export function relevantMonths(rules,evidence) {
     evidence.experienceScope === rules.experienceScope ? n : null;
 }
 
+// Whole words of `target`, in order, inside `candidate`: "Social Media Marketing" contains "social media",
+// "JavaScript" does not contain "java". Trailing full stops are ignored, so "B.Tech." reads as "b.tech".
+const words = v => (String(v ?? '').normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}+#.]+/gu) || []).map(w => w.replace(/\.+$/,'')).filter(Boolean);
+export function inside(candidate, target) {
+  const w = words(candidate), t = words(target);
+  return t.length > 0 && w.some((_,i) => t.every((x,j) => w[i+j] === x));
+}
+// The same skill: its spelling, a known alias (ML = Machine Learning), or the skill named inside a longer one.
+export function sameSkill(candidate, target, kind = 'keywords') {
+  if (canonical(candidate,kind) === canonical(target,kind)) return true;
+  return [target,...expand([target],'keywords')].some(t => inside(candidate,t) || canonical(candidate,'keywords') === canonical(t,'keywords'));
+}
+// Degrees that are officially the same award under another name (AICTE treats B.E. and B.Tech as equivalent).
+const EQUIVALENT_DEGREES = { be: 'btech', me: 'mtech' };
+const courseKey = (value, kind) => { const k = canonical(value,kind); return kind === 'qualification' ? EQUIVALENT_DEGREES[k] || k : k; };
+// The same course: its spelling, an equivalent degree, or the course named inside a longer one
+// ("Computer Science and Engineering" is a Computer Science specialisation; "MBA" is not "BA").
+export function sameCourse(candidate, target, kind) {
+  if (courseKey(candidate,kind) === courseKey(target,kind)) return true;
+  return expand([target],kind).some(t => inside(candidate,t));
+}
+
 export function requirementChecks(rules,evidence) {
   const checks = makePlan(rules,evidence).filter(c => c.essential).map(c => {
-    const match = c.candidates.some(candidate => (c.alternatives || [c.target]).some(target => canonical(candidate,c.kind) === canonical(target,c.kind)));
-    const status = match ? 'met' : !c.candidates.length || c.group === 'skills' ? 'missing' : 'unmet';
+    // Matched the same way the score matches, so a requirement the score counts as found is never reported unmet.
+    const same = c.group === 'skills' ? (a,b) => sameSkill(a,b,c.kind) : c.group === 'academics' ? (a,b) => sameCourse(a,b,c.kind) : (a,b) => canonical(a,c.kind) === canonical(b,c.kind);
+    const match = c.candidates.some(candidate => (c.alternatives || [c.target]).some(target => same(candidate,target)));
+    const status = match ? 'met' : !c.candidates.length ? 'missing' : 'unmet';
     return {label:c.label, required:c.target, provided:c.candidates.join(', ') || 'not provided', status,
       reason: `${c.label}: requires ${c.target}; reported ${c.candidates.join(', ') || 'not provided'}.`};
   });

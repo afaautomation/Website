@@ -6,6 +6,8 @@
     qualification: [
       ['BSc', 'B.Sc', 'B.Sc.', 'B Sc', 'Bachelor of Science'],
       ['BTech', 'B.Tech', 'B.Tech.', 'B Tech', 'Bachelor of Technology'],
+      ['BE', 'B.E', 'B.E.', 'B E', 'Bachelor of Engineering'],
+      ['ME', 'M.E', 'M.E.', 'M E', 'Master of Engineering'],
       ['BCA', 'B.C.A', 'B.C.A.', 'Bachelor of Computer Applications'],
       ['MSc', 'M.Sc', 'M.Sc.', 'M Sc', 'Master of Science'],
       ['MTech', 'M.Tech', 'M.Tech.', 'M Tech', 'Master of Technology'],
@@ -28,7 +30,9 @@
       ['MBBS', 'M.B.B.S.']
     ],
     specialisation: [
-      ['Computer Science', 'CS'], ['Artificial Intelligence', 'AI'],
+      ['Computer Science', 'CS'], ['Artificial Intelligence', 'AI'], ['Information Technology', 'IT'],
+      ['Computer Science and Engineering', 'CSE'], ['Electronics and Communication Engineering', 'Electronics & Communication Engineering', 'ECE'],
+      ['Electrical and Electronics Engineering', 'Electrical & Electronics Engineering', 'EEE'],
       ['Artificial Intelligence and Machine Learning', 'Artificial Intelligence & Machine Learning', 'AI & ML', 'AI and ML', 'AI/ML', 'AIML']
     ],
     skills: [['JavaScript', 'JS'], ['PostgreSQL', 'Postgres'], ['Excel', 'Microsoft Excel'], ['Power BI', 'PowerBI']],
@@ -41,16 +45,29 @@
     ['Human Resources', 'HR'], ['Search Engine Optimization', 'Search Engine Optimisation', 'SEO'],
     ['Computer Aided Design', 'Computer-Aided Design', 'CAD'],
     ['Customer Relationship Management', 'CRM'], ['Quality Assurance', 'QA']];
+  // Each spelling → its normalised group, built once. Looking groups up by scanning and re-normalising every
+  // spelling on each call made scoring take about 5 ms per applicant; this makes it a single map lookup.
+  // When a spelling is in two groups, the first group wins, as the scan did.
+  const index = {};
+  for (const [kind, list] of Object.entries(groups)) {
+    const map = new Map();
+    for (const group of list) {
+      const spellings = group.map(normalize);
+      for (const spelling of spellings) if (!map.has(spelling)) map.set(spelling, spellings);
+    }
+    index[kind] = map;
+  }
+  const groupOf = (text, kind) => (index[kind] && index[kind].get(text)) || null;
   function canonical(value, kind) {
     const text = normalize(value);
-    const group = (groups[kind] || []).find(g => g.some(x => normalize(x) === text));
-    return group ? normalize(group[0]) : text;
+    const group = groupOf(text, kind);
+    return group ? group[0] : text;
   }
   function expand(values, kind) {
     const result = [];
     for (const value of values || []) {
-      const group = (groups[kind] || []).find(g => g.some(x => normalize(x) === normalize(value)));
-      result.push(...(group || [value]).map(normalize));
+      const text = normalize(value);
+      result.push(...(groupOf(text, kind) || [text]));
     }
     return [...new Set(result.filter(Boolean))];
   }

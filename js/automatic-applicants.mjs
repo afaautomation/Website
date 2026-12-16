@@ -1,7 +1,7 @@
 import './matching-terms.js';
 import './career-catalog.js';
 import './applicant-matching.js';
-import { collectApplicants, makePlan, relevantMonths, requirementChecks, resolveRules } from './local-ai-core.mjs';
+import { collectApplicants, makePlan, relevantMonths, requirementChecks, resolveRules, sameCourse } from './local-ai-core.mjs';
 import { agentReview } from './applicant-agent.mjs';
 import { createAgentReviewer } from './applicant-agent-client.mjs';
 
@@ -76,13 +76,116 @@ export function professionalEvidence(app) {
   // Legacy snapshots use null for fields they never collected. An explicit
   // empty array or "I don't know yet" is an answer and must not revive old data.
   const profileSkills = c.skills != null ? list(c.skills) : list(e.skills ?? app.skills);
-  // Skills the applicant ticked in this job's "Skills check" are part of their application too.
-  const ticked = list(app.matched_skills);
-  const skills = [...profileSkills, ...ticked.filter(s => !profileSkills.some(p => p.toLowerCase() === s.toLowerCase()))];
+  const softSkills = list(c.softSkills);
+  // Skills the applicant ticked in this job's "Skills check" are part of their application too, but the ones
+  // that are not in their profile were claimed while looking at this listing's own list, so they count for less.
+  const own = new Set([...profileSkills, ...softSkills].map(s => s.toLowerCase()));
+  const appliedOnlySkills = [...new Set(list(app.matched_skills))].filter(s => !own.has(s.toLowerCase()));
+  const skills = [...profileSkills, ...appliedOnlySkills];
   const degree = text(e.qualification ?? app.degree).split(/\s*[·|]\s*/).map(v=>v.trim());
   const specialisation = e.specialisation ?? app.course_name ?? (degree.slice(1).join(' · ') || undefined);
-  return { ...e, career:{...c,skills,softSkills:list(c.softSkills)},
+  return { ...e, career:{...c,skills,softSkills}, appliedOnlySkills,
     qualification:degree[0] || undefined, specialisation };
+}
+
+// A skill found only among the ones ticked while applying earns this share of its points; one in the profile
+// earns all of them. Applicants tick most of a listing's own skills, so full credit made most scores identical.
+export const APPLIED_ONLY_CREDIT = 0.5;
+function findSkill(evidence, alternatives, kind) {
+  const aliases=alternatives.flatMap(t=>expand([t],kind));
+  const hit=v=>aliases.some(t=>contains(v,t) || canonical(v,kind)===canonical(t,kind));
+  const applied=new Set(evidence.appliedOnlySkills.map(s=>s.toLowerCase()));
+  const all=[...evidence.career.skills,...evidence.career.softSkills].filter(known);
+  const fromProfile=all.find(v=>!applied.has(v.toLowerCase()) && hit(v));
+  if(fromProfile) return {closest:fromProfile,credit:1,evidence:'profile'};
+  const fromApplying=all.find(v=>applied.has(v.toLowerCase()) && hit(v));
+  if(fromApplying) return {closest:fromApplying,credit:APPLIED_ONLY_CREDIT,evidence:'applied'};
+  return {closest:null,credit:0,evidence:null};
+}
+
+// Which career areas a course prepares for: [pattern, area it trains for, areas it is related to].
+// Read from the qualification and specialisation together, so "B.Tech · Computer Science" is Technology.
+const COURSE_AREAS = [
+  [/\b(computer|computing|software|information technology|it|cse|cs|bca|mca|artificial intelligence|ai|aiml|ai ?& ?ml|machine learning|data science|data analytics|cyber|cloud)\b/, 'Technology & Data', []],
+  [/\b(electronics|electrical|ece|eee|eie|instrumentation|telecommunication|communication engineering|embedded)\b/, 'Engineering & Construction', ['Technology & Data']],
+  [/\b(mechanical|civil|automobile|aeronautical|aerospace|chemical|production|industrial|mechatronics|robotics|architecture|barch|construction|marine)\b/, 'Engineering & Construction', []],
+  [/\b(btech|be|mtech|me|engineering)\b/, null, ['Engineering & Construction', 'Technology & Data']],
+  [/\b(finance|financial|commerce|accounting|accounts|accountancy|banking|taxation|actuarial|bcom|mcom|ca|acca|cma|economics|insurance)\b/, 'Finance & Accounting', ['Business & Management']],
+  [/\b(marketing|sales|advertising)\b/, 'Marketing & Sales', ['Business & Management']],
+  [/\b(business|management|administration|bba|mba|bbm|human resources?|hrm|hr|entrepreneurship|operations)\b/, 'Business & Management', ['Marketing & Sales', 'Finance & Accounting']],
+  [/\b(hotel|hospitality|tourism|travel|culinary|catering|aviation)\b/, 'Hospitality, Travel & Service', ['Business & Management']],
+  [/\b(logistics|supply chain|shipping|retail)\b/, 'Logistics, Retail & Supply Chain', ['Business & Management']],
+  [/\b(design|animation|multimedia|fine arts|bfa|mfa|visual|fashion|film|journalism|mass communication|media|graphic|photography|english|literature)\b/, 'Design & Media', ['Marketing & Sales']],
+  [/\b(education|bed|med|teaching|social work|bsw|msw|psychology|sociology)\b/, 'Education & Social Impact', ['Business & Management']],
+  [/\b(mathematics|maths|statistics|physics)\b/, null, ['Technology & Data', 'Finance & Accounting']]
+];
+// Area → 1 for the areas a course trains for, 0.5 for related ones.
+export function courseAreas(value) {
+  const course=text(Array.isArray(value) ? value.join(' ') : value).normalize('NFKC').toLowerCase().replace(/\./g,'');
+  const areas=new Map();
+  for(const [pattern,area,related] of COURSE_AREAS) if(pattern.test(course)) {
+    if(area) areas.set(area,1);
+    for(const r of related) if(!areas.has(r)) areas.set(r,0.5);
+  }
+  return areas;
+}
+
+// Job titles that name a field, for listings whose skills do not.
+const TITLE_AREAS = [
+  [/\b(hr|human resources?|recruit\w*|talent acquisition|payroll)\b/, 'Business & Management', 'Human Resources & Recruitment'],
+  [/\bbusiness analy\w*\b/, 'Business & Management', 'Business Analysis'],
+  [/\b(digital marketing|seo|social media|performance marketing)\b/, 'Marketing & Sales', 'Digital Marketing'],
+  [/\b(sales|business development|bde|bdm)\b/, 'Marketing & Sales', 'Sales & Business Development'],
+  [/\b(marketing|brand|content)\b/, 'Marketing & Sales', ''],
+  [/\b(data analy\w*|power bi)\b/, 'Technology & Data', 'Data Analytics'],
+  [/\b(machine learning|ml|ai|data scien\w*)\b/, 'Technology & Data', 'AI & Machine Learning'],
+  [/\b(cyber|security analyst|soc analyst)\b/, 'Technology & Data', 'Cyber Security'],
+  [/\b(it support|technical support|support engineer|network\w*|system admin\w*|cloud|devops)\b/, 'Technology & Data', 'Cloud & IT Support'],
+  [/\b(developer|software|full ?stack|front ?end|back ?end|mern|mean|web|programmer|python|java|react|node|flutter|android|ios|qa|tester|testing)\b/, 'Technology & Data', 'Software Development'],
+  [/\b(account\w*|finance|financial|tax|audit\w*|bank\w*)\b/, 'Finance & Accounting', ''],
+  [/\b(writer|journalis\w*|copywriter)\b/, 'Design & Media', 'Journalism & Writing'],
+  [/\b(ui|ux|designer|graphic|video|animat\w*|editor|motion)\b/, 'Design & Media', ''],
+  [/\b(mechanical|civil|electrical|site engineer|autocad|design engineer)\b/, 'Engineering & Construction', ''],
+  [/\b(teacher|trainer|tutor|faculty|lecturer)\b/, 'Education & Social Impact', 'Teaching & Training'],
+  [/\b(customer support|customer service|support executive|front office|guest|hotel|chef|hospitality)\b/, 'Hospitality, Travel & Service', ''],
+  [/\b(logistics|warehouse|supply chain|procurement|retail)\b/, 'Logistics, Retail & Supply Chain', '']
+];
+// The career area (and field, when clear) a listing hires for: the one HR chose, else the catalogue field that
+// owns most of its skills (a skill shared by many fields, like Excel, counts for less), else its title.
+export function jobDomain(job = {}, rules = {}) {
+  const areas=globalThis.CareerCatalog.areas;
+  if(known(rules.careerArea) && areas[rules.careerArea])
+    return {area:rules.careerArea,field:known(rules.careerField) && areas[rules.careerArea][rules.careerField] ? rules.careerField : '',source:'listing'};
+  const fields=Object.entries(areas).flatMap(([area,f])=>Object.entries(f).map(([field,skills])=>({area,field,skills:skills.map(norm)})));
+  const names=new Set([...(rules.skills || []).map(s=>s?.name),...list(job.skills)].map(norm).filter(Boolean));
+  const byField=new Map(), byArea=new Map();
+  for(const name of names) {
+    const owners=fields.filter(f=>f.skills.includes(name));
+    for(const f of owners) byField.set(f,(byField.get(f) || 0)+1/owners.length);
+    const owningAreas=new Set(owners.map(f=>f.area));
+    for(const a of owningAreas) byArea.set(a,(byArea.get(a) || 0)+1/owningAreas.size);
+  }
+  const top=map=>{const r=[...map].sort((a,b)=>b[1]-a[1]);return r.length && r[0][1]>=1 && (r.length===1 || r[0][1]>r[1][1]) ? r[0][0] : null;};
+  const field=top(byField);
+  if(field) return {area:field.area,field:field.field,source:'skills'};
+  const area=top(byArea);
+  if(area) return {area,field:'',source:'skills'};
+  const title=norm(job.title);
+  for(const [pattern,a,f] of TITLE_AREAS) if(pattern.test(title)) return {area:a,field:f,source:'title'};
+  return null;
+}
+
+// How well the applicant's course and chosen career interest fit the listing's field, from 0 to 1.
+// The course counts 60%, the interest 40%; when only one is known it counts alone.
+function backgroundFit(domain, evidence) {
+  const c=evidence.career || {};
+  const course=[evidence.qualification,evidence.specialisation].filter(known).join(' · ');
+  const courseFit=course ? (courseAreas(course).get(domain.area) || 0) : null;
+  const interestFit=!known(c.area) ? null : domain.field && c.field===domain.field ? 1 : c.area===domain.area ? (domain.field ? 0.6 : 1) : 0;
+  const credit=courseFit!==null && interestFit!==null ? 0.6*courseFit+0.4*interestFit : courseFit ?? interestFit ?? 0;
+  const interest=known(c.field) ? c.field : known(c.area) ? c.area : '';
+  const shown=[course && 'course: '+course, interest && 'interest: '+interest].filter(Boolean).join('; ');
+  return {credit:Math.round(credit*100)/100,closest:shown || null,unknown:courseFit===null && interestFit===null};
 }
 
 // A listing whose rules name skills, courses or an experience target is scored on those rules alone.
@@ -96,21 +199,45 @@ const fullWeights = w => w && GROUPS.every(g => Number.isInteger(w[g]) && w[g] >
 // experience in proportion up to the target. A part with nothing set passes its weight to the first part
 // that has something (skills, then education, then experience), as the database score does. The listing's
 // prose is not scored, so words like "growing" or "customers" can no longer pull a strong applicant down.
+// The listing's plan and field are the same for every applicant, so they are worked out once per listing.
+const listingCache=new WeakMap();
+function listingPlan(job, rules) {
+  const key=String(job.skills || '')+'\n'+String(job.title || '');
+  const hit=listingCache.get(rules);
+  if(hit && hit.key===key) return hit;
+  const value={key,plan:makePlan(globalThis.ApplicantMatching.withListedSkills(rules,job.skills)).filter(p=>p.group!=='interests'),domain:jobDomain(job,rules)};
+  listingCache.set(rules,value);
+  return value;
+}
+
 function ruleScore(job, app, rules) {
   const evidence=professionalEvidence(app), c=evidence.career;
   const values=[...c.skills,...c.softSkills,evidence.qualification,evidence.specialisation,c.area,c.field].filter(known);
-  const found=(candidates,alternatives,kind)=>{
-    const aliases=alternatives.flatMap(t=>expand([t],kind));
-    return candidates.find(v=>aliases.some(t=>contains(v,t) || canonical(v,kind)===canonical(t,kind))) || null;
-  };
-  const details=makePlan(globalThis.ApplicantMatching.withListedSkills(rules,job.skills)).filter(p=>p.group!=='interests').map(p=>{
+  const {plan,domain}=listingPlan(job,rules);
+  const details=plan.map(p=>{
     const skill=p.group==='skills', alternatives=p.alternatives || [p.target];
-    const candidates=(skill ? [...c.skills,...c.softSkills] : [evidence[p.kind]]).filter(known);
-    // Skills use the wider keyword aliases (ML = Machine Learning); courses keep their strict spellings.
-    const closest=found(candidates,alternatives,skill ? 'keywords' : p.kind);
-    return {target:p.target,alternatives,kind:p.kind,group:p.group,source:p.label,label:p.label,essential:p.essential,importance:p.importance,
-      exact:!!closest,closest,missing:!closest,unknown:!candidates.length,credit:closest?1:0};
+    const base={target:p.target,alternatives,kind:p.kind,group:p.group,source:p.label,label:p.label,essential:p.essential,importance:p.importance};
+    if(skill) {
+      // Skills use the wider keyword aliases (ML = Machine Learning) and count by where the applicant showed them.
+      const unknown=![...c.skills,...c.softSkills].some(known);
+      const {closest,credit,evidence:from}=findSkill(evidence,alternatives,'keywords');
+      return {...base,exact:credit===1,closest,evidence:from,missing:credit<1,unknown,credit};
+    }
+    const actual=known(evidence[p.kind]) ? evidence[p.kind] : null;
+    if(actual && alternatives.some(t=>sameCourse(actual,t,p.kind))) return {...base,exact:true,closest:actual,evidence:'profile',missing:false,unknown:false,credit:1};
+    // A preferred course earns half when the applicant's course trains for the same area (BCA for a preferred MCA).
+    // A required course stays exact: it decides eligibility, which a related course does not meet.
+    const wanted=[...courseAreas(alternatives)].filter(([,v])=>v===1).map(([a])=>a);
+    const related=actual && p.label.startsWith('Preferred') && wanted.some(a=>courseAreas([evidence.qualification,evidence.specialisation].filter(known)).get(a)===1);
+    return {...base,exact:false,closest:related ? actual : null,evidence:related ? 'related' : null,missing:true,unknown:!actual,credit:related ? 0.5 : 0};
   });
+  // With no course set for the listing, Education is scored on how well the applicant's course and career
+  // interest fit the listing's field, instead of passing its points to skills (which made skills decide everything).
+  if(domain && !details.some(d=>d.group==='academics')) {
+    const fit=backgroundFit(domain,evidence);
+    details.push({target:`Background in ${domain.field || domain.area}`,alternatives:[],kind:'background',group:'academics',source:'Course and career interest',
+      label:'Background',essential:false,importance:1,exact:fit.credit===1,closest:fit.closest,evidence:'background',missing:fit.credit<1,unknown:fit.unknown,credit:fit.credit});
+  }
   const target=targetMonths(rules);
   if(target) {
     const months=relevantMonths(rules,evidence), credit=Math.min((months ?? 0)/target,1);
@@ -129,10 +256,11 @@ function ruleScore(job, app, rules) {
   }
   const score=Math.round(details.reduce((n,d)=>n+d.weight*d.credit,0)*10)/10;
   // Months are asked for when applying; an older application without them scores 0 there but is not held back.
-  const missingEvidence=details.filter(d=>d.unknown && d.kind!=='experience');
-  return {engine:'keywords',mode:'rules',version:4,score,details,checks:requirementChecks(rules,evidence),eligibilityChecked:true,
+  // Background is a ranking aid, not a requirement, so a profile without a course or interest is not held back for it.
+  const missingEvidence=details.filter(d=>d.unknown && d.kind!=='experience' && d.kind!=='background');
+  return {engine:'keywords',mode:'rules',version:5,score,details,checks:requirementChecks(rules,evidence),eligibilityChecked:true,
     hasEvidence:values.length>0,missingEvidence:missingEvidence.map(d=>d.target),components,
-    matchedKeywords:details.filter(d=>d.exact).map(d=>d.target),missingKeywords:details.filter(d=>!d.exact).map(d=>d.target),
+    matchedKeywords:details.filter(d=>d.exact).map(d=>d.target),missingKeywords:details.filter(d=>!d.exact && d.kind!=='background').map(d=>d.target),
     coverage:details.length?Math.round(details.filter(d=>d.exact).length/details.length*100):0,reviewRequired:true};
 }
 
@@ -143,15 +271,20 @@ export function keywordScore(job, app, rules = job.applicationRequirements?.matc
   const values=[...c.skills,...c.softSkills,evidence.qualification,evidence.specialisation,c.area,c.field].filter(known);
   const details=keywords.map(k=>{
     const aliases=k.alternatives.flatMap(t=>expand([t],k.kind));
+    const skill=!['qualification','specialisation','careerArea','careerField'].includes(k.kind) && k.source!=='Job title';
     const candidates=(k.kind==='qualification' ? [evidence.qualification] : k.kind==='specialisation' ? [evidence.specialisation] :
       k.kind==='careerArea' ? [c.area] : k.kind==='careerField' ? [c.field] :
       k.source==='Job title' ? values : [...c.skills,...c.softSkills]).filter(known);
+    if(skill) {
+      const {closest,credit,evidence:from}=findSkill(evidence,k.alternatives,k.kind);
+      return {...k,label:k.source,exact:credit===1,closest,evidence:from,missing:credit<1,unknown:!candidates.length,credit};
+    }
     const closest=candidates.find(v=>aliases.some(t=>contains(v,t) || canonical(v,k.kind)===canonical(t,k.kind)));
     return {...k,label:k.source,exact:!!closest,closest:closest || null,missing:!closest,unknown:!candidates.length,credit:closest?1:0};
   });
   const total=details.reduce((n,d)=>n+d.weight,0), earned=details.reduce((n,d)=>n+d.weight*d.credit,0);
   const missingEvidence=details.filter(d=>d.unknown && !['Job title','Description','Responsibilities'].includes(d.source));
-  return {engine:'keywords',version:3,score:total?Math.round(earned/total*1000)/10:null,
+  return {engine:'keywords',version:4,score:total?Math.round(earned/total*1000)/10:null,
     details,checks:requirementChecks(rules,evidence),eligibilityChecked:true,hasEvidence:values.length>0,
     missingEvidence:missingEvidence.map(d=>d.target),
     components:{keywords:{points:total?Math.round(earned/total*1000)/10:0,weight:100}},
@@ -160,10 +293,16 @@ export function keywordScore(job, app, rules = job.applicationRequirements?.matc
 }
 
 // Session-scoped, shared across job views. Sign-out discards data and pending work.
+// The local AI's related-evidence hints depend only on the applicant's skills and the unmet criteria, so they are
+// kept between the one-minute refreshes and the model stays loaded: a refresh re-runs it only for what changed.
+const HINT_CACHE_LIMIT=5000;
 export function createAutomaticReview({semanticReviewer = typeof Worker === 'undefined' ? null : createAgentReviewer()} = {}) {
   let generation=0;
-  const jobs=new Map();
-  function reset(){generation++;jobs.clear();semanticReviewer?.reset();}
+  const jobs=new Map(), hints=new Map();
+  // keepModel: a routine refresh. Without it (sign-out, lock) the model and every cached hint are discarded too.
+  function reset({keepModel=false}={}){generation++;jobs.clear();if(!keepModel){semanticReviewer?.reset();hints.clear();}}
+  const hintKey=item=>JSON.stringify([item.skills,item.criteria]);
+  function remember(key,value){hints.delete(key);hints.set(key,value);if(hints.size>HINT_CACHE_LIMIT)hints.delete(hints.keys().next().value);}
   function load({key,job,fetchPage,onProgress=()=>{}}) {
     if(jobs.has(key)) return jobs.get(key);
     const run=generation, current=()=>run===generation;
@@ -181,14 +320,17 @@ export function createAutomaticReview({semanticReviewer = typeof Worker === 'und
       if(!current()) throw Error('Review cancelled');
       // Semantic suggestions are additional evidence to inspect, never score bonuses.
       const items=output.map((row,id)=>({id,skills:[...professionalEvidence(row).career.skills,...professionalEvidence(row).career.softSkills],
-        criteria:row.ai_result.details.filter(d=>!d.exact && !['qualification','specialisation','careerArea','careerField','experience'].includes(d.kind) && d.source!=='Job title')
+        criteria:row.ai_result.details.filter(d=>!d.credit && !['qualification','specialisation','careerArea','careerField','experience','background'].includes(d.kind) && d.source!=='Job title')
           .slice(0,30).map(d=>({target:d.target,alternatives:d.alternatives}))})).filter(i=>i.skills.length && i.criteria.length);
       if(semanticReviewer && items.length) {
         try {
-          const reviews=await semanticReviewer.review(items,onProgress);
+          // Only applicants whose skills or gaps changed since the last refresh go to the model.
+          const todo=items.filter(i=>!hints.has(hintKey(i)));
+          const reviews=todo.length ? await semanticReviewer.review(todo,onProgress) : [];
           if(!current())throw Error('Review cancelled');
-          if(reviews.length!==items.length || new Set(reviews.map(r=>r.id)).size!==items.length || items.some(i=>!reviews.some(r=>r.id===i.id)))throw Error('Incomplete AI review');
-          for(const r of reviews)Object.assign(output[r.id].ai_result.agent,{semanticStatus:'complete',semanticHints:r.hints});
+          if(reviews.length!==todo.length || new Set(reviews.map(r=>r.id)).size!==todo.length || todo.some(i=>!reviews.some(r=>r.id===i.id)))throw Error('Incomplete AI review');
+          for(const r of reviews)remember(hintKey(todo.find(i=>i.id===r.id)),r.hints);
+          for(const i of items)Object.assign(output[i.id].ai_result.agent,{semanticStatus:'complete',semanticHints:hints.get(hintKey(i))});
         } catch(error) {
           if(!current())throw error;
           for(const i of items)Object.assign(output[i.id].ai_result.agent,{semanticStatus:'unavailable',semanticError:'Local AI comparison unavailable. The evidence-based score is still shown.'});

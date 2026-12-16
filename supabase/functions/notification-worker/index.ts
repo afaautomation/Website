@@ -18,10 +18,16 @@ async function update(id:string, values:unknown) { await db(`notification_queue?
 Deno.serve(async request=>{
   if(request.method!=='POST' || !sameSecret(request.headers.get('x-worker-secret'),env('NOTIFICATION_WORKER_SECRET'))) return new Response('Unauthorized',{status:401});
   if(!env('SITE_URL').startsWith('https://')) return new Response('Configure SITE_URL',{status:503});
-  const site=env('SITE_URL').replace(/\/$/,'');
+  // Links in emails always use the current domain, even if SITE_URL still holds the old kompetenzentech.com address.
+  const site=env('SITE_URL').replace(/\/$/,'').replace(/^https:\/\/(www\.)?kompetenzentech\.com$/i,'https://www.kompetenzen.in');
   let processed=0;
   try {
-    await db('rpc/queue_job_digests','POST',{});
+    // TEMPORARILY OFF: new listings are no longer sent to matching candidates automatically, because the match score
+    // is being reviewed. HR sends a listing with "Notify matching candidates" in the HR Console (send_job_alert).
+    // To turn automatic alerts back on, set the function secret AUTO_JOB_ALERTS=on.
+    if((Deno.env.get('AUTO_JOB_ALERTS')||'').toLowerCase()==='on') await db('rpc/queue_job_digests','POST',{});
+    // Company applicant summaries (8 am, 2 pm and 7 pm India time). A missing migration must not stop candidate messages.
+    try { await db('rpc/queue_employer_digests','POST',{}); } catch(error) { console.error('Employer digests skipped: '+String(error)); }
     // Several lanes drain the queue in parallel (claim_notification uses skip locked, so no message is sent twice).
     const perLane=Math.max(1,parseInt(env('NOTIFICATION_PER_LANE'))||15), lanes=Math.max(1,Math.min(8,parseInt(env('NOTIFICATION_LANES'))||4));
     const lane=async()=>{
@@ -30,12 +36,17 @@ Deno.serve(async request=>{
       const provider=q.channel==='email' ? emailProvider(env) : 'whatsapp';
       if(q.channel==='email' && q.delivery && (q.delivery.provider || 'resend')!==provider) {await update(q.id,{state:'review',last_error:'Email provider changed; reconcile previous send before retrying'});continue;}
       if(provider==='resend' && q.attempts>1 && Date.now()-Date.parse(q.first_attempt_at)>23*3600000) {await update(q.id,{state:'review',last_error:'Retry window expired; reconcile with provider'});continue;}
-      const [p]=await db(`notification_preferences?user_id=eq.${q.user_id}`);
+      // Company emails (approval, applicant summary) go to the contact on the company record; they are not opt-in candidate notifications.
+      // Temporary pause: set the secret PAUSE_NOT_MATCHED=1 to stop "not eligible" messages (email and WhatsApp). Remove it to resume.
+      if(env('PAUSE_NOT_MATCHED')==='1' && q.payload?.event==='not_matched') {await update(q.id,{state:'cancelled',last_error:'Paused: not_matched messages are switched off'});continue;}
+      const employerEvent=String(q.payload?.event||'').startsWith('employer_');
+      const [p]=employerEvent ? [{email_enabled:true}] : await db(`notification_preferences?user_id=eq.${q.user_id}`);
       if(!p || !p[`${q.channel}_enabled`]) {await update(q.id,{state:'cancelled'});continue;}
       const configured=q.channel==='email' ? (provider==='gmail' ? gmailConfigured(env) : provider==='resend' && env('RESEND_API_KEY') && env('EMAIL_FROM')) : env('WHATSAPP_PHONE_NUMBER_ID') && env('WHATSAPP_ACCESS_TOKEN') && template(q.payload.event);
       if(!configured) {await update(q.id,{state:'pending',attempts:q.attempts-1,first_attempt_at:q.first_attempt_at===q.started_at?null:q.first_attempt_at,available_at:new Date(Date.now()+3600000).toISOString(),last_error:'Provider configuration missing'});continue;}
       let destination=p.whatsapp_number;
-      if(q.channel==='email') {
+      if(q.channel==='email' && employerEvent) destination=q.payload.email||'';
+      else if(q.channel==='email') {
         const r=await fetch(`${base}/auth/v1/admin/users/${q.user_id}`,{headers:{apikey:service,Authorization:`Bearer ${service}`}});
         if(!r.ok) throw new Error('Could not load account email');
         const user=await r.json(); destination=emailDestination(user,q.payload.event);
@@ -43,7 +54,7 @@ Deno.serve(async request=>{
       if(!destination || (q.delivery && q.delivery.destination!==destination)) {await update(q.id,{state:'cancelled',last_error:'Recipient unavailable or changed'});continue;}
       if(!q.delivery && q.channel==='email' && q.payload.event==='not_matched') q.payload.alternatives=await db('rpc/notification_alternatives','POST',{p_user:q.user_id,p_exclude:q.payload.job_id});
       // Email and WhatsApp carry the same full message (name, job, company, status).
-      const delivery=q.delivery || {destination,...messageFor(q.payload,site),...(q.channel==='email'?{provider,sender:provider==='gmail'?env('GMAIL_SENDER_EMAIL'):env('EMAIL_FROM')}:{params:whatsappParams(q.payload)})};
+      const delivery=q.delivery || {destination,...messageFor(q.payload,site),...(employerEvent?{brand:'Kompaz Job Portal'}:{}),...(q.channel==='email'?{provider,sender:provider==='gmail'?env('GMAIL_SENDER_EMAIL'):env('EMAIL_FROM')}:{params:whatsappParams(q.payload)})};
       if(provider==='gmail' && delivery.sender!==env('GMAIL_SENDER_EMAIL')) {await update(q.id,{state:'review',last_error:'Gmail sender changed; reconcile previous send before retrying'});continue;}
       if(!q.delivery) await update(q.id,{delivery});
       if(provider==='gmail') {

@@ -16,6 +16,7 @@ const atCompany = p => companyOf(p) ? ` at ${companyOf(p)}` : '';
 const jobLine = j => [j.title, j.company && `Company: ${j.company}`, j.location && `Location: ${j.location}`, j.experience && `Experience: ${j.experience}`].filter(Boolean);
 
 export function messageFor(payload, site) {
+  if (String(payload.event).startsWith('employer_')) return employerMessage(payload, site);
   const url = payload.job_id ? `${site}/job-details.html?id=${encodeURIComponent(payload.job_id)}` : `${site}/jobs.html`;
   const jobUrl = id => `${site}/job-details.html?id=${encodeURIComponent(id)}`;
   const hi = `Hi ${nameOf(payload)},`;
@@ -51,6 +52,24 @@ export function messageFor(payload, site) {
     default: throw new Error('Unknown notification event');
   }
   return {subject, text:`${body}${more ? `\n\n${more}` : ''}\n\nBest regards,\n${PLATFORM} Technologies\n\nManage notifications or opt out: ${site}/create-profile.html#notification-preferences`};
+}
+
+// Emails to hiring companies: business messages to the contact on the company record, not candidate notifications.
+export const EMPLOYER_BRAND = 'Kompaz Job Portal';
+function employerMessage(payload, site) {
+  const hi = `Hi ${String(payload.name || '').trim() || 'there'},`;
+  const dashboard = `${site}/employer.html`;
+  if (payload.event === 'employer_approved') {
+    return {subject: `Your company is approved on ${EMPLOYER_BRAND}`, text:
+      `${hi}\n\nGood news. ${payload.company || 'Your company'} is now approved on the ${EMPLOYER_BRAND}. You can post jobs and internships right away.\n\nPost your first job or internship: ${dashboard}\n\nYour listing goes live as soon as you publish it. Candidates can then apply, and we will email you a summary of new applicants.\n\nIf you need help, reply to this email or WhatsApp us on +91 62383 02063.\n\nTeam Kompaz`};
+  }
+  if (payload.event === 'employer_digest') {
+    const total = Number(payload.total) || 0, plural = total === 1 ? 'applicant' : 'applicants';
+    const lines = (Array.isArray(payload.jobs) ? payload.jobs : []).slice(0, 20).map(j => `- ${j.title}: ${j.count} new`).join('\n');
+    return {subject: `You have ${total} new ${plural} on ${EMPLOYER_BRAND}`, text:
+      `${hi}\n\nYou have ${total} new ${plural} since our last update.\n\n${lines}\n\nReview them in your dashboard: ${dashboard}\n\nTeam Kompaz\n\nTo stop these emails, reply to this email.`};
+  }
+  throw new Error('Unknown notification event');
 }
 
 // Body variables for the WhatsApp templates listed in NOTIFICATIONS_SETUP.md, in {{1}}, {{2}}… order.

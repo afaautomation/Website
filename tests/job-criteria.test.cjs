@@ -35,15 +35,16 @@ test('a listing with skills set is scored on them, its weights and experience, n
   const onlyPython = keywordScore(listing, applicant(['Python'], [], 'BTech', 12), rules).components.skills.points;
   const onlyDjango = keywordScore(listing, applicant(['Django'], [], 'BTech', 12), rules).components.skills.points;
   assert.equal(onlyPython, 35); assert.equal(onlyDjango, 21);
-  // A different course is a clear miss; a missing essential skill is flagged for review, as in the database.
+  // A different course is a clear miss; an essential skill missing from an applicant who has listed skills is also not matched.
   assert.equal(UI.review({ ai_result: keywordScore(listing, applicant(['Python', 'Django'], ['Communication'], 'MBA', 12), rules) }).status, 'not_matched');
-  assert.equal(UI.review({ ai_result: keywordScore(listing, applicant(['Django'], ['Communication'], 'BTech', 12), rules) }).status, 'needs_information');
+  assert.equal(UI.review({ ai_result: keywordScore(listing, applicant(['Django'], ['Communication'], 'BTech', 12), rules) }).status, 'not_matched');
 });
 
 test('weights of parts with nothing set move to the first part that has something', async () => {
   const { keywordScore } = await core;
-  const skillsOnly = { skills: [{ name: 'python', essential: false, importance: 3 }], softSkills: [], weights: { skills: 70, academics: 20, experience: 10 } };
-  const result = keywordScore({ skills: 'Python' }, applicant(['Python'], [], 'BA'), skillsOnly);
+  // A skill no catalogue field owns, so the listing's field is unknown and Education has nothing to score.
+  const skillsOnly = { skills: [{ name: 'basket weaving', essential: false, importance: 3 }], softSkills: [], weights: { skills: 70, academics: 20, experience: 10 } };
+  const result = keywordScore({ skills: 'Basket weaving' }, applicant(['Basket weaving'], [], 'BA'), skillsOnly);
   assert.deepEqual(result.components, { skills: { points: 100, weight: 100 } });
   const custom = { ...rules, weights: { skills: 50, academics: 30, experience: 20 } };
   assert.deepEqual(Object.fromEntries(Object.entries(keywordScore(listing, applicant([], [], 'BTech', 12), custom).components).map(([k, c]) => [k, c.weight])),
@@ -58,7 +59,8 @@ test('older listings: free-text skills beside the rules still count, and old 1-1
   const withoutSql = keywordScore({ skills: 'SQL' }, applicant(['Excel'], [], 'B.Sc.'), courseOnly);
   assert.equal(withSql.score, 100); assert.equal(withoutSql.score, 20);
   const old = { skills: [{ name: 'python', essential: false, importance: 100 }, { name: 'git', essential: false, importance: 25 }] };
-  assert.equal(keywordScore({}, applicant(['Python'], [], 'BCA'), old).score, 80);
+  // Python (100) and Git (25) keep their proportions: 80 skill points (70 + the unused 10 for experience) × 100 / 125.
+  assert.equal(keywordScore({}, applicant(['Python'], [], 'BCA'), old).components.skills.points, 64);
   // Listings with no skills, courses or experience set keep the keyword match on their text.
   assert.equal(keywordScore({ skills: 'Python', description: 'SQL' }, applicant(['Python'], [], 'BCA'), {}).mode, undefined);
   assert.equal(keywordScore({ skills: 'Python' }, applicant(['Python'], [], 'BCA'), { careerArea: 'Technology & Data' }).mode, undefined);

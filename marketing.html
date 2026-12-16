@@ -1032,6 +1032,8 @@
       display: none;
     }
 
+    .reel-item.is-editing { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
+
     .showcase-thumb {
       width: 128px;
       aspect-ratio: 1600 / 750;
@@ -1315,7 +1317,7 @@
     <!-- ========================================== -->
     <div id="panel-showcase" class="admin-tab-panel">
       <section class="admin-card">
-        <h2>Add a Showcase Slide</h2>
+        <h2 id="showcase-form-title">Add a Showcase Slide</h2>
         <p style="font-size: 13.5px; color: var(--ink-mute); margin-bottom: 20px;">Each slide fills the whole "Design Your Future" box on the homepage. Add 2 or more slides and they change one by one as visitors scroll. Use them for new products and latest events.</p>
         <form class="form-grid" id="showcase-form" novalidate>
           <div class="showcase-preview" id="showcase-preview">
@@ -1328,14 +1330,14 @@
           </div>
           <div class="form-row">
             <div class="field">
-              <label for="showcase-file">Desktop image <span class="req">*</span></label>
+              <label for="showcase-file">Desktop image <span class="req" id="showcase-file-req">*</span></label>
               <input id="showcase-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
               <p class="field-hint">Wide image, exactly 1920 × 900 px (or the same 32 : 15 shape) shows whole on desktop with nothing cut off. Other shapes are cropped; drag the preview to choose what shows. JPG, PNG, WebP or GIF, up to 5 MB.</p>
             </div>
             <div class="field">
               <label for="showcase-mobile-file">Mobile image (optional)</label>
               <input id="showcase-mobile-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
-              <p class="field-hint">Portrait image for phones, 1080 × 1350 px recommended. Without it, phones show the desktop image.</p>
+              <p class="field-hint">Portrait image for phones, 1080 × 1350 px recommended. Without it, phones show the desktop image. <span id="showcase-edit-hint" hidden>While editing, leave both image fields empty to keep the current images.</span></p>
             </div>
           </div>
           <div class="form-row">
@@ -1351,6 +1353,7 @@
           </div>
           <div class="form-actions">
             <button class="btn-primary" type="submit" id="showcase-save">Add Slide →</button>
+            <button class="btn-secondary" type="button" id="showcase-cancel" hidden>Cancel editing</button>
             <span class="save-status" id="showcase-status">✓ Showcase published</span>
           </div>
         </form>
@@ -1633,6 +1636,7 @@
       const previewImg = $('showcase-preview-img'), previewEmpty = $('showcase-preview-empty');
       const list = $('showcase-list');
       let slides = [];
+      let editingIndex = null;
       // object-position in percent: 0 shows the left/top edge, 100 the right/bottom edge.
       let position = { x: 50, y: 50 };
 
@@ -1722,7 +1726,7 @@
         list.replaceChildren();
         slides.forEach((slide, index) => {
           const item = document.createElement('article');
-          item.className = 'reel-item';
+          item.className = 'reel-item' + (index === editingIndex ? ' is-editing' : '');
           item.innerHTML = `
             <div class="reel-item-main">
               <img class="showcase-thumb" alt="" />
@@ -1733,6 +1737,9 @@
               </div>
             </div>
             <div class="reel-controls">
+              <button class="reel-control-btn" type="button" data-action="edit" aria-label="Edit slide" title="Edit slide">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+              </button>
               <button class="reel-control-btn" type="button" data-action="up" aria-label="Move up" ${index === 0 ? 'disabled' : ''}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
               </button>
@@ -1764,9 +1771,42 @@
         render();
       };
 
+      function resetForm() {
+        editingIndex = null;
+        form.reset();
+        showPreview('');
+        $('showcase-form-title').textContent = 'Add a Showcase Slide';
+        $('showcase-save').textContent = 'Add Slide →';
+        $('showcase-cancel').hidden = true;
+        $('showcase-edit-hint').hidden = true;
+        $('showcase-file-req').hidden = false;
+      }
+
+      function startEdit(index) {
+        const slide = slides[index];
+        form.reset();
+        editingIndex = index;
+        showPreview(slide.image);
+        const pos = slide.position || { x: 50, y: 50 };
+        setPosition(pos.x, pos.y);
+        $('showcase-alt').value = slide.alt || '';
+        $('showcase-link').value = slide.link || '';
+        $('showcase-form-title').textContent = 'Edit Slide ' + (index + 1);
+        $('showcase-save').textContent = 'Save Changes →';
+        $('showcase-cancel').hidden = false;
+        $('showcase-edit-hint').hidden = false;
+        $('showcase-file-req').hidden = true;
+        render();
+        form.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      $('showcase-cancel').addEventListener('click', () => { resetForm(); render(); });
+
       desktopInput.addEventListener('change', () => {
         const file = desktopInput.files[0];
-        showPreview(file ? URL.createObjectURL(file) : '');
+        if (file) showPreview(URL.createObjectURL(file));
+        else if (editingIndex !== null) { showPreview(slides[editingIndex].image); const p = slides[editingIndex].position || { x: 50, y: 50 }; setPosition(p.x, p.y); }
+        else showPreview('');
       });
 
       form.addEventListener('submit', async (e) => {
@@ -1776,29 +1816,45 @@
         const button = $('showcase-save');
         const uploaded = [];
         try {
-          if (!desktop) throw new Error('Choose a desktop image.');
+          if (!desktop && editingIndex === null) throw new Error('Choose a desktop image.');
           if (!alt) throw new Error('Add a short image description.');
           if (link && !/^https?:\/\//i.test(link)) throw new Error('The link must start with https://');
           checkFile(desktop, 'Desktop image'); checkFile(mobile, 'Mobile image');
-          button.disabled = true; button.textContent = 'Uploading…';
-          const slide = { alt, link, image: '', imagePath: '', mobileImage: '', mobilePath: '', position: { ...position } };
-          const up = await upload(desktop);
-          uploaded.push(up.path);
-          slide.image = up.url; slide.imagePath = up.path;
+          const editing = editingIndex !== null;
+          button.disabled = true; button.textContent = editing ? 'Saving…' : 'Uploading…';
+          const old = editing ? slides[editingIndex] : null;
+          const slide = editing
+            ? { ...old, alt, link, position: { ...position } }
+            : { alt, link, image: '', imagePath: '', mobileImage: '', mobilePath: '', position: { ...position } };
+          const replaced = [];
+          if (desktop) {
+            const up = await upload(desktop);
+            uploaded.push(up.path);
+            if (editing) replaced.push(old.imagePath);
+            slide.image = up.url; slide.imagePath = up.path;
+          }
           if (mobile) {
             const upMobile = await upload(mobile);
             uploaded.push(upMobile.path);
+            if (editing) replaced.push(old.mobilePath);
             slide.mobileImage = upMobile.url; slide.mobilePath = upMobile.path;
           }
-          await publish([...slides, slide]);
-          form.reset();
-          showPreview('');
-          flashStatus('✓ Slide added');
+          if (editing) {
+            const next = [...slides];
+            next[editingIndex] = slide;
+            await publish(next);
+            await removeFiles(replaced);
+          } else {
+            await publish([...slides, slide]);
+          }
+          resetForm();
+          render();
+          flashStatus(editing ? '✓ Slide updated' : '✓ Slide added');
         } catch (err) {
           await removeFiles(uploaded);
-          alert('Slide was not added: ' + err.message);
+          alert('Slide was not saved: ' + err.message);
         } finally {
-          button.disabled = false; button.textContent = 'Add Slide →';
+          button.disabled = false; button.textContent = editingIndex === null ? 'Add Slide →' : 'Save Changes →';
         }
       });
 
@@ -1807,14 +1863,17 @@
         if (!btn) return;
         const index = Number(btn.dataset.index);
         const next = [...slides];
+        if (btn.dataset.action === 'edit') { startEdit(index); return; }
         try {
           if (btn.dataset.action === 'remove') {
             if (!confirm('Remove this slide from the homepage?')) return;
+            if (editingIndex !== null) resetForm();
             const [removed] = next.splice(index, 1);
             await publish(next);
             await removeFiles([removed.imagePath, removed.mobilePath]);
             flashStatus('✓ Slide removed');
           } else {
+            if (editingIndex !== null) resetForm();
             const target = btn.dataset.action === 'up' ? index - 1 : index + 1;
             if (target < 0 || target >= next.length) return;
             [next[index], next[target]] = [next[target], next[index]];

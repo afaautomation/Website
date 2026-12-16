@@ -168,6 +168,28 @@
     .hero .trust { margin-top: 44px; gap: 10px 32px; }
     /* Wide enough to run most of the way across its column, so the gap before the job cards stays small */
     .hero p.lead { font-size: clamp(17px, calc(1.15vw / var(--fit, 1)), 22px); color: var(--ink-mute); max-width: 780px; }
+    /* Hero is centred in one column; the live openings sit in their own section below */
+    .hero-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .hero-copy { display: flex; flex-direction: column; align-items: center; width: 100%; }
+    .hero p.hero-sub { white-space: nowrap; font-size: clamp(22px, calc(3vw / var(--fit, 1)), 52px); text-wrap: nowrap; }
+    .hero h1 { margin-bottom: 22px; }
+    .hero p.hero-sub { margin-bottom: 0; }
+    .hero .cta-row { justify-content: center; margin-top: 48px; }
+    .hero .trust { margin-top: 36px; }
+    .hero { gap: 80px; }
+    .hero p.lead { margin: 44px auto 0; text-align: center; }
+    .hero .trust { justify-content: center; }
+    .board.board-page { max-width: 760px; margin: 0 auto; }
+    /* Hero buttons: two bold, clearly clickable actions that lead to the Jobs and Internships pages */
+    .hero .cta-row { gap: 18px; }
+    .hero .cta-row .btn { min-height: 64px; padding: 0 40px; font-size: 18px; cursor: pointer; position: relative; overflow: hidden; }
+    .hero .cta-row .btn span { display: inline-block; transition: transform .25s; }
+    .hero .cta-row .btn:hover span { transform: translateX(6px); }
+    .hero .cta-row .btn:active { transform: translateY(0) scale(.98); }
+    .hero .cta-row .btn-primary { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%); box-shadow: 0 16px 40px -10px rgba(37, 99, 235, .85), 0 0 0 4px rgba(59, 130, 246, .15); }
+    .hero .cta-row .btn-primary:hover { box-shadow: 0 20px 48px -8px rgba(37, 99, 235, 1), 0 0 0 6px rgba(59, 130, 246, .22); }
+    .hero .cta-row .btn-ghost { background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 55%, #5B21B6 100%); color: #fff; border: 0; box-shadow: 0 16px 40px -10px rgba(109, 40, 217, .8), 0 0 0 4px rgba(124, 58, 237, .15); }
+    .hero .cta-row .btn-ghost:hover { background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 55%, #6D28D9 100%); border: 0; box-shadow: 0 20px 48px -8px rgba(109, 40, 217, .95), 0 0 0 6px rgba(124, 58, 237, .22); }
     .cta-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 34px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 32px;
@@ -309,6 +331,7 @@
       .hero { min-height: 0; padding: 64px 0 40px; gap: 36px; }
       .hero-grid { grid-template-columns: 1fr; gap: 28px; }
       .board { margin: 0 auto; }
+      .hero p.hero-sub { white-space: normal; text-wrap: balance; }
       .tools { grid-template-columns: 1fr; }
       .steps { grid-template-columns: 1fr; gap: 32px; max-width: 560px; }
       .steps::before { top: 32px; bottom: 32px; left: 31px; right: auto; border-top: 0; border-left: 2px dashed #BFD0F5; }
@@ -350,9 +373,8 @@
   <header class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <h1><span class="grad">Kompaz</span></h1>
+        <h1><span class="grad">KompazAI</span></h1>
         <p class="hero-sub">Exclusive platform for entry level jobs and internships.</p>
-        <p class="lead">Every company is verified, and every role is made for entry-level talent. Apply free with one profile, with no placement charges.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="jobs.html" id="cta-jobs">Apply for Jobs <span aria-hidden="true">&rarr;</span></a>
           <a class="btn btn-ghost" href="internships.html" id="cta-interns">Apply for Internships <span aria-hidden="true">&rarr;</span></a>
@@ -361,20 +383,6 @@
           <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>100% free to apply</span>
           <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Verified employers</span>
           <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Kochi, Trivandrum and across Kerala</span>
-        </div>
-      </div>
-      <div class="board">
-        <div class="board-head">
-          <div>
-            <p class="board-kicker"><i aria-hidden="true"></i> Live openings</p>
-            <p class="board-title">Hiring right now</p>
-          </div>
-          <a class="board-all" href="jobs.html">View all &rarr;</a>
-        </div>
-        <div class="board-list" id="board-list">
-          <div class="jc sk" aria-hidden="true"><span class="jc-logo"></span><span class="jc-body"><span class="sk-bar" style="width: 62%"></span><span class="sk-bar" style="width: 38%"></span></span></div>
-          <div class="jc sk" aria-hidden="true"><span class="jc-logo"></span><span class="jc-body"><span class="sk-bar" style="width: 62%"></span><span class="sk-bar" style="width: 38%"></span></span></div>
-          <div class="jc sk" aria-hidden="true"><span class="jc-logo"></span><span class="jc-body"><span class="sk-bar" style="width: 62%"></span><span class="sk-bar" style="width: 38%"></span></span></div>
         </div>
       </div>
     </div>
@@ -571,6 +579,7 @@
       // The hero board: the three newest openings, jobs and internships together.
       function board(list) {
         var box = document.getElementById('board-list');
+        if (!box) return;
         box.textContent = '';
         if (!list || !list.length) {
           var empty = el('div', 'board-empty', list ? 'New roles are added every week.' : 'Openings could not load right now.');

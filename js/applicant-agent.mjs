@@ -37,7 +37,8 @@ export function agentReview(job,result,evidence) {
       questions.push(`Clarify your current experience with ${claim}.`);
     }
   }
-  const explicit=result.details.filter(d=>!['Job title','Description','Responsibilities'].includes(d.source));
+  // Background fit is a ranking aid, not a requirement to ask the applicant about.
+  const explicit=result.details.filter(d=>!['Job title','Description','Responsibilities'].includes(d.source) && d.kind!=='background');
   if(!explicit.length) concerns.push('This job has no explicit skill or academic criteria; title similarity alone is insufficient for a match recommendation.');
   for(const check of result.checks.filter(c=>c.status==='missing')) questions.push(`Please provide evidence for ${check.label}: ${check.required}.`);
   for(const term of result.missingEvidence || []) questions.push(`What experience or project demonstrates ${term}?`);

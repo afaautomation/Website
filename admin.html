@@ -2075,6 +2075,65 @@
       .ph-date { position: static; display: inline-block; margin-bottom: 10px; }
       .content .page-head .internal-tag { display: flex; width: max-content; }
     }
+
+    /* =============================================
+       JOB POSTING: same look as the employer portal
+       (soft white card, sentence-case labels, rounded fields, dark pill buttons, clean listing rows)
+    ============================================= */
+    #panel-jobs.emp-style {
+      --e-ink: #0B1226; --e-mute: #475569; --e-dim: #64748B; --e-border: rgba(15, 23, 42, 0.12); --e-blue: #3B82F6; --e-blue-mid: #2563EB; --e-blue-soft: rgba(37, 99, 235, 0.09);
+      font-family: "Google Sans", "Product Sans", "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    }
+    .emp-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .emp-panel-head h2 { font-size: 22px; letter-spacing: -.02em; line-height: 1.12; color: var(--e-ink, #0B1226); }
+    .emp-panel-head p { color: #475569; font-size: 14px; margin-top: 4px; max-width: 760px; }
+    .emp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 99px; border: 1px solid transparent; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; }
+    .emp-btn-primary { background: #0B1226; color: #fff; }
+    .emp-btn-primary:hover { background: #1c2a52; }
+    .emp-btn-sm { min-height: 36px; padding: 0 14px; font-size: 13.5px; }
+
+    #panel-jobs.emp-style .admin-card.emp-card {
+      background: #fff; border: 1px solid var(--e-border); border-radius: 22px; padding: 28px;
+      box-shadow: 0 24px 60px -34px rgba(15, 23, 42, .35); margin-bottom: 24px;
+    }
+    #panel-jobs.emp-style .admin-card.emp-card > h2 { font-size: 22px; margin-bottom: 4px; letter-spacing: -.02em; }
+    #panel-jobs.emp-style .emp-sub { color: var(--e-mute); font-size: 14.5px; margin-bottom: 18px; }
+    #panel-jobs.emp-style .form-grid { gap: 14px; }
+    #panel-jobs.emp-style .form-row { gap: 14px; }
+    #panel-jobs.emp-style .form-row .field { min-width: 200px; }
+    /* Labels: bold sentence case above each field */
+    #panel-jobs.emp-style .field label { font-size: 13.5px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--e-ink); margin-bottom: 6px; }
+    #panel-jobs.emp-style .field .req { color: #B91C1C; }
+    #panel-jobs.emp-style .field-hint { font-size: 12.5px; color: var(--e-dim); font-weight: 400; margin-top: 5px; }
+    #panel-jobs.emp-style .field input:not([type="checkbox"]):not([type="radio"]),
+    #panel-jobs.emp-style .field select,
+    #panel-jobs.emp-style .field textarea { font-size: 15px; padding: 11px 13px; border: 1px solid var(--e-border); border-radius: 11px; box-shadow: none; }
+    #panel-jobs.emp-style .field textarea { min-height: 96px; }
+    #panel-jobs.emp-style .field input:focus,
+    #panel-jobs.emp-style .field select:focus,
+    #panel-jobs.emp-style .field textarea:focus { outline: 2px solid var(--e-blue); outline-offset: 1px; border-color: var(--e-blue); box-shadow: none; }
+    /* Grouped boxes become plain sections with a top rule, like "Who you're looking for" */
+    #panel-jobs.emp-style .req-box { border: 0; border-top: 1px solid var(--e-border); border-radius: 0; background: transparent; padding: 20px 0 0; margin-top: 6px; }
+    #panel-jobs.emp-style .req-box legend { font-size: 18px; font-weight: 700; letter-spacing: -.02em; color: var(--e-ink); padding: 0; float: left; width: 100%; margin-bottom: 4px; }
+    #panel-jobs.emp-style .req-box legend + * { clear: both; }
+    #panel-jobs.emp-style .req-box-hint, #panel-jobs.emp-style .mc-box > .req-box-hint { font-size: 12.5px; color: var(--e-dim); margin-bottom: 12px; }
+    #panel-jobs.emp-style .req-check { font-size: 13.5px; color: var(--e-mute); }
+    /* Buttons: dark pill primary, outlined pill secondary */
+    #panel-jobs.emp-style .form-actions { gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    #panel-jobs.emp-style .form-actions .btn-primary { min-height: 46px; padding: 0 22px; font-size: 15px; background: #0B1226; border-radius: 99px; }
+    #panel-jobs.emp-style .form-actions .btn-primary:hover { background: #1c2a52; transform: none; }
+    #panel-jobs.emp-style .form-actions .btn-secondary { min-height: 46px; padding: 0 22px; font-size: 15px; font-weight: 700; border-radius: 99px; background: #fff; color: var(--e-ink); border: 1px solid rgba(15, 23, 42, .2); box-shadow: none; }
+    #panel-jobs.emp-style .form-actions .btn-secondary:hover { border-color: var(--e-ink); }
+
+    /* Listings: clean rows like the employer's job list */
+    #panel-jobs.emp-style .emp-list .drafts-head h2 { font-size: 22px; letter-spacing: -.02em; }
+    #panel-jobs.emp-style .draft-item { border: 1px solid var(--e-border); border-radius: 16px; padding: 16px 18px; box-shadow: none; }
+    #panel-jobs.emp-style .draft-item:hover { box-shadow: 0 14px 32px -20px rgba(15, 23, 42, .45); }
+    #panel-jobs.emp-style .draft-item.is-editing { border-color: var(--e-blue-mid); box-shadow: 0 0 0 3px var(--e-blue-soft); }
+    #panel-jobs.emp-style .draft-item-main h3 { font-size: 17px; font-weight: 600; }
+    #panel-jobs.emp-style .draft-item-main .meta { font-size: 13.5px; }
+    #panel-jobs.emp-style .admin-filter-pill { border-radius: 99px; font-size: 13px; font-weight: 600; }
+    #panel-jobs.emp-style .admin-filter-pill.active { background: #0B1226; color: #fff; border-color: #0B1226; }
   </style>
   <link rel="stylesheet" href="css/mobile.css" media="(max-width: 768px)" />
 </head>
@@ -2253,6 +2312,9 @@
             oninput="filterApplications()" />
         </div>
         <div class="apps-actions">
+          <button type="button" class="draft-notify" id="apps-notify-btn" onclick="sendJobAlert(this)" style="display:none;" title="Send this listing to candidates whose profile matches 50% or more">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            Notify matching candidates</button>
           <button type="button" class="btn-secondary" onclick="exportApplicationsToCSV()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -2354,10 +2416,19 @@
       </section>
     </div>
 
-    <div id="panel-jobs" class="admin-tab-panel">
+    <div id="panel-jobs" class="admin-tab-panel emp-style">
+      <!-- Same layout as the employer portal: a heading with a "Post" button, the form in a card that opens on demand, then the listings -->
+      <div class="emp-panel-head">
+        <div>
+          <h2>Jobs &amp; internships</h2>
+          <p>Post and edit openings the same way an employer does. Candidates apply with their Kompetenzen profile and resume, and each applicant is scored against the listing.</p>
+        </div>
+        <button class="emp-btn emp-btn-primary emp-btn-sm" id="new-opening" type="button">+ Post an opening</button>
+      </div>
       <!-- FORM -->
-      <section class="admin-card">
+      <section class="admin-card emp-card" id="job-card" hidden>
         <h2 id="job-form-title">Post an Opening (Job or Internship)</h2>
+        <p class="emp-sub" id="job-form-sub">Choose job or internship, fill in the details and publish. The listing goes live straight away.</p>
         <form class="form-grid" id="job-form" novalidate>
           <!-- OPPORTUNITY TYPE: job or internship (changes the labels and types below) -->
           <div class="form-row opp-type-row">
@@ -2481,15 +2552,15 @@
           </div>
 
           <div class="form-actions">
-            <button class="btn-primary" type="submit" id="job-save">Save listing →</button>
-            <button class="btn-secondary" type="button" id="job-cancel-edit" hidden>Cancel editing</button>
+            <button class="btn-primary" type="submit" id="job-save">Publish listing</button>
+            <button class="btn-secondary" type="button" id="job-cancel-edit">Cancel</button>
             <span class="save-status" id="save-status">✓ Listing published</span>
           </div>
         </form>
       </section>
 
       <!-- DRAFTS -->
-      <section>
+      <section class="emp-list">
         <div class="drafts-head">
           <h2>Live &amp; Draft Listings</h2>
           <span class="drafts-count" id="drafts-count">0 saved</span>
@@ -2758,6 +2829,8 @@
         parts.push(`${count} applicant${count === 1 ? '' : 's'}`);
         meta.textContent = parts.filter(Boolean).join(' · ');
       }
+      const notify = typeof document !== 'undefined' && document.getElementById('apps-notify-btn');
+      if (notify) { notify.style.display = job && !job.isDirectLink ? '' : 'none'; notify.dataset = notify.dataset || {}; notify.dataset.id = job ? String(job.id) : ''; }
       document.getElementById('apps-jobs-view').style.display = 'none';
       document.getElementById('apps-job-detail').style.display = 'block';
       document.getElementById('matching-status').value = 'all';
@@ -2878,7 +2951,8 @@
 
     // Fetch fresh staff-only data and start every job's review without opening cards.
     window.loadApplicationsList = async function ({background = false} = {}) {
-      window.stopAutomaticApplicantReview();
+      // A refresh keeps the local AI model loaded and its results for unchanged applicants (lock discards both).
+      window.stopAutomaticApplicantReview({keepModel: true});
       const automaticRequest = automaticVersion;
       window.LocalApplicantAI?.reset();
       ++matchingRequest;
@@ -2933,10 +3007,10 @@
 
     let automaticVersion = 0, automaticTimer = null, automaticEngine = null;
     let automaticEnginePromise = null;
-    window.stopAutomaticApplicantReview = function() {
+    window.stopAutomaticApplicantReview = function({keepModel = false} = {}) {
       ++automaticVersion;
       clearTimeout(automaticTimer); automaticTimer = null;
-      automaticEngine?.reset();
+      automaticEngine?.reset({keepModel});
     };
     window.loadAutomaticJob = async function(jobId, onProgress = () => {}) {
       const run = automaticVersion;
@@ -3247,7 +3321,7 @@
       if (!selectedJobId) return;
       const request = ++matchingRequest, jobId = selectedJobId;
       const status = document.getElementById('matching-status').value;
-      const minimum = 30; // match cutoff out of 100; lower it to match more applicants
+      const minimum = 60; // match cutoff out of 100; raise it for stricter matching
       document.querySelectorAll('[data-applicant-section]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.applicantSection === status));
       });
@@ -3274,7 +3348,7 @@
         document.getElementById('rejected-section-count').textContent = counts.not_matched;
         const error = rows.find(a => a.ai_error)?.ai_error;
         document.getElementById('applicant-analysis-status').textContent = error ||
-          (rows.length ? (jobId === OTHER_APPS ? 'A linked job is needed to calculate keyword scores.' : 'Automatically scored against job keywords · Updates every minute · Match threshold 30/100') : 'No applicants for this job yet.');
+          (rows.length ? (jobId === OTHER_APPS ? 'A linked job is needed to calculate keyword scores.' : 'Automatically scored against job keywords · Updates every minute · Match threshold 60/100') : 'No applicants for this job yet.');
         document.getElementById('matching-page').textContent = data.total ? (matchingOffset+1) + '–' + (matchingOffset+data.rows.length) + ' of ' + data.total : 'No applicants in this view';
         document.getElementById('matching-prev').disabled = matchingOffset === 0;
         document.getElementById('matching-next').disabled = matchingOffset+25 >= data.total;
@@ -3661,6 +3735,7 @@
           button.innerHTML = label;
         }
       }
+      globalThis.sendJobAlert = sendJobAlert;
       async function deleteJobFromCloud(id) {
         if (!isSupabaseConfigured()) throw new Error('Database connection is unavailable.');
         const { data, error } = await supabaseClient.from('hr_jobs').delete().eq('id', id).select('id');
@@ -3804,7 +3879,6 @@
                   Expiry date
                   <input class="draft-expiry" type="date" data-id="${escapeHtml(String(job.id))}" value="${escapeHtml(job.expiresOn || '')}" style="width:auto; padding:4px 8px; font-size:12.5px;" />
                 </label>
-                ${notifyButton(job)}
               </div>
             </div>
             <div class="draft-controls">
@@ -3843,7 +3917,19 @@
         input.value = value ?? '';
       }
 
+      const jobCard = document.getElementById('job-card');
+      const showJobCard = () => { jobCard.hidden = false; };
+      const hideJobCard = () => { jobCard.hidden = true; };
+      document.getElementById('new-opening').addEventListener('click', () => {
+        if (!jobCard.hidden && !editingJob) { hideJobCard(); return; }
+        if (editingJob) stopEditing();
+        showJobCard();
+        jobCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        titleInput.focus({ preventScroll: true });
+      });
+
       function startEditing(job) {
+        showJobCard();
         editingJob = job;
         form.reset();
         window.setAdminOpportunityType(isInternshipJob(job) ? 'internship' : 'job');
@@ -3865,7 +3951,7 @@
         expiresInput.min = job.expiresOn && job.expiresOn < todayInIndia() ? job.expiresOn : todayInIndia();
         formTitle.textContent = 'Edit listing: ' + job.title;
         status.classList.remove('is-visible');
-        saveButton.textContent = 'Save changes →';
+        saveButton.textContent = 'Save changes';
         cancelEditButton.hidden = false;
         form.closest('.admin-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
         titleInput.focus({ preventScroll: true });
@@ -3882,8 +3968,8 @@
         ApplicantMatching.mount(document.getElementById('matching-config'));
         expiresInput.min = todayInIndia();
         formTitle.textContent = 'Post an Opening (Job or Internship)';
-        saveButton.textContent = 'Save listing →';
-        cancelEditButton.hidden = true;
+        saveButton.textContent = 'Publish listing';
+        hideJobCard();
       }
 
       cancelEditButton.addEventListener('click', () => { stopEditing(); render(); });
@@ -4009,13 +4095,7 @@
         catch (err) { alert((wasEditing ? 'Changes were not saved: ' : 'Listing was not published: ') + err.message); return; }
         finally { button.disabled = false; }
 
-        if (wasEditing) stopEditing();
-        else {
-          form.reset();
-          logoPicker.set('');
-          window.setAdminOpportunityType('job');
-          handleDirectToggle();
-        }
+        stopEditing(); // resets the form and closes the card, like the employer portal
         await render();
         // Applicant screens use the job list too (title, matching rules), so refresh it after an edit
         if (wasEditing && typeof window.loadApplicationsList === 'function') window.loadApplicationsList({ background: true }).catch(() => {});

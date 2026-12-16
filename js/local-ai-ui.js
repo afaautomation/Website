@@ -59,8 +59,8 @@
     const row = cachedRows.find(a => String(a.id) === String(id));
     if (row) row.hr_status = status;
   }
-  function review(app, minimum = 30) {
-    const cutoff = Number.isFinite(Number(minimum)) ? Math.max(0, Math.min(100, Number(minimum))) : 30;
+  function review(app, minimum = 60) {
+    const cutoff = Number.isFinite(Number(minimum)) ? Math.max(0, Math.min(100, Number(minimum))) : 60;
     const ai = app.ai_result;
     const score = Number.isFinite(ai?.score) && ai.score >= 0 && ai.score <= 100 ? ai.score : null;
     const eligibility = ai?.engine === 'keywords' && ai.eligibilityChecked ? 'matched' : app.match_result?.status || 'pending';
@@ -87,7 +87,7 @@
     }
     return { status, label: labels[status], score, minimum: cutoff, explanation };
   }
-  function page(applicants, { status = 'all', minimum = 30, offset = 0, limit = 25 } = {}) {
+  function page(applicants, { status = 'all', minimum = 60, offset = 0, limit = 25 } = {}) {
     const rows = applicants.map(a => ({ ...a, ai_review: review(a, minimum) }));
     const counts = { all: rows.length, matched: 0, not_matched: 0, needs_information: 0, unconfigured: 0 };
     rows.forEach(a => counts[a.ai_review.status]++);
@@ -108,10 +108,16 @@
         ${agent.semanticStatus==='unavailable'?'<p>'+escape(agent.semanticError)+'</p>':''}
         ${agent.questions.length?'<p><strong>Suggested follow-up questions</strong></p><ul>'+agent.questions.map(q=>'<li>'+escape(q)+'</li>').join('')+'</ul>':''}</section>` : '';
       const rulesMode = ai.mode === 'rules';
-      const list = ai.details.map(d=>`<li>${escape(d.target)} — ${d.closest ? (d.exact ? 'found in: ' : 'reported: ')+escape(d.closest) : d.unknown ? 'profile evidence missing' : 'not found'} (${Number((d.weight*d.credit).toFixed(2))}/${Number(d.weight.toFixed(2))} points; ${escape(d.source)})</li>`).join('');
+      // Where each requirement was found, so HR can see why two applicants with the same skills score differently.
+      const found = d => !d.closest ? (d.unknown ? 'profile evidence missing' : 'not found')
+        : d.evidence === 'applied' ? 'ticked when applying, not in their profile (half points): ' + escape(d.closest)
+        : d.evidence === 'related' ? 'related course (half points): ' + escape(d.closest)
+        : d.evidence === 'background' ? escape(d.closest)
+        : (d.exact ? 'found in: ' : 'reported: ') + escape(d.closest);
+      const list = ai.details.map(d=>`<li>${escape(d.target)} — ${found(d)} (${Number((d.weight*d.credit).toFixed(2))}/${Number(d.weight.toFixed(2))} points; ${escape(d.source)})</li>`).join('');
       const checks = ai.checks.map(c=>`<li>${escape(c.label)}: ${escape(c.status)} — ${escape(c.reason)}</li>`).join('');
       const method = rulesMode
-        ? 'Scored on the skills (weighted by their stars), courses and experience set for this listing, using its weights. The listing text is not scored. Skills use the declared profile, not career interests.'
+        ? 'Scored on the skills (weighted by their stars), courses and experience set for this listing, using its weights. The listing text is not scored. Skills in the profile earn full points; skills only ticked when applying earn half. With no course set for the listing, Education scores how the applicant\'s course (60%) and career interest (40%) fit the listing\'s field.'
         : 'Simple OR alternatives count as one requirement. Skill criteria use declared skills, not career interests. When explicit criteria exist, job-title and description context contributes at most 20%. Score = matched points ÷ total points × 100.';
       return `<div class="app-match-banner ${r.status === 'matched' ? 'high' : 'medium'}" style="display:block"><strong>${escape(r.label)}${r.score===null?'':' — '+r.score+(rulesMode?'/100 job fit':'/100 keyword match')}</strong><p>${escape(r.explanation)}</p>${agentPanel}<details open><summary>${rulesMode?'What the score is based on':'Matched and missing keywords'}</summary><ul>${list}</ul>${checks?'<p>Configured requirements</p><ul>'+checks+'</ul>':''}<p>${method} Missing evidence needs review; this is not verified ability. HR makes the hiring decision.</p></details></div>`;
     }
