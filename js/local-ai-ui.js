@@ -59,6 +59,22 @@
     const row = cachedRows.find(a => String(a.id) === String(id));
     if (row) row.hr_status = status;
   }
+  // One requirement check in plain words, for HR and companies.
+  function plain(c) {
+    if (c.label === 'Field of work') return c.reason;
+    const has = c.provided && c.provided !== 'not provided' ? c.provided : 'nothing given';
+    if (c.status === 'missing') return `${c.label}: not given in their profile (this job needs ${c.required}).`;
+    switch (c.label) {
+      case 'Technical skill': case 'Soft skill': return `Needs ${c.required}, which is not in their profile.`;
+      case 'Required course': return `Needs ${c.required}; they have ${has}.`;
+      case 'Required specialisation': return `Needs ${c.required}; they studied ${has}.`;
+      case 'Relevant experience': return `Needs ${c.required} of relevant experience; they have ${has}.`;
+      case 'Semester': return `Takes semester ${c.required}; they are in semester ${has}.`;
+      case 'Completion year': return `Takes course completion in ${c.required}; theirs is ${has}.`;
+      default: return `${c.label}: needs ${c.required}; they have ${has}.`;
+    }
+  }
+  const joinList = items => items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
   function review(app, minimum = 60) {
     const cutoff = Number.isFinite(Number(minimum)) ? Math.max(0, Math.min(100, Number(minimum))) : 60;
     const ai = app.ai_result;
@@ -69,23 +85,52 @@
     const storedFailures = (app.match_result?.reasons || []).filter(x => /does not meet|below essential|outside configured|explicitly not selected/i.test(x));
     let status, explanation;
     if (eligibility === 'unconfigured') {
-      status = 'unconfigured'; explanation = 'Configure this job’s requirements to analyse its applicants.';
+      status = 'unconfigured'; explanation = 'Set this job’s skills or field of work to score its applicants.';
     } else if (eligibility === 'not_matched' || failed.length) {
-      status = 'not_matched'; explanation = failed.length ? failed.slice(0,2).map(c=>c.reason).join(' ') : storedFailures.slice(0,2).join(' ') || 'An essential job requirement is not met. Open the analysis to review the configured criteria.';
+      status = 'not_matched'; explanation = failed.length ? failed.slice(0,2).map(plain).join(' ') : storedFailures.slice(0,2).join(' ') || 'An essential requirement of this job is not met.';
     } else if(ai?.agent?.reviewNeeded) {
       status='needs_information';explanation=ai.agent.concerns.slice(0,2).join(' ');
     } else if (eligibility !== 'matched' || missing.length || ai?.hasEvidence === false || ai?.missingEvidence?.length) {
-      status = 'needs_information'; explanation = missing.length ? missing.slice(0,2).map(c=>c.reason).join(' ') : ai?.missingEvidence?.length ? 'Profile evidence is missing for: '+ai.missingEvidence.slice(0,3).join(', ')+'. Career interests and degree titles do not prove these skills.' : 'Required evidence is missing or eligibility has not been confirmed.';
+      status = 'needs_information'; explanation = missing.length ? missing.slice(0,2).map(plain).join(' ')
+        : ai?.missingEvidence?.length ? `Their profile lists no skills yet, so ${joinList(ai.missingEvidence.slice(0,3))} cannot be checked. Ask them before deciding.`
+        : ai?.hasEvidence === false ? 'Their profile has no skills, course or career interest yet.' : 'Their eligibility for this job has not been confirmed yet.';
     } else if (score === null) {
-      status = 'needs_information'; explanation = app.ai_error ? 'Analysis is unavailable. It will retry automatically.' : 'Not enough job information to calculate a keyword score.';
+      status = 'needs_information'; explanation = app.ai_error ? 'Analysis is unavailable. It will retry automatically.' : 'This job has nothing to score applicants on yet. Add skills to the listing.';
     } else if (score < cutoff) {
-      const name = ai?.mode === 'rules' ? 'Job fit' : ai?.engine === 'keywords' ? 'Keyword match' : 'Profile fit';
-      status = 'not_matched'; explanation = `${name} is below the ${cutoff}/100 match threshold.`;
-      if(ai?.engine === 'keywords' && ai.missingKeywords?.length) explanation += (ai.mode === 'rules' ? ' Not in their profile: ' : ' Keywords not found: ') + ai.missingKeywords.slice(0,3).join(', ') + '.';
+      status = 'not_matched'; explanation = `${ai?.engine === 'keywords' ? 'Job fit' : 'Profile fit'} is ${score}/100; ${cutoff} is needed to match.`;
+      const gaps = (ai?.engine === 'keywords' ? ai.missingKeywords || [] : []).slice(0,3);
+      if (gaps.length) explanation += ` Not in their profile: ${joinList(gaps)}.`;
+      const background = (ai?.details || []).find(d => d.kind === 'background');
+      const field = (ai?.checks || []).find(c => c.label === 'Field of work' && c.status === 'met');
+      if (field) explanation += ' ' + field.reason;
+      else if (background && background.credit === 0) explanation += ' Their course and career interest are outside this job’s field.';
     } else {
-      status = 'matched'; explanation = ai?.engine === 'keywords' ? `${ai.mode === 'rules' ? 'Job fit' : 'Keyword match'} reaches ${cutoff}/100; no configured requirement is unmet.` : `Essential requirements are met and profile fit reaches ${cutoff}/100.`;
+      status = 'matched'; explanation = ai?.engine === 'keywords' ? `Job fit is ${score}/100 (${cutoff} needed)${(ai.checks || []).length ? ' and every requirement is met' : ''}.` : `Essential requirements are met and profile fit reaches ${cutoff}/100.`;
     }
     return { status, label: labels[status], score, minimum: cutoff, explanation };
+  }
+
+  // What the score rests on, in groups both the HR console and the employer portal show the same way:
+  // [title, items, tone] where tone is 'ok' (has it), 'half' (part of the points), 'no' (missing) or 'q' (not given).
+  function evidenceGroups(ai) {
+    if (ai?.engine !== 'keywords') return [];
+    const checks = Array.isArray(ai.checks) ? ai.checks : [], details = Array.isArray(ai.details) ? ai.details : [];
+    const name = d => d.kind === 'background' ? 'Course and career interest in ' + d.target.replace(/^Background in /, '')
+      : ['qualification', 'specialisation'].includes(d.kind) ? d.label + ': ' + d.target : d.target;
+    const part = d => d.evidence === 'applied' ? `${d.target} (ticked when applying, not in their profile)`
+      : d.evidence === 'related' ? `${name(d)} (related course: ${d.closest})`
+      : d.kind === 'background' ? `${name(d)} (${d.closest})`
+      : d.kind === 'experience' ? `${d.target} (has ${d.closest})` : d.target;
+    // Short chips: the full sentence for the first unmet requirement is already the profile's headline reason.
+    const unmet = c => c.label + ': ' + c.required + (c.label === 'Field of work' || /skill$/i.test(c.label) || !c.provided || c.provided === 'not provided' ? '' : ` (has ${c.provided})`);
+    return [
+      ['Requirements not met', checks.filter(c => c.status === 'unmet').map(unmet), 'no'],
+      ['Has', details.filter(d => d.credit >= 1).map(name), 'ok'],
+      ['Counts for part of the points', details.filter(d => d.credit > 0 && d.credit < 1).map(part), 'half'],
+      ['Missing', details.filter(d => !d.credit && !d.unknown).map(name), 'no'],
+      ['Not given in their profile', [...checks.filter(c => c.status === 'missing').map(c => c.label + ': ' + c.required),
+        ...details.filter(d => !d.credit && d.unknown).map(name)], 'q']
+    ].filter(([, items]) => items.length);
   }
   function page(applicants, { status = 'all', minimum = 60, offset = 0, limit = 25 } = {}) {
     const rows = applicants.map(a => ({ ...a, ai_review: review(a, minimum) }));
@@ -101,25 +146,29 @@
   function banner(app, escape) {
     const r = app.ai_review || review(app), ai = app.ai_result;
     if(ai?.engine === 'keywords') {
-      const agent=ai.agent;
-      const agentPanel=agent ? `<section><h4>Applicant review</h4><p>${escape(agent.summary)}</p>${agent.concerns.length?'<ul>'+agent.concerns.map(s=>'<li>'+escape(s)+'</li>').join('')+'</ul>':''}
-        ${agent.strengths.length?'<p><strong>Evidence found</strong></p><ul>'+agent.strengths.map(s=>'<li>'+escape(s.requirement)+' — '+escape(s.evidence)+'</li>').join('')+'</ul>':''}
-        ${agent.semanticHints.length?'<p><strong>Related evidence suggested by local AI — verify before accepting</strong></p><ul>'+agent.semanticHints.map(h=>'<li>'+escape(h.requirement)+' ↔ '+escape(h.evidence)+' ('+escape(String(h.similarity))+'/100 text similarity; no score points added)</li>').join('')+'</ul>':''}
-        ${agent.semanticStatus==='unavailable'?'<p>'+escape(agent.semanticError)+'</p>':''}
-        ${agent.questions.length?'<p><strong>Suggested follow-up questions</strong></p><ul>'+agent.questions.map(q=>'<li>'+escape(q)+'</li>').join('')+'</ul>':''}</section>` : '';
-      const rulesMode = ai.mode === 'rules';
+      // The same simple view as the employer portal: what they have and lack (the verdict and its one plain reason
+      // sit in the profile's header). The point-by-point working is folded away for anyone checking the arithmetic.
+      const agent=ai.agent || {};
+      const chips=(items,tone)=>`<div class="fit-chips">${items.map(x=>`<span class="${tone}">${escape(x)}</span>`).join('')}</div>`;
+      const groups=evidenceGroups(ai).map(([title,items,tone])=>`<div class="fit-sub">${escape(title)}</div>${chips(items.slice(0,30),tone)}`).join('');
+      const concerns=(agent.concerns || []).filter(c=>!r.explanation.includes(c)).map(c=>`<p class="fit-why">${escape(c)}</p>`).join('');
+      const hints=(agent.semanticHints || []).length ? `<div class="fit-sub">Related skills to check (suggested by the on-device AI, no score points added)</div>${chips(agent.semanticHints.map(h=>h.requirement+' ↔ '+h.evidence),'q')}` : '';
+      const unavailable=agent.semanticStatus==='unavailable' ? `<p class="fit-note">${escape(agent.semanticError)}</p>` : '';
+      const questions=(agent.questions || []).length ? `<div class="fit-sub">Questions you could ask</div><ul class="fit-questions">${agent.questions.map(q=>'<li>'+escape(q)+'</li>').join('')}</ul>` : '';
       // Where each requirement was found, so HR can see why two applicants with the same skills score differently.
-      const found = d => !d.closest ? (d.unknown ? 'profile evidence missing' : 'not found')
-        : d.evidence === 'applied' ? 'ticked when applying, not in their profile (half points): ' + escape(d.closest)
-        : d.evidence === 'related' ? 'related course (half points): ' + escape(d.closest)
-        : d.evidence === 'background' ? escape(d.closest)
-        : (d.exact ? 'found in: ' : 'reported: ') + escape(d.closest);
-      const list = ai.details.map(d=>`<li>${escape(d.target)} — ${found(d)} (${Number((d.weight*d.credit).toFixed(2))}/${Number(d.weight.toFixed(2))} points; ${escape(d.source)})</li>`).join('');
-      const checks = ai.checks.map(c=>`<li>${escape(c.label)}: ${escape(c.status)} — ${escape(c.reason)}</li>`).join('');
-      const method = rulesMode
-        ? 'Scored on the skills (weighted by their stars), courses and experience set for this listing, using its weights. The listing text is not scored. Skills in the profile earn full points; skills only ticked when applying earn half. With no course set for the listing, Education scores how the applicant\'s course (60%) and career interest (40%) fit the listing\'s field.'
-        : 'Simple OR alternatives count as one requirement. Skill criteria use declared skills, not career interests. When explicit criteria exist, job-title and description context contributes at most 20%. Score = matched points ÷ total points × 100.';
-      return `<div class="app-match-banner ${r.status === 'matched' ? 'high' : 'medium'}" style="display:block"><strong>${escape(r.label)}${r.score===null?'':' — '+r.score+(rulesMode?'/100 job fit':'/100 keyword match')}</strong><p>${escape(r.explanation)}</p>${agentPanel}<details open><summary>${rulesMode?'What the score is based on':'Matched and missing keywords'}</summary><ul>${list}</ul>${checks?'<p>Configured requirements</p><ul>'+checks+'</ul>':''}<p>${method} Missing evidence needs review; this is not verified ability. HR makes the hiring decision.</p></details></div>`;
+      const same = (a,b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+      const found = d => !d.closest ? (d.unknown ? 'their profile lists no skills' : 'not in their profile')
+        : d.evidence === 'applied' ? 'ticked when applying, not in their profile, so half points'
+        : d.evidence === 'related' ? 'related course ' + d.closest + ', so half points'
+        : d.evidence === 'background' ? d.closest
+        : same(d.closest,d.target) ? 'in their profile' : 'in their profile as ' + d.closest;
+      const points = n => String(Math.round(n*10)/10);
+      const breakdown = ai.details.map(d=>`<li>${escape(d.target)}: ${points(d.weight*d.credit)} of ${points(d.weight)} points (${escape(found(d))})</li>`).join('');
+      const method = ai.mode === 'rules'
+        ? 'Scored on the skills (weighted by their stars), courses and experience set for this listing, using its weights. Profile skills earn full points; skills only ticked when applying earn half. With no course set, Education scores how the applicant\'s course (60%) and career interest (40%) fit the listing\'s field.'
+        : 'This listing has no skills set, so it is scored on the skills named in its text (requirements count most, soft skills least) and on how well the applicant\'s course and career interest fit its field.';
+      const tone = {matched:'is-matched',needs_information:'is-info',not_matched:'is-not'}[r.status] || '';
+      return `<div class="fit-box ${tone}">${concerns}${groups || '<p class="fit-why">Nothing to compare yet.</p>'}${hints}${unavailable}${questions}<details class="fit-more"><summary>How the score was worked out</summary><ul>${breakdown}</ul><p>${method} This compares what the profile declares; it does not verify ability. HR makes the hiring decision.</p></details></div>`;
     }
     const reasons = [r.explanation, ...(app.match_result?.reasons || [])];
     if (app.ai_error) reasons.push(app.ai_error);
@@ -129,6 +178,6 @@
     const experience = ai?.experience ? `<p>Relevant experience: ${escape(ai.experience.reportedMonths == null ? 'not confirmed for this role' : String(ai.experience.reportedMonths) + ' months')} / ${escape(String(ai.experience.targetMonths))} target months. ${escape(ai.experience.scope || '')}</p>` : '';
     return `<div class="app-match-banner ${r.status === 'matched' ? 'high' : 'medium'}" style="display:block"><strong>${escape(r.label)}${r.score === null ? '' : ' — ' + r.score + '/100 profile fit'}</strong><p>${escape(r.explanation)}</p><p>${escape(breakdown)}</p><details open><summary>Match analysis</summary>${reasons.slice(1).map(x => '<p>' + escape(x) + '</p>').join('')}${details ? '<ul>' + details + '</ul>' : ''}${experience}<p>${ai ? 'Evidence coverage: ' + escape(String(ai.coverage)) + '%. ' : ''}Points follow the job’s configured weights and self-reported evidence. AI text similarity is a review hint, not proof of an unreported skill. HR makes the hiring decision.</p></details></div>`;
   }
-  root.LocalApplicantAI = { load, reset, review, page, banner, setHRStatus };
+  root.LocalApplicantAI = { load, reset, review, page, banner, setHRStatus, evidenceGroups, plain };
   if (typeof module !== 'undefined') module.exports = root.LocalApplicantAI;
 })(typeof window === 'undefined' ? globalThis : window);

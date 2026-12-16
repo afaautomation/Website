@@ -269,6 +269,11 @@
     .pp-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
     .pp-tags .chip { margin-left: 0; }
     .pp-head .sub { color: var(--ink-mute); font-size: 14px; }
+    /* Why this verdict, in one plain line under the name (the same wording as the HR console) */
+    .pp-why { margin-top: 8px; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.45; background: #F8FAFC; color: var(--ink-mute); }
+    .pp-why.good { background: #F0FDF4; color: #166534; }
+    .pp-why.warn { background: #FFFBEB; color: #92400E; }
+    .pp-why.bad { background: #FEF2F2; color: #991B1B; }
     .pp-score strong { font-size: 24px; }
     .pp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
     .card.pp-main { display: grid; gap: 26px; padding: 26px; }
@@ -1428,9 +1433,9 @@
       }
 
       // ---------- applicants ----------
-      // Scores come from the same engine as the HR console ("Keyword match", js/automatic-applicants.mjs):
-      // the listing's title, skills, requirements and description against each applicant's declared skills
-      // and education, with the same Matched / Needs information / Not matched rules and 30/100 threshold.
+      // Scores come from the same engine as the HR console ("Job fit", js/automatic-applicants.mjs): the listing's
+      // skills (or, when none are set, the skills named in its text) and field of work against each applicant's
+      // declared skills, course and career interest, with the same Matched / Needs information / Not matched rules.
       let allRows = [], apps = [], shown = 25, appToken = 0, scoring = null;
       const REVIEW_CLASS = { matched: 'good', needs_information: 'warn', not_matched: 'bad', unconfigured: '' };
       const STATUS_TABS = [['', 'All'], ['new', 'New'], ['shortlisted', 'Shortlisted'], ['contacted', 'Contacted'], ['interview', 'Interview'], ['selected', 'Selected'], ['rejected', 'Rejected']];
@@ -1591,8 +1596,8 @@
       }
 
       const scoreText = n => (Math.round(n * 10) / 10) + '/100';
-      // Listings with skills, courses or experience set are scored on those ("Job fit"); older ones on their text.
-      const scoreName = ai => ai && ai.mode === 'rules' ? 'Job fit' : 'Keyword match';
+      // Listings with skills, courses or experience set are scored on those; older ones on the skills named in their text.
+      const scoreName = () => 'Job fit';
 
       // One line per applicant, like the HR console: name, listing, score and the actions.
       // Everything else is on the applicant's profile page, opened by a click anywhere on the card.
@@ -1729,6 +1734,7 @@
         who.append(h);
         if (tags.children.length) who.append(tags);
         who.append(el('div', a.job_title + ' · applied ' + new Date(a.applied_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }), 'sub'));
+        if (rv.explanation) who.append(el('p', rv.explanation, 'pp-why ' + (REVIEW_CLASS[rv.status] || '')));
         const sc = el('div', null, 'cand-score pp-score ' + (score === null ? 'lo' : score >= THRESHOLD ? 'hi' : score >= 40 ? 'mid' : 'lo'));
         sc.append(el('strong', score === null ? '–' : scoreText(score)), el('span', score === null ? 'Not scored' : scoreName(ai)));
         head.append(el('div', String(a.name || 'C').trim().charAt(0).toUpperCase() || 'C', 'cand-av pp-av'), who, sc);
@@ -1751,23 +1757,14 @@
         if (ai) {
           const sec = el('section', null, 'pd-sec');
           sec.append(el('h3', scoreName(ai) + (score === null ? '' : ' · ' + scoreText(score))));
-          if (rv.explanation) sec.append(el('p', rv.explanation, 'locked'));
-          const tagRow = (title, items, cls) => {
-            if (!items.length) return;
+          // The same groups as the HR console (its reason is in the header above): what they have, what counts
+          // for part of the points (ticked only when applying, a related course), what is missing or not given.
+          const tones = { ok: 'ok', half: 'q', no: 'no', q: 'q' };
+          LocalApplicantAI.evidenceGroups(ai).forEach(([title, items, tone]) => {
             const row = el('div', null, 'skillrow');
-            items.forEach(x => row.append(el('span', x, cls)));
+            items.slice(0, 30).forEach(x => row.append(el('span', x, tones[tone] || '')));
             sec.append(el('div', title, 'pd-sub'), row);
-          };
-          const checks = Array.isArray(ai.checks) ? ai.checks : [];
-          tagRow('Requirements met', checks.filter(c => c.status === 'met').map(c => c.label + ': ' + c.required), 'ok');
-          tagRow('Requirements not met', checks.filter(c => c.status === 'unmet').map(c => c.label + ': ' + c.required + ' (has ' + c.provided + ')'), 'no');
-          tagRow('Not confirmed or not given', checks.filter(c => c.status === 'missing').map(c => c.label + ': ' + c.required), 'q');
-          const rulesMode = ai.mode === 'rules';
-          tagRow(rulesMode ? 'Has' : 'Keywords found', (ai.matchedKeywords || []).slice(0, 30), 'ok');
-          // Skills claimed only in this listing's skills check, not in the profile, earn half points.
-          const applied = (Array.isArray(ai.details) ? ai.details : []).filter(d => d.evidence === 'applied').map(d => d.target);
-          tagRow('Ticked when applying, not in their profile (half points)', applied.slice(0, 30), 'q');
-          tagRow(rulesMode ? 'Missing or short' : 'Keywords not found', (ai.missingKeywords || []).filter(k => !applied.includes(k)).slice(0, 30), '');
+          });
           const questions = (ai.agent && Array.isArray(ai.agent.questions)) ? ai.agent.questions : [];
           if (questions.length) {
             sec.append(el('div', 'Questions you could ask', 'pd-sub'));

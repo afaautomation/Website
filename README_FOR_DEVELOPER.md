@@ -73,7 +73,7 @@ You can serve it from a sub-path (e.g. `kompetenzen.in/help/`); all paths are re
 
 - [ ] `https://<address>/`: the welcome message and 4 suggested questions appear.
 - [ ] Type "fees ethra aanu" → you get the fees answer. Type "what is the capital of France" → "Sorry, I don't have an answer…" with WhatsApp and booking buttons.
-- [ ] "Need to talk to someone?" (top of the chat) shows the Tele-MANAS helpline message.
+- [ ] "Need to talk to someone?" (top of the chat) shows the consultant numbers (+91 80894 94994, +91 85908 49708) to schedule a call.
 - [ ] A website page with the embed line: the button appears bottom right and opens the chat; it's full screen on a phone.
 - [ ] The browser console shows no red errors (in particular no "Content Security Policy" errors).
 

@@ -123,7 +123,7 @@ test('approved academic alternatives and configured weights produce explainable 
   const restricted = await scoreProfile({...rules,specialisations:['Computer Science']},first,embed);
   const review = AI.review({match_result:{status:'not_matched'},ai_result:restricted});
   assert.equal(review.status,'not_matched');
-  assert.match(review.explanation,/requires computer science; reported Artificial Intelligence/);
+  assert.equal(review.explanation,'Needs computer science; they studied Artificial Intelligence.');
   assert.equal((await scoreProfile(rules,{...first,relevantMonths:12},embed)).score,89.2);
   assert.equal((await scoreProfile(rules,{...first,relevantMonths:12,experienceScope:'Unrelated'},embed)).score,79.2);
   const missing = await scoreProfile({...rules,minimumMonths:1},first,embed);

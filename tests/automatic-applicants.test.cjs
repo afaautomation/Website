@@ -13,8 +13,10 @@ test('all career fields score without manually configured rules',async()=>{
       assert.equal(UI.review({match_result:{status:'unconfigured'},ai_result:result}).status,'matched',field);
     }
   }
-  const unknown=keywordScore({requirements:'TIG welding, brazing'},applicant(['TIG welding','brazing']));
-  assert.equal(unknown.score,100,'Novel occupations also work');
+  const unknown=keywordScore({skills:'TIG welding, brazing'},applicant(['TIG welding','brazing']));
+  assert.equal(unknown.score,100,'Novel occupations also work when HR lists their skills');
+  // In the listing's text only catalogue skills count: other words are not skills a profile can declare.
+  assert.equal(keywordScore({requirements:'TIG welding, brazing'},applicant(['TIG welding','brazing'])).score,null);
 });
 
 test('keyword boundaries, aliases, missing evidence and explanations are accurate',async()=>{
@@ -32,7 +34,10 @@ test('keyword boundaries, aliases, missing evidence and explanations are accurat
   assert.equal(result.score,50);
   assert.deepEqual(result.matchedKeywords,['Python']);assert.deepEqual(result.missingKeywords,['SQL']);
   const banner=UI.banner({ai_result:result},s=>String(s).replaceAll('<','&lt;'));
-  assert.match(banner,/Python — found in/);assert.match(banner,/SQL — not found/);
+  assert.match(banner,/Has<\/div><div class="fit-chips"><span class="ok">Python<\/span>/);
+  assert.match(banner,/Missing<\/div><div class="fit-chips"><span class="no">SQL<\/span>/);
+  assert.match(banner,/SQL: 0 of 4 points \(not in their profile\)/);
+  assert.equal(UI.review({ai_result:result}).explanation,'Job fit is 50/100; 60 is needed to match. Not in their profile: SQL.');
 });
 
 test('keywords use professional evidence only; explicit eligibility still gates high scores',async()=>{
@@ -59,10 +64,13 @@ test('local analysis handles alternatives, negative evidence and independent req
   for(const source of ['skills','requirements']) {
     for(const option of ['Python','Java']) assert.equal(keywordScore({[source]:'Python or Java'},applicant([option])).score,100);
     assert.equal(keywordScore({[source]:'.NET or Java'},applicant(['.NET'])).score,100);
-    assert.equal(keywordScore({[source]:'C++ or C#'},applicant(['C#'])).score,100);
     assert.equal(keywordScore({[source]:'Python or Java, SQL'},applicant(['Python'])).score,50);
     assert.equal(keywordScore({[source]:'Python and SQL'},applicant(['Python','SQL'])).score,100);
   }
+  // An "or" in the listing's text counts only when an option is a known skill: places and phrases are not requirements.
+  assert.equal(keywordScore({skills:'C++ or C#'},applicant(['C#'])).score,100);
+  assert.equal(keywordScore({requirements:'C++ or C#'},applicant(['C#'])).score,null,'unknown words in the text: HR lists them as skills');
+  assert.equal(keywordScore({requirements:'Based in Kochi or Trivandrum. Python'},applicant(['Python'])).score,100);
   for(const negative of ['I have never used Python',"I don't know Python",'Python: no experience']) {
     assert.equal(keywordScore({skills:'Python'},applicant([negative])).score,0);
   }
@@ -76,7 +84,8 @@ test('local analysis distinguishes unknown skills from interests and limits cont
     assert.equal(ai_result.score,0);assert.equal(UI.review({ai_result}).status,'needs_information');
   }
   const scored=keywordScore({skills:'Python',description:'Build scalable reliable maintainable services deliver innovative solutions collaborate stakeholders'},applicant(['Python']));
-  assert.equal(scored.score,80);assert.equal(UI.review({ai_result:scored}).status,'matched');
+  assert.equal(scored.score,100,'ordinary words in the description are not requirements');
+  assert.ok(!scored.details.some(d=>d.source==='Description'));assert.equal(UI.review({ai_result:scored}).status,'matched');
 });
 
 test('legacy null career fields preserve saved skills and split course from specialisation',async()=>{
@@ -88,14 +97,17 @@ test('legacy null career fields preserve saved skills and split course from spec
   assert.equal(evidence.qualification,'B.Sc.');assert.equal(evidence.specialisation,'Artificial Intelligence');
   assert.equal(keywordScore({skills:'Python, SQL, Testing'},app).score,100);
   const result=keywordScore({title:'AI Engineer',skills:'communication, Leadership, '},app);
-  assert.equal(result.score,10);
-  assert.ok(result.matchedKeywords.includes('ai'));
+  // The AI course fits the job's field (30%), but the two skills HR listed are missing (70%).
+  assert.equal(result.score,30);
+  assert.ok(result.details.some(d=>d.kind==='background' && d.credit===1));
   assert.ok(result.missingKeywords.includes('communication'));
   assert.equal(UI.review({ai_result:result}).status,'not_matched','Do not invent the missing listed skills to reach the threshold');
   const required={applicationRequirements:{matching:{qualifications:['bsc'],specialisations:['Artificial Intelligence']}}};
   assert.ok(keywordScore(required,app).checks.every(c=>c.status==='met'));
   for(const explicit of [[],["I don't know yet"]]) {
-    assert.equal(keywordScore({skills:'Python'},{...app,matching_evidence:{...app.matching_evidence,career:{skills:explicit}}}).score,0);
+    // The old skill text is not revived: Python earns nothing; only the AI course's fit with the field counts.
+    const none=keywordScore({skills:'Python'},{...app,matching_evidence:{...app.matching_evidence,career:{skills:explicit}}});
+    assert.equal(none.details.find(d=>d.target==='Python').credit,0);assert.equal(none.score,30);
   }
 });
 

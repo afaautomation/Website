@@ -27,19 +27,30 @@ const contains = (value,target) => {
   });
 };
 const dictionary = [...new Set([...Object.values(globalThis.CareerCatalog.areas).flatMap(a=>Object.values(a).flat()), ...globalThis.CareerCatalog.softSkills])];
+const softSkills = new Set(globalThis.CareerCatalog.softSkills.map(norm));
+const vocabulary = new Set(dictionary.map(norm));
+// A skill a profile can show: one in the catalogue, or a known alias of one (ML = Machine Learning).
+const knownSkill = value => vocabulary.has(norm(value)) || expand([value],'keywords').some(a=>vocabulary.has(norm(a)));
+const TEXT_SOURCES = ['Job title','Requirements','Responsibilities','Description'];
+const isSoft = k => k.alternatives.every(a=>softSkills.has(norm(a)));
 
-// No fixed list of supported occupations: unknown domain terms remain keywords.
+// Any skill HR lists counts, so occupations the catalogue does not know still work. From the listing's own text,
+// only skills a profile can show count: the catalogue's skills and soft skills. Ordinary words such as "ensure",
+// "similar" or "systems" are not skills anyone can declare, so counting them only pulled every score down.
 export function jobKeywords(job, rules = {}) {
   const entries = new Map();
   const add = (target,weight,source,alternatives=[target],kind='keywords') => {
-    if(!norm(target) || !tokens(target).some(t=>!stop.has(t) && !/^\d+$/.test(t))) return;
+    if(!norm(target) || !tokens(target).some(t=>!stop.has(t) && !/^\d+$/.test(t) && t.length>1)) return;
     const key = alternatives.map(v=>canonical(v,kind)).sort().join('|');
     const old = entries.get(key);
     if(!old || old.weight < weight) entries.set(key,{target,alternatives,kind,weight,source});
   };
-  for(const c of makePlan(rules)) add(c.target,Math.max(3,c.importance*3),c.label,c.alternatives || [c.target],c.kind);
-  // Parse simple alternatives as one requirement. AND/commas remain separate.
-  const alternatives = (value,weight,source) => text(value).split(/(?:[.!?](?=\s|$)|[;\n])/).map(clause=>{
+  // Career area and field are not keywords: the listing's field is scored as the applicant's background.
+  for(const c of makePlan(rules)) if(c.group!=='interests') add(c.target,Math.max(3,c.importance*3),c.label,c.alternatives || [c.target],c.kind);
+  // Parse simple alternatives as one requirement. AND/commas remain separate. In the listing's text an "or" counts
+  // only between short options that name a known skill ("Python or Java"), not between places or phrases
+  // ("Kochi or Trivandrum", "travel issues or flight disruptions").
+  const alternatives = (value,weight,source,fromText) => text(value).split(/(?:[.!?](?=\s|$)|[;\n])/).map(clause=>{
     return clause.split(/\s+and\s+|,/i).map(segment=>{
       if(!/\s+or\s+/i.test(segment)) return segment;
       // Preserve words inside skill names: "Time management", "Attention to
@@ -47,27 +58,29 @@ export function jobKeywords(job, rules = {}) {
       const options=segment.split(/\s+or\s+/i).map(s=>norm(s.trim()
         .replace(/^(?:either\s+)?(?:(?:experience|knowledge|proficiency|skills|familiarity)\s+(?:in|of|with)\s+)?/i,'')
         .replace(/\s+(?:(?:is|are)\s+)?(?:required|preferred|essential|desirable)$/i,'')));
-      if(options.length<2 || options.some(s=>!s || tokens(s).length>5) || /\b(no|not|never|without|willing|want to learn|plan to learn)\b/i.test(segment)) return segment;
+      if(options.length<2 || options.some(s=>!s || tokens(s).length>(fromText ? 3 : 5)) || /\b(no|not|never|without|willing|want to learn|plan to learn)\b/i.test(segment)) return segment;
+      if(fromText && !options.some(knownSkill)) return segment;
       add(options.join(' OR '),weight,source,options);return '';
     }).join(', ');
   }).join('; ');
-  for(const skill of list(alternatives(job.skills,4,'Listed skill'))) add(skill,4,'Listed skill');
-  for(const [source,value,weight] of [['Job title',job.title,1],['Requirements',job.requirements,2],['Responsibilities',job.responsibilities,1],['Description',job.description,1]]) {
-    const remaining=alternatives(value,weight+1,source);
-    const phrases = dictionary.filter(term=>contains(remaining,term));
-    for(const term of phrases) add(term,weight+1,source);
-    const covered = new Set(phrases.flatMap(tokens));
-    for(const token of new Set(tokens(remaining))) {
-      if(stop.has(token) || covered.has(token) || /^\d+$/.test(token) || token.length<2 || !contains(remaining,token)) continue;
-      add(token,weight,source);
+  for(const skill of list(alternatives(job.skills,4,'Listed skill',false))) add(skill,4,'Listed skill');
+  // Skills named in the requirements count more than those in the duties or description; soft skills count least,
+  // because most applicants tick every soft skill. When the listing's field is known, a skill found in its text must
+  // belong to that field: "assessment" or "research" in a software job's text is not a teaching or research skill.
+  const domain=jobDomain(job,rules);
+  const fieldSkills=domain && new Set(Object.values(globalThis.CareerCatalog.areas[domain.area] || {}).flat().map(norm));
+  for(const [source,value,weight] of [['Job title',job.title,1],['Requirements',job.requirements,3],['Responsibilities',job.responsibilities,2],['Description',job.description,2]]) {
+    const remaining=alternatives(value,weight,source,true);
+    for(const term of dictionary) {
+      const soft=softSkills.has(norm(term));
+      if((soft || !fieldSkills || fieldSkills.has(norm(term))) && contains(remaining,term)) add(term,soft ? 1 : weight,source);
     }
   }
   const result=[...entries.values()].sort((a,b)=>b.weight-a.weight || a.target.localeCompare(b.target)).slice(0,150);
-  const context = k=>['Job title','Description','Responsibilities'].includes(k.source);
-  const coreWeight=result.filter(k=>!context(k)).reduce((n,k)=>n+k.weight,0);
-  const contextWeight=result.filter(context).reduce((n,k)=>n+k.weight,0);
-  // Context can contribute at most 20% when explicit criteria are available.
-  if(coreWeight && contextWeight>coreWeight/4) for(const k of result.filter(context)) k.weight=k.weight*coreWeight/(4*contextWeight);
+  // When HR listed skills, those lead: skills only found in the text count for at most a quarter of the points.
+  const listed=result.filter(k=>!TEXT_SOURCES.includes(k.source)).reduce((n,k)=>n+k.weight,0);
+  const fromText=result.filter(k=>TEXT_SOURCES.includes(k.source)).reduce((n,k)=>n+k.weight,0);
+  if(listed && fromText>listed/3) for(const k of result.filter(k=>TEXT_SOURCES.includes(k.source))) k.weight=k.weight*listed/(3*fromText);
   return result;
 }
 
@@ -93,7 +106,9 @@ export function professionalEvidence(app) {
 export const APPLIED_ONLY_CREDIT = 0.5;
 function findSkill(evidence, alternatives, kind) {
   const aliases=alternatives.flatMap(t=>expand([t],kind));
-  const hit=v=>aliases.some(t=>contains(v,t) || canonical(v,kind)===canonical(t,kind));
+  // Also a listed skill that names the applicant's catalogue skill inside it: "Core Java" for Java, and
+  // "C / C++ / Java / Python / C#" for Python. Only catalogue skills, so free text such as "C" cannot match "C++".
+  const hit=v=>aliases.some(t=>contains(v,t) || canonical(v,kind)===canonical(t,kind)) || (knownSkill(v) && alternatives.some(t=>contains(t,v)));
   const applied=new Set(evidence.appliedOnlySkills.map(s=>s.toLowerCase()));
   const all=[...evidence.career.skills,...evidence.career.softSkills].filter(known);
   const fromProfile=all.find(v=>!applied.has(v.toLowerCase()) && hit(v));
@@ -177,16 +192,42 @@ export function jobDomain(job = {}, rules = {}) {
 
 // How well the applicant's course and chosen career interest fit the listing's field, from 0 to 1.
 // The course counts 60%, the interest 40%; when only one is known it counts alone.
+// A course the table cannot place (a bare "B.Sc." or "Diploma") is unknown, not a miss.
+const courseText = evidence => [evidence.qualification,evidence.specialisation].filter(known).join(' · ');
+function courseFitFor(area, course) {
+  const areas=course ? courseAreas(course) : new Map();
+  return areas.size ? areas.get(area) || 0 : null;
+}
 function backgroundFit(domain, evidence) {
   const c=evidence.career || {};
-  const course=[evidence.qualification,evidence.specialisation].filter(known).join(' · ');
-  const courseFit=course ? (courseAreas(course).get(domain.area) || 0) : null;
+  const course=courseText(evidence);
+  const courseFit=courseFitFor(domain.area,course);
   const interestFit=!known(c.area) ? null : domain.field && c.field===domain.field ? 1 : c.area===domain.area ? (domain.field ? 0.6 : 1) : 0;
   const credit=courseFit!==null && interestFit!==null ? 0.6*courseFit+0.4*interestFit : courseFit ?? interestFit ?? 0;
   const interest=known(c.field) ? c.field : known(c.area) ? c.area : '';
   const shown=[course && 'course: '+course, interest && 'interest: '+interest].filter(Boolean).join('; ');
   return {credit:Math.round(credit*100)/100,closest:shown || null,unknown:courseFit===null && interestFit===null};
 }
+
+// The field of work HR set for a listing is a requirement. An applicant is in it when their course trains for it
+// (or for a related field) or their career interest is in it. Comparing the career interest alone marked a Tourism
+// graduate who had picked "Business Analysis" as outside a ticketing job's field.
+export function fieldCheck(rules = {}, evidence = {}) {
+  const area=known(rules.careerArea) ? rules.careerArea.trim() : '';
+  if(!area) return null;
+  const c=evidence.career || {}, course=courseText(evidence);
+  const courseFit=courseFitFor(area,course);
+  const interest=[c.area,c.field].filter(known).join(' / ');
+  const status=courseFit>0 || (known(c.area) && c.area===area) ? 'met' : courseFit===null && !known(c.area) ? 'missing' : 'unmet';
+  const theirs=[course && `course (${course})`, interest && `career interest (${interest})`].filter(Boolean);
+  const reason=status==='met' ? (known(c.area) && c.area===area && courseFit!==1 ? `Their career interest (${interest}) is in this job's field, ${area}.`
+      : `Their course (${course}) ${courseFit===1 ? 'is in' : 'is related to'} this job's field, ${area}.`)
+    : status==='missing' ? `Their profile has no course or career interest to compare with this job's field, ${area}.`
+    : `Their ${theirs.join(' and ')} ${theirs.length>1 ? 'are' : 'is'} outside this job's field, ${area}.`;
+  return {label:'Field of work',required:area,provided:theirs.join('; ') || 'not provided',status,reason};
+}
+// The listing's requirement checks, with its field judged by course or interest instead of the interest alone.
+const listingChecks = (rules, evidence) => [...requirementChecks({...rules,careerArea:'',careerField:''},evidence), fieldCheck(rules,evidence)].filter(Boolean);
 
 // A listing whose rules name skills, courses or an experience target is scored on those rules alone.
 // Rules that only name a career field (or no rules) fall back to keywords from the listing text.
@@ -258,7 +299,7 @@ function ruleScore(job, app, rules) {
   // Months are asked for when applying; an older application without them scores 0 there but is not held back.
   // Background is a ranking aid, not a requirement, so a profile without a course or interest is not held back for it.
   const missingEvidence=details.filter(d=>d.unknown && d.kind!=='experience' && d.kind!=='background');
-  return {engine:'keywords',mode:'rules',version:5,score,details,checks:requirementChecks(rules,evidence),eligibilityChecked:true,
+  return {engine:'keywords',mode:'rules',version:6,score,details,checks:listingChecks(rules,evidence),eligibilityChecked:true,
     hasEvidence:values.length>0,missingEvidence:missingEvidence.map(d=>d.target),components,
     matchedKeywords:details.filter(d=>d.exact).map(d=>d.target),missingKeywords:details.filter(d=>!d.exact && d.kind!=='background').map(d=>d.target),
     coverage:details.length?Math.round(details.filter(d=>d.exact).length/details.length*100):0,reviewRequired:true};
@@ -282,13 +323,24 @@ export function keywordScore(job, app, rules = job.applicationRequirements?.matc
     const closest=candidates.find(v=>aliases.some(t=>contains(v,t) || canonical(v,k.kind)===canonical(t,k.kind)));
     return {...k,label:k.source,exact:!!closest,closest:closest || null,missing:!closest,unknown:!candidates.length,credit:closest?1:0};
   });
+  // How well the course and career interest fit the listing's field (HR's, else worked out from its skills or title):
+  // 30% of the score, or 60% when its text only names soft skills, which most applicants tick. Skills HR listed
+  // always lead, soft or not. A profile whose course and interest cannot be placed is not held back for it.
+  const domain=jobDomain(job,rules), fit=domain && backgroundFit(domain,evidence);
+  if(fit && !fit.unknown) {
+    const skillWeight=details.reduce((n,d)=>n+d.weight,0);
+    const softTextOnly=details.every(d=>TEXT_SOURCES.includes(d.source) && isSoft(d));
+    const share=!skillWeight ? 1 : softTextOnly ? 0.6 : 0.3;
+    details.push({target:`Background in ${domain.field || domain.area}`,alternatives:[],kind:'background',source:'Course and career interest',label:'Background',
+      weight:share===1 ? 1 : skillWeight*share/(1-share),exact:fit.credit===1,closest:fit.closest,evidence:'background',missing:fit.credit<1,unknown:false,credit:fit.credit});
+  }
   const total=details.reduce((n,d)=>n+d.weight,0), earned=details.reduce((n,d)=>n+d.weight*d.credit,0);
-  const missingEvidence=details.filter(d=>d.unknown && !['Job title','Description','Responsibilities'].includes(d.source));
-  return {engine:'keywords',version:4,score:total?Math.round(earned/total*1000)/10:null,
-    details,checks:requirementChecks(rules,evidence),eligibilityChecked:true,hasEvidence:values.length>0,
+  const missingEvidence=details.filter(d=>d.unknown && d.source!=='Job title' && d.kind!=='background');
+  return {engine:'keywords',version:5,score:total?Math.round(earned/total*1000)/10:null,
+    details,checks:listingChecks(rules,evidence),eligibilityChecked:true,hasEvidence:values.length>0,
     missingEvidence:missingEvidence.map(d=>d.target),
     components:{keywords:{points:total?Math.round(earned/total*1000)/10:0,weight:100}},
-    matchedKeywords:details.filter(d=>d.exact).map(d=>d.target),missingKeywords:details.filter(d=>!d.exact).map(d=>d.target),
+    matchedKeywords:details.filter(d=>d.exact && d.kind!=='background').map(d=>d.target),missingKeywords:details.filter(d=>!d.exact && d.kind!=='background').map(d=>d.target),
     coverage:details.length?Math.round(details.filter(d=>d.exact).length/details.length*100):0,reviewRequired:true};
 }
 

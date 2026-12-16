@@ -1469,11 +1469,13 @@
     .app-match-percent { display:flex; flex-direction:column; text-align:center; color:#1D4ED8; }
     .app-match-percent strong { font-size:24px; }
     .app-match-percent span { font-size:12px; color:var(--ink-mute); }
-    .applicant-details-dialog { width:min(1180px,96vw); max-height:92vh; margin:auto; padding:22px; border:1px solid #CBD5E1; border-radius:18px; color:var(--ink); background:#F8FAFC; }
-    .applicant-details-dialog::backdrop { background:rgba(15,23,42,.55); }
-    .applicant-dialog-header { display:flex; align-items:center; justify-content:flex-start; gap:16px; margin-bottom:14px; }
-    .applicant-dialog-header .btn-secondary { font-weight:600; }
-    .applicant-details-dialog .app-card { box-shadow:none; padding:16px; }
+    /* Applicant profile page: shown in place of the job's applicant list at #applicant=<job>/<id>, like the
+       employer portal, so the browser's Back button, a refresh and a new tab all work */
+    #panel-applications.showing-applicant #apps-jobs-view, #panel-applications.showing-applicant #apps-job-detail,
+    .content:has(#panel-applications.showing-applicant) .page-head { display:none !important; }
+    .ap-back { display:inline-flex; align-items:center; gap:6px; margin-bottom:16px; padding:0; border:0; background:none; font:inherit; font-size:14px; font-weight:600; color:var(--ink-mute); cursor:pointer; }
+    .ap-back:hover, .ap-back:focus-visible { color:var(--ink); }
+    .ap-who h2:focus { outline:none; }
     /* Applicant profile (same layout as the employer portal) */
     .ap-head { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:18px; align-items:center; padding:22px 26px; margin-bottom:18px; background:#fff; border:1px solid var(--line); border-radius:16px; }
     .ap-av { width:56px; height:56px; font-size:22px; }
@@ -1483,7 +1485,7 @@
     .ap-score strong { font-size:24px; }
     .ap-layout { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:18px; align-items:start; }
     .ap-main { display:grid; gap:26px; padding:26px; background:#fff; border:1px solid var(--line); border-radius:16px; }
-    .ap-side { display:grid; gap:18px; position:sticky; top:0; }
+    .ap-side { display:grid; gap:18px; position:sticky; top:84px; }
     .ap-box { padding:20px; background:#fff; border:1px solid var(--line); border-radius:16px; }
     .ap-sec h3, .ap-box h3 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-mute); margin:0 0 10px; }
     .ap-grid2 { display:grid; grid-template-columns:repeat(2,1fr); gap:10px 24px; }
@@ -1508,9 +1510,27 @@
     .ap-stage.s-selected { --dot:#047857; --tint:#ECFDF5; }
     .ap-stage.s-rejected { --dot:#EF4444; --tint:#FEF2F2; }
     .ap-status-msg { margin-top:10px; font-size:12.5px; color:var(--ink-mute); }
+    /* Why this verdict: one plain line under the name, then chip rows as on the employer portal */
+    .ap-why { margin:8px 0 0; padding:8px 12px; border-radius:10px; font-size:13.5px; line-height:1.45; background:#F8FAFC; color:var(--ink-2); }
+    .ap-why.is-not { background:#FEF2F2; color:#991B1B; }
+    .ap-why.is-info { background:#FFFBEB; color:#92400E; }
+    .ap-why.is-matched { background:#F0FDF4; color:#166534; }
+    .fit-box .fit-why { margin:0 0 6px; font-size:14px; color:var(--ink-mute); line-height:1.5; }
+    .fit-sub { margin:14px 0 6px; font-size:13px; color:var(--ink-mute); font-weight:600; }
+    .ap-sec h3 + .fit-sub, .fit-box > .fit-sub:first-child { margin-top:0; }
+    .fit-chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .fit-chips span { font-size:12.5px; padding:3px 10px; border-radius:99px; border:1px solid var(--line); color:var(--ink-mute); }
+    .fit-chips .ok { background:#F0FDF4; border-color:#BBF7D0; color:#166534; }
+    .fit-chips .half, .fit-chips .q { background:#FFFBEB; border-color:#FDE68A; color:#92400E; }
+    .fit-chips .no { background:#FEF2F2; border-color:#FECACA; color:#991B1B; }
+    .fit-questions { margin:0 0 0 18px; color:var(--ink-mute); font-size:14px; }
+    .fit-note { margin:10px 0 0; font-size:13px; color:var(--ink-mute); }
+    .fit-more { margin-top:16px; font-size:13px; color:var(--ink-mute); }
+    .fit-more summary { cursor:pointer; font-weight:600; }
+    .fit-more ul { margin:8px 0 8px 18px; }
     @media(max-width:960px) { .ap-layout { grid-template-columns:1fr; } .ap-side { position:static; order:-1; } }
     @media(max-width:560px) { .ap-head { grid-template-columns:auto minmax(0,1fr); padding:18px; } .ap-score { grid-column:1/-1; text-align:left; } .ap-main { padding:18px; } .ap-grid2 { grid-template-columns:1fr; } }
-    @media(max-width:600px) { .app-compact { align-items:stretch; flex-direction:column; } .app-compact-actions { justify-content:space-between; } .applicant-details-dialog { padding:12px; } }
+    @media(max-width:600px) { .app-compact { align-items:stretch; flex-direction:column; } .app-compact-actions { justify-content:space-between; } }
 
     /* MATCH BANNER & HIGHLIGHT PILLS */
     .app-match-banner {
@@ -2359,6 +2379,9 @@
       <div id="apps-container"></div><div class="apps-pager"><button id="matching-prev" class="pager-btn" type="button" onclick="loadMatchingPage(matchingOffset-25)">← Previous</button> <span id="matching-page" aria-live="polite"></span> <button id="matching-next" class="pager-btn" type="button" onclick="loadMatchingPage(matchingOffset+25)">Next →</button></div>
 
       </div>
+
+      <!-- Level 3: one applicant's profile page, in place of the list -->
+      <div id="apps-profile" hidden></div>
     </div>
 
     <!-- ========================================== -->
@@ -2818,6 +2841,7 @@
     };
 
     window.openJobApplicants = async function (jobId) {
+      if (String(jobId) !== String(selectedJobId)) window.closeApplicantPage?.();
       selectedJobId = jobId;
       const job = hrJobs.find(j => String(j.id) === String(jobId));
       const count = job ? job.applicantCount : overviewOther;
@@ -2897,6 +2921,7 @@
     };
 
     window.showJobsList = function () {
+      window.closeApplicantPage?.();
       ++matchingRequest;
       selectedJobId = null;
       document.getElementById('apps-job-detail').style.display = 'none';
@@ -2906,6 +2931,7 @@
 
     // Tab switcher
     window.switchAdminTab = function (tabId) {
+      window.closeApplicantPage?.();
       document.querySelectorAll('.admin-tab-btn').forEach(btn => { btn.classList.remove('active'); btn.removeAttribute('aria-current'); });
       document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.remove('active'));
 
@@ -2994,6 +3020,8 @@
         } else {
           showJobsList();
         }
+        // A refreshed or shared #applicant=<job>/<id> address opens that applicant's page.
+        if (!background) window.syncApplicantRoute?.(false);
       } catch (err) {
         if(automaticRequest !== automaticVersion) return;
         console.error('Error loading applications:', err);
@@ -3081,8 +3109,6 @@
 
       if (emptyBox) emptyBox.style.display = 'none';
 
-      const highlights = window._activeHighlightKeywords || new Set();
-
       container.innerHTML = apps.map((app) => {
         const hasResume = !!app.resumeUrl || !!app.resumeBlob || (app.resumeFileName && app.resumeFileName.length > 0);
         const resumeName = app.resumeFileName || 'resume.pdf';
@@ -3099,8 +3125,9 @@
 
         // Match banner if matching against a job
         const matchInfo = app._matchInfo;
-        const rankLabel = document.getElementById('matching-status').value === 'matched'
-          ? '<p><strong>Rank ' + (matchingOffset + allCandidateApplications.indexOf(app) + 1) + '</strong></p>' : '';
+        const listed = allCandidateApplications.indexOf(app); // -1 when opened from an address, off the list's page
+        const rankLabel = document.getElementById('matching-status').value === 'matched' && listed >= 0
+          ? '<p><strong>Rank ' + (matchingOffset + listed + 1) + '</strong></p>' : '';
         const matchBannerHtml = rankLabel + LocalApplicantAI.banner(app, escapeHtml);
 
         if (!detailContainer) {
@@ -3116,7 +3143,7 @@
               <div class="app-date">${escapeHtml(app.degree || 'Qualification not provided')} · ${escapeHtml(formattedDate)}</div>
               ${why ? `<div class="app-row-why" title="${escapeHtml(why)}">${escapeHtml(why)}</div>` : ''}
             </div>
-            <div class="app-match-percent ${tone}"><strong>${scored ? result.score + '/100' : 'Review needed'}</strong><span>Keyword match</span></div>
+            <div class="app-match-percent ${tone}"><strong>${scored ? result.score + '/100' : 'Review needed'}</strong><span>Job fit</span></div>
             <button type="button" class="btn-secondary app-row-btn" data-view-app="${escapeHtml(String(app.id))}">View details</button>
           </article>`;
         }
@@ -3144,22 +3171,21 @@
           ['Available', app.availability], ['Expected salary', app.expected_salary],
           ['Current location', app.current_location ? app.current_location + relocate : ''],
           ['Preferred location', app.preferredLocation], ['Work mode', app.workMode]]);
-        const careerHtml = section('Career interests', [
-          ['Interest area', career.area], ['Field', career.field],
-          ['Soft skills', Array.isArray(career.softSkills) ? career.softSkills.join(', ') : '']]);
+        const careerHtml = section('Career interests', [['Interest area', career.area], ['Field', career.field]]);
         const portfolioHtml = app.portfolio_url && /^https?:\/\//i.test(app.portfolio_url)
           ? `<section class="ap-sec"><h3>Portfolio</h3><a href="${escapeHtml(app.portfolio_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(app.portfolio_url)}</a></section>` : '';
         const answers = (Array.isArray(app.screening_answers) ? app.screening_answers : []).filter(qa => qa && qa.question);
         const answersHtml = answers.length
           ? `<section class="ap-sec"><h3>Answers to the listing's questions</h3>${answers.map(qa => `<div class="ap-row ap-qa"><span>${escapeHtml(qa.question)}</span><b>${escapeHtml(qa.answer || '')}</b></div>`).join('')}</section>` : '';
-        // Highlight matching skills
-        const skillPillsHtml = skills.map(s => {
-          const sLower = s.toLowerCase();
-          const isHit = Array.from(highlights).some(k => k && (sLower.includes(k) || k.includes(sLower)));
-          return `<span class="skill-pill ${isHit ? 'highlight-pill' : ''}">${escapeHtml(s)}${isHit ? ' ★' : ''}</span>`;
-        }).join('');
-        const skillsHtml = skills.length ? `<section class="ap-sec"><h3>Skills</h3><div class="app-skills-row">${skillPillsHtml}</div></section>` : '';
-        const analysisHtml = `<section class="ap-sec"><h3>Match analysis</h3>${matchBannerHtml.replace('<details>', '<details open>')}</section>`;
+        // Skills as the employer portal shows them: what they chose on their profile, and what they ticked for this listing.
+        const chipGroup = (title, list) => {
+          const items = (Array.isArray(list) ? list : []).map(s => String(s).trim()).filter(s => s && s !== "I don't know yet").slice(0, 40);
+          return items.length ? `<div class="fit-sub">${escapeHtml(title)}</div><div class="fit-chips">${items.map(s => `<span>${escapeHtml(s)}</span>`).join('')}</div>` : '';
+        };
+        const skillGroups = chipGroup('Technical skills they chose', skills) + chipGroup('Soft skills they chose', career.softSkills)
+          + chipGroup('Skills they confirmed for this listing', app.matched_skills);
+        const skillsHtml = skillGroups ? `<section class="ap-sec"><h3>Skills</h3>${skillGroups}</section>` : '';
+        const analysisHtml = `<section class="ap-sec"><h3>Job fit</h3>${matchBannerHtml}</section>`;
 
         const contactRows = [['WhatsApp / phone', app.phone], ['Email', app.email], ['Applied for', app.jobRole || 'Quick Apply Match']]
           .filter(([, v]) => v).map(row).join('');
@@ -3186,12 +3212,13 @@
                   <span class="resume-badge ${hasResume ? 'attached' : 'none'}">${hasResume ? '✓ Resume uploaded' : 'No resume'}</span>
                 </div>
                 <div class="ap-sub">${escapeHtml(app.jobRole || 'Quick Apply Match')} · applied ${escapeHtml(formattedDate)}</div>
+                ${result.explanation ? `<p class="ap-why ${tone}">${escapeHtml(result.explanation)}</p>` : ''}
               </div>
-              <div class="app-match-percent ${tone} ap-score"><strong>${scored ? result.score + '/100' : '–'}</strong><span>${scored ? 'Keyword match' : 'Not scored'}</span></div>
+              <div class="app-match-percent ${tone} ap-score"><strong>${scored ? result.score + '/100' : '–'}</strong><span>${scored ? 'Job fit' : 'Not scored'}</span></div>
             </div>
             <div class="ap-layout">
               <div class="ap-main">
-                ${educationHtml}${experienceHtml}${careerHtml}${skillsHtml}${portfolioHtml}${analysisHtml}${answersHtml}
+                ${educationHtml}${experienceHtml}${careerHtml}${skillsHtml}${analysisHtml}${portfolioHtml}${answersHtml}
               </div>
               <aside class="ap-side">
                 <section class="ap-box" id="ap-status-slot"></section>
@@ -3216,22 +3243,99 @@
       });
     }
 
+    // ---------- Applicant profile page ----------
+    // Shown in place of the job's applicant list, like the employer portal, at #applicant=<job>/<id>: the browser's
+    // Back button, a refresh and a link opened in a new tab all work.
+    let profileApp = null, profileScroll = 0, profileFromList = false, profileRoute = 0;
+    const applicantHash = (jobId, appId) => '#applicant=' + encodeURIComponent(jobId) + '/' + encodeURIComponent(appId);
+    function applicantRoute() {
+      const m = /^#applicant=([^/]+)\/([^/]+)$/.exec(window.location.hash);
+      return m ? { jobId: decodeURIComponent(m[1]), appId: decodeURIComponent(m[2]) } : null;
+    }
+    function clearApplicantHash() {
+      if (applicantRoute()) history.replaceState(history.state, '', window.location.pathname + window.location.search + '#applications');
+    }
+    // The open applicant also counts for resume and delete buttons when they are not on the list's current page.
+    window.applicantById = id => allCandidateApplications.find(a => String(a.id) === String(id))
+      || (profileApp && String(profileApp.id) === String(id) ? profileApp : null);
+
+    function openApplicantPage(app, fromList) {
+      if (!profileApp) profileScroll = window.scrollY;
+      profileApp = app; profileFromList = fromList;
+      const page = document.getElementById('apps-profile');
+      const back = document.createElement('button');
+      back.type = 'button'; back.className = 'ap-back'; back.textContent = '← All applicants';
+      back.addEventListener('click', () => window.leaveApplicantPage());
+      const body = document.createElement('div');
+      page.replaceChildren(back, body);
+      renderApplications([app], body);
+      mountHiringStatus(app, body.querySelector('#ap-status-slot'));
+      document.getElementById('panel-applications').classList.add('showing-applicant');
+      page.hidden = false;
+      window.scrollTo(0, 0);
+      const title = body.querySelector('.ap-who h2');
+      if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
+    }
+
+    window.closeApplicantPage = function (keepHash = false) {
+      if (!profileApp) return;
+      profileApp = null;
+      const page = document.getElementById('apps-profile');
+      page.hidden = true; page.replaceChildren();
+      document.getElementById('panel-applications').classList.remove('showing-applicant');
+      if (!keepHash) clearApplicantHash();
+      window.scrollTo(0, profileScroll);
+    };
+
+    // Back to the list where HR left it: through history when the page was opened from the list, so the
+    // browser's own Back button and this link agree.
+    window.leaveApplicantPage = function () {
+      if (profileFromList && applicantRoute()) history.back();
+      else window.closeApplicantPage();
+    };
+
+    // The list shows 25 applicants a page; a refreshed or shared address can name one on another page.
+    async function findApplicant(jobId, appId) {
+      const listed = allCandidateApplications.find(a => String(a.id) === String(appId));
+      if (listed) return listed;
+      const row = (await loadAutomaticJob(jobId)).find(r => String(r.id) === String(appId));
+      return row ? asApplicant({ ...row, ai_review: LocalApplicantAI.review(row, MATCH_MINIMUM) }) : null;
+    }
+
+    // Make the screen match the address: #applicant=<job>/<id> shows that applicant's page, anything else the list.
+    window.syncApplicantRoute = async function (fromList) {
+      const route = applicantRoute(), request = ++profileRoute;
+      if (!route) { window.closeApplicantPage(); return; }
+      if (profileApp && String(profileApp.id) === route.appId) return;
+      window.closeApplicantPage(true); // another applicant's page; the address already names the next one
+      const known = route.jobId === OTHER_APPS || hrJobs.some(j => String(j.id) === route.jobId);
+      try {
+        if (!known) throw Error('Listing not found');
+        // The job's list sits behind the page, so "All applicants" returns to it.
+        if (String(selectedJobId) !== route.jobId) window.openJobApplicants(route.jobId);
+        const app = await findApplicant(route.jobId, route.appId);
+        if (request !== profileRoute) return;
+        if (!app) throw Error('Applicant not found');
+        openApplicantPage(app, fromList);
+      } catch (error) {
+        if (request !== profileRoute) return;
+        clearApplicantHash(); window.closeApplicantPage();
+      }
+    };
+    window.addEventListener('hashchange', () => {
+      if (document.getElementById('admin-main').style.display !== 'none') window.syncApplicantRoute(!profileApp);
+    });
+
     window.viewApplicantDetails = function(appId) {
       const app = allCandidateApplications.find(a => String(a.id) === String(appId));
-      if (!app) return;
-      document.getElementById('applicant-details-dialog')?.close();
-      const dialog = document.createElement('dialog');
-      dialog.id = 'applicant-details-dialog'; dialog.className = 'applicant-details-dialog';
-      dialog.setAttribute('aria-label', 'Applicant details: ' + (app.name || 'Candidate'));
-      const header = document.createElement('div'); header.className = 'applicant-dialog-header';
-      const close = document.createElement('button'); close.type = 'button'; close.className = 'btn-secondary'; close.textContent = '← All applicants'; close.autofocus = true;
-      close.onclick = () => dialog.close(); header.append(close);
-      const body = document.createElement('div');
-      dialog.append(header, body); document.body.append(dialog);
-      renderApplications([app], body);
+      if (!app || !selectedJobId) return;
+      history.pushState(null, '', applicantHash(selectedJobId, app.id));
+      openApplicantPage(app, true);
+    };
 
-      // Hiring status: one button per step, like the employer portal. Choosing a step saves it.
-      const slot = body.querySelector('#ap-status-slot');
+    // Hiring status: one button per step, like the employer portal. Choosing a step saves it.
+    function mountHiringStatus(app, slot) {
+      if (!slot) return;
       const steps = {received:'Received',under_review:'Under review',shortlisted:'Shortlisted',interview:'Interview',selected:'Selected',rejected:'Rejected by HR'};
       const feedback = document.createElement('p'); feedback.className = 'ap-status-msg'; feedback.setAttribute('role', 'status');
       const list = document.createElement('div'); list.className = 'ap-stages'; list.setAttribute('role', 'group'); list.setAttribute('aria-label', 'HR application status');
@@ -3264,13 +3368,11 @@
       }
       paint();
       slot.append(heading, list, feedback);
-      dialog.addEventListener('close', () => dialog.remove());
-      dialog.showModal();
-    };
+    }
 
     // Download/Preview resume trigger
     window.handleDownloadAppResume = async function (appId, previewOnly) {
-      const app = allCandidateApplications.find(a => String(a.id) === String(appId));
+      const app = window.applicantById(appId);
       if (!app) {
         alert('Application record not found.');
         return;
@@ -3288,7 +3390,7 @@
 
     // Delete application from internal portal AND Supabase database
     window.handleDeleteApp = async function (appId) {
-      const app = allCandidateApplications.find(a => String(a.id) === String(appId));
+      const app = allCandidateApplications.find(a => String(a.id) === String(appId)) || window.applicantById?.(appId);
       const candidateName = app ? app.name : 'this candidate';
 
       if (!confirm(`Are you sure you want to delete "${candidateName}"?\nThis will remove the candidate from this portal and also delete their record from Supabase.`)) return;
@@ -3299,8 +3401,8 @@
         if (!data || data.length !== 1) throw new Error('Application was not deleted. Check staff access and refresh.');
       } catch (err) { alert('Could not delete application: ' + err.message); return; }
 
-      // 3. Update UI
-      document.getElementById('applicant-details-dialog')?.close();
+      // 3. Update UI: back to the list the deleted applicant was on
+      window.leaveApplicantPage?.();
       allCandidateApplications = allCandidateApplications.filter(a => String(a.id) !== String(appId));
       const counterBadge = document.getElementById('app-counter-badge');
       if (counterBadge) counterBadge.textContent = allCandidateApplications.length;
@@ -3316,12 +3418,21 @@
       await loadMatchingPage(0);
     };
 
+    // Database row → the shape the applicant list and profile page read.
+    function asApplicant(row) {
+      return { ...row, phone:row.whatsapp, gradYear:row.grad_year,
+        isStudent:row.is_student, courseName:row.course_name, preferredLocation:row.preferred_location,
+        workMode:row.work_mode, jobRole:row.job_role, resumeUrl:row.resume_url,
+        resumeFileName:row.resume_url ? row.resume_url.split('/').pop() : '', createdAt:row.created_at };
+    }
+    const MATCH_MINIMUM = 60; // match cutoff out of 100; raise it for stricter matching
+
     // Job views consume the automatic session cache; clicks only change the view.
     window.loadMatchingPage = async function(offset = 0) {
       if (!selectedJobId) return;
       const request = ++matchingRequest, jobId = selectedJobId;
       const status = document.getElementById('matching-status').value;
-      const minimum = 60; // match cutoff out of 100; raise it for stricter matching
+      const minimum = MATCH_MINIMUM;
       document.querySelectorAll('[data-applicant-section]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.applicantSection === status));
       });
@@ -3338,17 +3449,14 @@
         if (request !== matchingRequest || selectedJobId !== jobId) return;
         const data = LocalApplicantAI.page(rows, {status, minimum, offset});
         matchingOffset = data.offset;
-        allCandidateApplications = data.rows.map(row => ({ ...row, phone:row.whatsapp, gradYear:row.grad_year,
-          isStudent:row.is_student, courseName:row.course_name, preferredLocation:row.preferred_location,
-          workMode:row.work_mode, jobRole:row.job_role, resumeUrl:row.resume_url,
-          resumeFileName:row.resume_url ? row.resume_url.split('/').pop() : '', createdAt:row.created_at }));
+        allCandidateApplications = data.rows.map(asApplicant);
         const counts = data.counts;
         document.getElementById('matched-section-count').textContent = counts.matched;
         document.getElementById('all-section-count').textContent = counts.all;
         document.getElementById('rejected-section-count').textContent = counts.not_matched;
         const error = rows.find(a => a.ai_error)?.ai_error;
         document.getElementById('applicant-analysis-status').textContent = error ||
-          (rows.length ? (jobId === OTHER_APPS ? 'A linked job is needed to calculate keyword scores.' : 'Automatically scored against job keywords · Updates every minute · Match threshold 60/100') : 'No applicants for this job yet.');
+          (rows.length ? (jobId === OTHER_APPS ? 'A linked job is needed to score these applicants.' : 'Scored on the listing\'s skills and field of work · Updates every minute · Match threshold 60/100') : 'No applicants for this job yet.');
         document.getElementById('matching-page').textContent = data.total ? (matchingOffset+1) + '–' + (matchingOffset+data.rows.length) + ' of ' + data.total : 'No applicants in this view';
         document.getElementById('matching-prev').disabled = matchingOffset === 0;
         document.getElementById('matching-next').disabled = matchingOffset+25 >= data.total;

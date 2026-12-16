@@ -71,6 +71,9 @@
       case 'ask': bubble('bot', md(S['Did you mean'])); chips(qChips(ev.ids).concat([{ text: S['Something else'], act: 'else' }])); break;
       case 'none': bubble('bot', md(S['Not sure'])); chips(qChips(suggested()).concat(contactChips())); break;
       case 'care': bubble('bot', md(KB.safety.l1.message)); break;
+      case 'consult': bubble('bot', '<p>Happy to help. You can talk to our career consultant directly, or schedule a call at a time that suits you:</p>' +
+        '<p><a href="tel:+918089494994">+91 80894 94994</a><br><a href="tel:+918590849708">+91 85908 49708</a></p>' +
+        '<p>Call or message either number to schedule a call. Our team will be glad to guide you.</p>'); break;
       case 'crisis': bubble('bot crisis', md(KB.safety.l2.message) + (KB.safety.l2.after ? '<p>' + inline(KB.safety.l2.after) + '</p>' : '')); break;
     }
   }
@@ -101,6 +104,7 @@
       case 'answer': speak(KB.entries[ev.id].answer, 'happy', 'present'); break;
       case 'ask': speak(S['Did you mean'], 'curious', 'nod'); break;
       case 'none': speak(S['Not sure'], 'sorry', 'shrug'); break;
+      case 'consult': speak('Happy to help. Call our career consultant to schedule a call.', 'happy', 'nod'); break;
       case 'care': case 'crisis': speak(ev.k === 'care' ? KB.safety.l1.message : KB.safety.l2.message, 'empathetic'); break;
     }
   }
@@ -191,7 +195,7 @@
     var t = input.value.trim(); if (!t || busy) return;
     input.value = ''; answerTyped(t);
   });
-  $('helpme').addEventListener('click', function () { add({ k: 'crisis' }); });
+  $('helpme').addEventListener('click', function () { add({ k: 'consult' }); });
   $('restart').addEventListener('click', function () {
     events = []; log.innerHTML = ''; try { sessionStorage.removeItem(STORE); } catch (e) { }
     if (lion) lion.play('wave');

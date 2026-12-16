@@ -29,7 +29,7 @@
   function lock() {
     window.stopAutomaticApplicantReview?.();
     window.LocalApplicantAI?.reset();
-    document.getElementById('applicant-details-dialog')?.close?.();
+    window.closeApplicantPage?.(true); // HR page only: drop an open applicant profile (its address stays, so unlocking returns to it)
     if (typeof matchingRequest !== 'undefined') ++matchingRequest;
     verificationVersion++;
     gate.style.display = ''; main.style.display = 'none';

@@ -37,9 +37,10 @@ export function agentReview(job,result,evidence) {
       questions.push(`Clarify your current experience with ${claim}.`);
     }
   }
-  // Background fit is a ranking aid, not a requirement to ask the applicant about.
-  const explicit=result.details.filter(d=>!['Job title','Description','Responsibilities'].includes(d.source) && d.kind!=='background');
-  if(!explicit.length) concerns.push('This job has no explicit skill or academic criteria; title similarity alone is insufficient for a match recommendation.');
+  // Background fit is a ranking aid, not a requirement to ask the applicant about. Skills found in the listing's
+  // text are catalogue skills (not ordinary words), so they are criteria too; a word in the title alone is not.
+  const explicit=result.details.filter(d=>d.source!=='Job title' && d.kind!=='background');
+  if(!explicit.length) concerns.push('This listing has no explicit skills or courses to compare. Add skills to the listing to score its applicants.');
   for(const check of result.checks.filter(c=>c.status==='missing')) questions.push(`Please provide evidence for ${check.label}: ${check.required}.`);
   for(const term of result.missingEvidence || []) questions.push(`What experience or project demonstrates ${term}?`);
   const gaps=explicit.filter(d=>!d.exact).map(d=>d.target);

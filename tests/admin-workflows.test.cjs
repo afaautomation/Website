@@ -147,6 +147,53 @@ test('application deletion uses the selected ID and keeps the UI unchanged on fa
   await ctx.window.handleDeleteApp('one'); assert.equal(field, 'id'); assert.equal(value, 'one'); assert.equal(ctx.allCandidateApplications.length, 2);
   fail = false; await ctx.window.handleDeleteApp('one'); assert.equal(ctx.allCandidateApplications.length, 1); assert.equal(ctx.allCandidateApplications[0].id, 'two');
 });
+test('an applicant opens as a full page with its own address, and Back, refresh and unknown listings behave', async () => {
+  const fake = () => { const el = { hidden: false, style: {}, children: [], classList: { set: new Set(), add(c) { this.set.add(c); }, remove(c) { this.set.delete(c); }, contains(c) { return this.set.has(c); } },
+    append(...c) { el.children.push(...c); }, replaceChildren(...c) { el.children = c; }, addEventListener(type, fn) { el['on' + type] = fn; }, setAttribute() {}, focus() {}, querySelector: () => null };
+    return el; };
+  const els = { 'apps-profile': fake(), 'panel-applications': fake(), 'admin-main': fake() };
+  els['apps-profile'].hidden = true; els['admin-main'].style.display = 'block';
+  const location = { hash: '#applications', pathname: '/admin.html', search: '' };
+  const pushes = [], opened = [], listeners = {};
+  let backs = 0;
+  const ctx = vm.createContext({ location, document: { getElementById: id => els[id], createElement: fake },
+    history: { state: null, pushState(s, t, url) { pushes.push(url); location.hash = url; }, replaceState(s, t, url) { location.hash = url.slice(url.indexOf('#')); }, back() { backs++; } },
+    scrollY: 480, scrollTo(x, y) { ctx.scrolled = y; }, addEventListener(type, fn) { listeners[type] = fn; },
+    allCandidateApplications: [{ id: 'a1', name: 'Listed' }], selectedJobId: 'j1', hrJobs: [{ id: 'j1' }], OTHER_APPS: '__other__',
+    renderApplications: ([app], body) => { body.rendered = app.id; },
+    loadAutomaticJob: async () => [{ id: 'a9', name: 'Second page', whatsapp: '1' }], asApplicant: row => ({ ...row, phone: row.whatsapp }),
+    LocalApplicantAI: { review: () => ({ status: 'matched' }) }, MATCH_MINIMUM: 60 });
+  ctx.window = ctx;
+  ctx.openJobApplicants = jobId => { opened.push(jobId); ctx.selectedJobId = jobId; };
+  vm.runInContext(extract(admin, '    // ---------- Applicant profile page', '    // Download/Preview resume trigger'), ctx);
+  const shown = () => !els['apps-profile'].hidden && els['panel-applications'].classList.contains('showing-applicant');
+  const rendered = () => els['apps-profile'].children[1]?.rendered;
+
+  // From the list: its own address, the list hidden, and "All applicants" goes back through history.
+  ctx.viewApplicantDetails('a1');
+  assert.deepEqual(pushes, ['#applicant=j1/a1']); assert.ok(shown()); assert.equal(rendered(), 'a1');
+  assert.equal(els['apps-profile'].children[0].textContent, '← All applicants');
+  ctx.leaveApplicantPage(); assert.equal(backs, 1);
+  location.hash = '#applications'; await listeners.hashchange();
+  assert.ok(!shown()); assert.equal(ctx.scrolled, 480, 'The list is back where HR left it');
+
+  // A refreshed address opens an applicant who is not on the list's current page; leaving it does not leave the console.
+  location.hash = '#applicant=j1/a9';
+  await ctx.syncApplicantRoute(false);
+  assert.ok(shown()); assert.equal(rendered(), 'a9'); assert.equal(ctx.applicantById('a9').phone, '1', 'Resume and delete buttons find them');
+  ctx.leaveApplicantPage(); assert.equal(backs, 1); assert.ok(!shown()); assert.equal(location.hash, '#applications');
+
+  // An address for a listing that no longer exists falls back to the list.
+  location.hash = '#applicant=gone/a1';
+  await ctx.syncApplicantRoute(false);
+  assert.ok(!shown()); assert.equal(location.hash, '#applications'); assert.deepEqual(opened, []);
+
+  // Another job's applicant: that job's list is opened behind the page.
+  ctx.hrJobs.push({ id: 'j2' }); location.hash = '#applicant=j2/a1';
+  await ctx.syncApplicantRoute(false);
+  assert.deepEqual(opened, ['j2']); assert.ok(shown());
+  ctx.closeApplicantPage(); assert.equal(location.hash, '#applications');
+});
 test('an empty job database replaces stale browser listings', async () => {
   let cached;
   const ctx = vm.createContext({ isSupabaseConfigured: () => true, supabaseClient: { rpc: async () => ({ data: [], error: null }) },
