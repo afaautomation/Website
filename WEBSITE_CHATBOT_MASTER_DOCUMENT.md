@@ -321,7 +321,7 @@ On `our-story.html`, Kompetenzen structures its ecosystem into six connected sta
 - **Duration & Format Note:**
   - The **website (`/sales-engineering-course-details` and `/b-school`)** describes a **6-Month** B2B Technical Sales & Solution Engineering programme (Offline Kochi/Trivandrum & Online Live) covering B2B SaaS, MEDDPICC, Technical Discovery, Product Demos & POCs, Enterprise RFPs, ROI Calculators, Salesforce & HubSpot CRM, and AI Sales Automation (40% daily live pitch simulations).
   - The **linked official PDF (`Sales Engineering_Syllabus_2026.pdf`)** outlines an intensive **45-Day / 90-Hour (2 Hours/Day, 9 Modules)** practical-first day-by-day session plan covering both B2C and B2B sales, HubSpot CRM, LinkedIn, ChatGPT/AI tools, and placement mastery.
-  - *(Chatbot Guidance: Present both cleanly and advise prospective students to confirm current batch duration/format with Admissions on `+91 85908 86009`.)*
+  - *(Chatbot Guidance: Present both cleanly and advise prospective students to confirm current batch duration/format with Admissions on `+91 62383 02063`.)*
 - **Who It Is For:** Fresh graduates & final-year students (B.Tech, BE, BBA, BCom, MBA), engineering graduates wanting high-pay tech sales/pre-sales roles, B2B sales reps upskilling, job seekers wanting live pitch simulations & placement support.
 - **45-Day / 90-Hour Day-by-Day Syllabus (`Sales Engineering_Syllabus_2026.pdf`):**
   - **Module 1 (Days 1–5 · 10 Hrs) — Sales Mindset & Foundation:** Sales career & fixed+incentive pay, B2B vs B2C, 5-stage buyer journey, overcoming rejection fear (Law of Large Numbers), code & ethics.
@@ -522,7 +522,7 @@ TCS, Infosys, Accenture, IBM, Tech Mahindra, UST, Allianz, Quest Global, Sutherl
 
 ### Disclaimer (`/disclaimer` — Last updated 27 November 2026)
 - **"Verified" Badge:** Means the listing was posted by Kompetenzen's placement team or by an employer company vetted and approved by Kompetenzen. It does **not** guarantee the job, salary, or employer behaviour.
-- **Never Pay for a Job:** Report anyone asking for money in Kompetenzen's name to `info@kompetenzen.in` or `+91 85908 86009`.
+- **Never Pay for a Job:** Report anyone asking for money in Kompetenzen's name to `info@kompetenzen.in` or `+91 62383 02063`.
 - **Non-Guarantee of Placement:** Placement figures (5,000+ placed, 500+ partners) reflect past results; individual outcomes depend on skills, effort, and market conditions.
 - **Automated Tools:** Fit scores, keyword matches, and Resume Builder AI suggestions are automated aids and can be inaccurate; users should verify outputs.
 
