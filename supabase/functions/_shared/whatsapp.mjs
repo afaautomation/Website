@@ -5,8 +5,8 @@
 // new names let them be approved while the old ones keep working.
 export const DEFAULT_TEMPLATES = {
   received: 'application_received_v2',
-  matched: 'application_matched_v2',
-  not_matched: 'application_not_matched_v2',
+  matched: 'application_matched_next_steps',
+  not_matched: 'application_not_matched_reason',
   hr_status: 'application_status_update_v2',
   digest: 'job_digest_v2'
 };
@@ -76,6 +76,19 @@ export function optOutSenders(payload) {
     }
   }
   return [...numbers];
+}
+
+// Quick-reply taps (the YES button): [{ from, text, replyTo }]. replyTo is the id of the template message answered.
+export function quickReplies(payload) {
+  const found = [];
+  for (const entry of payload?.entry || []) for (const change of entry.changes || []) {
+    for (const m of change.value?.messages || []) {
+      const said = String(m.button?.text ?? m.button?.payload ?? m.interactive?.button_reply?.title ?? m.text?.body ?? '').trim();
+      const phone = '+' + String(m.from || '').replace(/\D/g, '');
+      if (/^yes\b/i.test(said) && /^\+[1-9]\d{7,14}$/.test(phone)) found.push({ from: phone, text: said.slice(0, 40), replyTo: m.context?.id || null });
+    }
+  }
+  return found;
 }
 
 // Messages Meta accepted but later could not deliver: [{ id, code }].

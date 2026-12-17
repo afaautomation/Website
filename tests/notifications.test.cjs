@@ -4,9 +4,15 @@ const fs=require('node:fs');
 test('notification wording and safe retry decisions',async()=>{
   const {messageFor,whatsappParams,failureState}=await import('../supabase/functions/notification-worker/messages.mjs');
   const job={title:'Developer',company:'Acme',name:'Asha',job_id:'j1'};
-  assert.match(messageFor({...job,event:'matched'},'https://example.test').text,/^Hi Asha,[\s\S]*Developer at Acme[\s\S]*eligibility assessment[\s\S]*registered contact details/);
-  const failure=messageFor({...job,event:'not_matched',reasons:['Python: essential skill explicitly not selected']},'https://example.test').text;
-  assert.match(failure,/does not currently meet one or more of the specified requirements[\s\S]*career-consultation[\s\S]*Best regards,\nKompetenzen Technologies/);
+  const good=messageFor({...job,event:'matched'},'https://example.test').text;
+  assert.match(good,/^Hey Asha! 👋[\s\S]*matches the Developer opportunity at Acme[\s\S]*Career Consultant will connect with you within 48 hours[\s\S]*Reply YES[\s\S]*Team Kompetenzen\nYour Career\. Your Next Move\./);
+  const reason="The role needs skills like recruitment and onboarding that aren't clearly reflected in your profile yet.";
+  const failure=messageFor({...job,event:'not_matched',reason},'https://example.test').text;
+  assert.match(failure,/^Hey Asha! 👋[\s\S]*Developer role at Acme[\s\S]*not quite the right match[\s\S]*recruitment and onboarding that aren't clearly reflected[\s\S]*Career Consultant is here to help[\s\S]*reply YES[\s\S]*Team Kompetenzen/);
+  assert.doesNotMatch(failure,/regret|rejected|Career Consultation service/);
+  assert.deepEqual(whatsappParams({...job,event:'not_matched',reason:'Line one\n\nline two'}),['Asha','Developer','Acme','Line one\n\nline two'.replace(/\s+/g,' ')]);
+  assert.match(whatsappParams({...job,event:'not_matched'})[3],/aren't clearly reflected/,'a missing reason still reads well');
+  assert.deepEqual(whatsappParams({...job,event:'matched'}),['Asha','Developer','Acme']);
   assert.match(messageFor({event:'received',title:'Developer'},'https://example.test').text,/^Hi there,\n\nYour application for Developer has been/,'older rows without name or company');
   const hr=messageFor({...job,event:'hr_status',status:'shortlisted'},'https://example.test').text;
   assert.match(hr,/Hiring Company: Acme\nApplication Status: Shortlisted\n\nCongratulations/);
@@ -38,6 +44,7 @@ test('database consent, atomic queueing, deduplication, status events and claim 
     await db.exec(fs.readFileSync('migrations/20261103_notification_details.sql','utf8')); // rerunnable; restores the new payload after the rerun above
     await db.exec(fs.readFileSync('migrations/20261116_matching_job_alerts.sql','utf8'));
     await db.exec(fs.readFileSync('migrations/20261117_job_alert_button.sql','utf8').replace(/^notify pgrst.*$/m,''));
+    await db.exec(fs.readFileSync('migrations/20261218_match_messages.sql','utf8'));
     const uid='00000000-0000-0000-0000-000000000001';
     await db.exec(`insert into auth.users values('${uid}','test@example.invalid'); set test.uid='${uid}';
       insert into candidate_profiles(user_id,name,whatsapp) values('${uid}','Test','+919876543210');`);
@@ -107,8 +114,27 @@ test('database consent, atomic queueing, deduplication, status events and claim 
     const alternatives=(await db.query('select notification_alternatives($1,null) jobs',[uid])).rows[0].jobs;
     assert.ok(alternatives.some(a=>a.id===job));
     await db.query('insert into job_applications(user_id,job_id) values ($1,$2)',[uid,job]);
-    assert.equal(Number((await db.query("select count(*) n from notification_queue where payload->>'event'='matched'")).rows[0].n),2);
-    assert.equal((await db.query("select payload->>'company' c from notification_queue where payload->>'event'='matched' limit 1")).rows[0].c,'Acme');
+    assert.equal(Number((await db.query("select count(*) n from notification_queue where payload->>'event' in ('matched','not_matched')")).rows[0].n),0,'matched and not-matched are no longer sent automatically');
+    // HR sends them from the applicant profile
+    const appId=(await db.query('select id from job_applications where job_id=$1',[job])).rows[0].id;
+    const send=async(event,reason)=>(await db.query('select admin_send_match_message($1,$2,$3) r',[appId,event,reason])).rows[0].r;
+    await assert.rejects(send('not_matched',''),/reason is needed/);
+    await assert.rejects(send('selected','x'),/Invalid message/);
+    const sentNow=await send('not_matched',"The role needs skills like Python that aren't clearly reflected in your profile yet.");
+    assert.equal(sentNow.queued,2); assert.equal(sentNow.whatsapp_opted_in,true);
+    const queued=(await db.query("select channel,payload from notification_queue where event_key=$1 order by channel",[appId+':hr_not_matched'])).rows;
+    assert.deepEqual(queued.map(r=>r.channel),['email','whatsapp']);
+    assert.equal(queued[0].payload.event,'not_matched'); assert.match(queued[0].payload.reason,/like Python/); assert.equal(queued[0].payload.company,'Acme');
+    assert.equal((await send('matched',null)).already_sent,true,'one matched / not-matched message per application');
+    assert.equal((await send('not_matched','again')).queued,0);
+    const listed=(await db.query('select admin_matched_applicants($1,$2,0,10) r',[job,'all'])).rows[0].r.rows.find(x=>x.id===appId);
+    assert.equal(listed.messages.length,2,'the applicant list reports what was sent');
+    assert.deepEqual((await db.query('select admin_whatsapp_replies() r')).rows[0].r,[],'nobody has replied yet');
+    await db.query("update job_applications set wa_reply_at=now(),wa_reply='YES' where id=$1",[appId]);
+    const replies=(await db.query('select admin_whatsapp_replies() r')).rows[0].r;
+    assert.equal(replies.length,1); assert.equal(replies[0].event,'not_matched'); assert.match(replies[0].reason,/like Python/); assert.equal(replies[0].called,false);
+    await db.query('select admin_mark_reply_called($1,true)',[appId]);
+    assert.equal((await db.query('select admin_whatsapp_replies() r')).rows[0].r[0].called,true,'HR can mark a reply as called');
     assert.deepEqual((await db.query('select notification_alternatives($1,null) jobs',[uid])).rows[0].jobs,[],'already-applied jobs excluded');
     await db.exec(`select save_notification_preferences(false,false,'','off');`);
     const before=await count();
@@ -123,6 +149,10 @@ test('WhatsApp Cloud API messages, rate limits, signatures and webhook parsing',
   assert.equal(body.template.name,'application_received');
   assert.deepEqual(body.template.components[0].parameters.map(p=>p.text),['Data Analyst','Line one Line two end']);
   assert.equal(wa.effectiveStatus(400,130429),429);
+  assert.equal(wa.DEFAULT_TEMPLATES.matched,'application_matched_next_steps'); assert.equal(wa.DEFAULT_TEMPLATES.not_matched,'application_not_matched_reason');
+  const tap=(text,extra={})=>({entry:[{changes:[{value:{messages:[{from:'919876543210',type:'button',button:{text,payload:text},context:{id:'wamid.ABC'},...extra}]}}]}]});
+  assert.deepEqual(wa.quickReplies(tap('YES')),[{from:'+919876543210',text:'YES',replyTo:'wamid.ABC'}],'the YES button is recorded against the message it answers');
+  assert.deepEqual(wa.quickReplies(tap('STOP')),[]); assert.deepEqual(wa.optOutSenders(tap('YES')),[]);
   assert.equal(wa.effectiveStatus(400,131026),400);
   const crypto=require('node:crypto');
   const raw=JSON.stringify({entry:[{changes:[{value:{

@@ -52,7 +52,6 @@ Deno.serve(async request=>{
         const user=await r.json(); destination=emailDestination(user,q.payload.event);
       }
       if(!destination || (q.delivery && q.delivery.destination!==destination)) {await update(q.id,{state:'cancelled',last_error:'Recipient unavailable or changed'});continue;}
-      if(!q.delivery && q.channel==='email' && q.payload.event==='not_matched') q.payload.alternatives=await db('rpc/notification_alternatives','POST',{p_user:q.user_id,p_exclude:q.payload.job_id});
       // Email and WhatsApp carry the same full message (name, job, company, status).
       const delivery=q.delivery || {destination,...messageFor(q.payload,site),...(employerEvent?{brand:'Kompaz Job Portal'}:{}),...(q.channel==='email'?{provider,sender:provider==='gmail'?env('GMAIL_SENDER_EMAIL'):env('EMAIL_FROM')}:{params:whatsappParams(q.payload)})};
       if(provider==='gmail' && delivery.sender!==env('GMAIL_SENDER_EMAIL')) {await update(q.id,{state:'review',last_error:'Gmail sender changed; reconcile previous send before retrying'});continue;}

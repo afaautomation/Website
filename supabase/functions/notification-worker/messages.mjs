@@ -13,6 +13,8 @@ export const STATUS_MESSAGES = {
 const nameOf = p => String(p.name || '').trim() || 'there';
 const companyOf = p => String(p.company || '').trim();
 const atCompany = p => companyOf(p) ? ` at ${companyOf(p)}` : '';
+// The candidate-facing reason HR sent (one line, no line breaks). Older or missing rows fall back to a plain sentence.
+const reasonOf = p => String(p.reason || '').replace(/\s+/g, ' ').trim() || "Some of the skills this role needs aren't clearly reflected in your profile yet.";
 const jobLine = j => [j.title, j.company && `Company: ${j.company}`, j.location && `Location: ${j.location}`, j.experience && `Experience: ${j.experience}`].filter(Boolean);
 
 export function messageFor(payload, site) {
@@ -28,14 +30,13 @@ export function messageFor(payload, site) {
       body = `${hi}\n\nYour application for ${payload.title}${atCompany(payload)} has been successfully submitted through ${PLATFORM}.\n\nOur recruitment team will carefully review your profile and assess your qualifications against the requirements of the position.\n\nWe will keep you informed of any updates regarding your application and notify you of any further developments in the recruitment process.\n\nThank you for choosing ${PLATFORM} for your career opportunities!`;
       break;
     case 'matched':
-      subject = `Eligibility check passed: ${payload.title}`;
-      body = `${hi}\n\nGood news! 🎉\n\nYour application for ${payload.title}${atCompany(payload)} has successfully passed the initial eligibility assessment.\n\nFollowing a review of your profile, we are pleased to confirm that you meet the essential requirements specified for this opportunity.\n\nYour application will now proceed to the next stage of our evaluation process. Our team will review your profile further and coordinate the next steps accordingly.\n\n${keepInformed}\n\nThank you for choosing ${PLATFORM} for your career journey.`;
+      subject = `Good news: your profile matches ${payload.title}`;
+      body = `Hey ${nameOf(payload)}! 👋\n\nGood news! 🎉 Your profile matches the ${payload.title} opportunity${atCompany(payload)}.\n\nOur Career Consultant will connect with you within 48 hours to discuss the next steps.\n\nReady to move forward? 🚀\nReply YES to this email and share a convenient time to connect.`;
+      more = '';
       break;
     case 'not_matched':
       subject = `Update on your application: ${payload.title}`;
-      body = `${hi}\n\nThank you for applying for ${payload.title}${atCompany(payload)} through ${PLATFORM}.\n\nAfter carefully evaluating your application against the essential eligibility criteria for this position, we regret to inform you that your profile does not currently meet one or more of the specified requirements. Consequently, your application will not proceed further for this particular opportunity.\n\nLooking for the right career direction?\n\nWe encourage you to explore our Career Consultation service at ${PLATFORM}. Our career guidance services can help you understand your strengths, identify skill gaps, and discover career opportunities that align with your qualifications and aspirations.`;
-      if (payload.alternatives?.length) body += '\n\nOpenings matching your profile:\n' + payload.alternatives.map(j => `${j.title}\n${jobUrl(j.id)}`).join('\n');
-      body += `\n\nExplore other opportunities: ${site}/jobs.html\n\nExplore Career Consultation: ${site}/career-consultation\n\nWe believe every individual has the potential to find the right career path. Let us help you take the next step!`;
+      body = `Hey ${nameOf(payload)}! 👋\n\nThanks for applying for the ${payload.title} role${atCompany(payload)} through ${PLATFORM}!\n\nThis time, it's not quite the right match. 💡\n\n${reasonOf(payload)}\n\nBut hey, this is just one opportunity, not the end of your journey! 🚀\n\nWe'll keep your profile with us and reach out when a suitable opportunity comes up.\n\nNeed a little help with your job search? Our Career Consultant is here to help you figure out your next move. 🤝\n\nWant some guidance? Just reply YES to this email! We'll connect with you within 48 hours.`;
       more = '';
       break;
     case 'hr_status':
@@ -51,7 +52,8 @@ export function messageFor(payload, site) {
       break;
     default: throw new Error('Unknown notification event');
   }
-  return {subject, text:`${body}${more ? `\n\n${more}` : ''}\n\nBest regards,\n${PLATFORM} Technologies\n\nManage notifications or opt out: ${site}/create-profile.html#notification-preferences`};
+  const signoff = ['matched', 'not_matched'].includes(payload.event) ? `Team ${PLATFORM}\nYour Career. Your Next Move.` : `Best regards,\n${PLATFORM} Technologies`;
+  return {subject, text:`${body}${more ? `\n\n${more}` : ''}\n\n${signoff}\n\nManage notifications or opt out: ${site}/create-profile.html#notification-preferences`};
 }
 
 // Emails to hiring companies: business messages to the contact on the company record, not candidate notifications.
@@ -76,7 +78,9 @@ function employerMessage(payload, site) {
 export function whatsappParams(payload) {
   const company = companyOf(payload) || 'the hiring company';
   switch (payload.event) {
-    case 'received': case 'matched': case 'not_matched': return [nameOf(payload), payload.title, company];
+    case 'received': case 'matched': return [nameOf(payload), payload.title, company];
+    // {{4}} is the one-line reason HR sent from the applicant profile.
+    case 'not_matched': return [nameOf(payload), payload.title, company, reasonOf(payload)];
     case 'hr_status': return [nameOf(payload), payload.title, company, STATUS_LABELS[payload.status] || 'Updated', STATUS_MESSAGES[payload.status] || 'Your application status has changed.'];
     // A template variable holds at most 700 characters, so WhatsApp lists the top 5; the email lists all.
     case 'digest': return [nameOf(payload), payload.jobs.slice(0, 5).map((j, i) => `${i + 1}. ${jobLine(j).join(', ')}`).join(' | ')];

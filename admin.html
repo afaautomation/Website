@@ -1515,6 +1515,27 @@
     .ap-actions { display:grid; gap:8px; margin:14px 0; }
     .ap-actions > * { justify-content:center; }
     .ap-note { font-size:13px; color:var(--ink-mute); }
+    .reply-list { display:grid; gap:12px; }
+    .reply-card { display:grid; grid-template-columns:1fr auto; gap:6px 16px; padding:16px 18px; background:#fff; border:1px solid var(--line); border-radius:16px; }
+    .reply-card.is-called { opacity:.6; }
+    .reply-card h3 { margin:0; font-size:16px; }
+    .reply-card .reply-meta { font-size:13.5px; color:var(--ink-2); }
+    .reply-card .reply-why { margin-top:4px; font-size:13px; color:var(--ink-mute); }
+    .reply-card .reply-actions { grid-row:1 / span 3; grid-column:2; display:flex; flex-direction:column; gap:8px; align-items:stretch; justify-content:center; min-width:170px; }
+    .reply-card .reply-actions a, .reply-card .reply-actions button { text-align:center; text-decoration:none; }
+    .reply-tag { display:inline-block; padding:2px 10px; border-radius:99px; font-size:12px; font-weight:700; margin-left:8px; }
+    .reply-tag.is-matched { background:#DCFCE7; color:#166534; }
+    .reply-tag.is-not_matched { background:#FEE2E2; color:#991B1B; }
+    @media (max-width:640px) { .reply-card { grid-template-columns:1fr; } .reply-card .reply-actions { grid-row:auto; grid-column:1; flex-direction:row; } }
+    .bulk-menu-wrap { position:relative; }
+    .bulk-menu { position:absolute; right:0; top:calc(100% + 6px); z-index:30; min-width:270px; padding:8px; background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 12px 32px rgba(15,23,42,.14); }
+    .bulk-menu[hidden] { display:none; }
+    .bulk-menu button { display:block; width:100%; text-align:left; padding:10px 12px; border:0; border-radius:10px; background:none; font:inherit; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; }
+    .bulk-menu button:hover:not(:disabled) { background:#F1F5F9; }
+    .bulk-menu button:disabled { color:var(--ink-mute); cursor:not-allowed; }
+    .bulk-menu p { margin:6px 12px 4px; font-size:12.5px; color:var(--ink-mute); }
+    .ap-msg-line { font-size:13px; color:var(--ink-2); margin-top:4px; }
+    .ap-msg-reply { margin-top:10px; padding:8px 12px; border-radius:10px; background:#F0FDF4; color:#166534; font-size:13px; font-weight:600; }
     .ap-delete { width:100%; }
     .ap-stages { display:grid; gap:6px; }
     .ap-stage { --dot:#94A3B8; --tint:#F8FAFC; display:flex; align-items:center; gap:10px; width:100%; min-height:42px; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:#fff; font:inherit; font-size:14.5px; font-weight:600; color:var(--ink); text-align:left; cursor:pointer; }
@@ -2257,6 +2278,11 @@
             <span class="dt-label">Applicants</span>
             <span class="tab-badge" id="applicants-counter-badge">0</span>
           </button>
+          <button type="button" class="admin-tab-btn" onclick="switchAdminTab('replies')" id="tab-btn-replies">
+            <span class="dt-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z" /></svg></span>
+            <span class="dt-label">YES replies</span>
+            <span class="tab-badge" id="replies-counter-badge">0</span>
+          </button>
           <button type="button" class="admin-tab-btn" onclick="switchAdminTab('enquiries')" id="tab-btn-enquiries">
             <span class="dt-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg></span>
             <span class="dt-label">Enquiries</span>
@@ -2354,6 +2380,16 @@
           <button type="button" class="draft-notify" id="apps-notify-btn" onclick="sendJobAlert(this)" style="display:none;" title="Send this listing to candidates whose profile matches 50% or more">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             Notify matching candidates</button>
+          <div class="bulk-menu-wrap" id="bulk-menu-wrap">
+            <button type="button" class="btn-secondary" id="bulk-menu-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleBulkMenu()" title="Send the matched or not-matched WhatsApp and email to this listing's applicants">
+              <span aria-hidden="true">⋯</span> <span>Message candidates</span>
+            </button>
+            <div class="bulk-menu" id="bulk-menu" hidden>
+              <button type="button" id="bulk-send-matched" onclick="sendBulkMatchMessages('matched')">Send matched message to all</button>
+              <button type="button" id="bulk-send-not_matched" onclick="sendBulkMatchMessages('not_matched')">Send not-matched message to all</button>
+              <p id="bulk-menu-note" role="status"></p>
+            </div>
+          </div>
           <button type="button" class="btn-secondary" onclick="exportApplicationsToCSV()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -2422,6 +2458,21 @@
       <p class="jobs-overview-summary" id="all-applicants-summary" role="status"></p>
       <div id="all-applicants-list" class="job-pick-grid"></div>
       <div class="apps-pager"><button id="all-applicants-prev" class="pager-btn" type="button" onclick="loadAllApplicants(allApplicantsOffset-50)">← Previous</button> <span id="all-applicants-page" aria-live="polite"></span> <button id="all-applicants-next" class="pager-btn" type="button" onclick="loadAllApplicants(allApplicantsOffset+50)">Next →</button></div>
+    </div>
+
+    <div id="panel-replies" class="admin-tab-panel">
+      <section class="admin-card">
+        <div class="list-head">
+          <div>
+            <h2>YES replies</h2>
+            <p class="enq-sub">Candidates who tapped YES on our matched or not-matched WhatsApp message and want a call from the Career Consultant. People still to call are listed first.</p>
+          </div>
+          <div class="enq-actions"><button type="button" class="btn-secondary" onclick="loadReplies()"><span>Refresh</span></button></div>
+        </div>
+        <div id="replies-filters" class="field-filter" role="group" aria-label="Filter replies"></div>
+        <p class="jobs-overview-summary" id="replies-summary" role="status"></p>
+        <div id="replies-list" class="reply-list"></div>
+      </section>
     </div>
 
     <!-- ========================================== -->
@@ -3009,6 +3060,7 @@
         loadApplicationsList();
       }
       if (tabId === 'applicants') window.loadAllApplicants(0);
+      if (tabId === 'replies') window.loadReplies();
       if (tabId === 'companies' && window.loadCompanies) window.loadCompanies();
       if (tabId === 'enquiries' && window.renderLeads) window.renderLeads();
 
@@ -3289,6 +3341,7 @@
               </div>
               <aside class="ap-side">
                 <section class="ap-box" id="ap-status-slot"></section>
+                <section class="ap-box" id="ap-msg-slot"></section>
                 <section class="ap-box">
                   <h3>Contact and resume</h3>
                   ${contactRows}
@@ -3337,6 +3390,7 @@
       page.replaceChildren(back, body);
       renderApplications([app], body);
       mountHiringStatus(app, body.querySelector('#ap-status-slot'));
+      mountMatchMessage(app, body.querySelector('#ap-msg-slot'));
       document.getElementById('panel-applications').classList.add('showing-applicant');
       page.hidden = false;
       window.scrollTo(0, 0);
@@ -3401,6 +3455,27 @@
     };
 
     // Hiring status: one button per step, like the employer portal. Choosing a step saves it.
+    // What was sent to this candidate (matched / not matched) and whether they replied YES. Sending is done for the whole
+    // listing from Message candidates at the top of the applicant list, not from each profile.
+    function mountMatchMessage(app, slot) {
+      if (!slot) return;
+      const result = app.ai_review || LocalApplicantAI.review(app);
+      const event = result.status === 'matched' ? 'matched' : result.status === 'not_matched' ? 'not_matched' : '';
+      const sent = (Array.isArray(app.messages) ? app.messages : []).filter(m => m.state !== 'cancelled');
+      const stateText = { pending: 'Waiting to send', sending: 'Sending', accepted: 'Sent', failed: 'Failed', review: 'Needs a check' };
+      const lines = sent.map(m => `<div class="ap-msg-line"><b>${m.channel === 'whatsapp' ? 'WhatsApp' : 'Email'}</b> · ${escapeHtml(stateText[m.state] || m.state)}</div>`).join('');
+      const reply = app.wa_reply_at ? `<div class="ap-msg-reply">✓ Replied YES on ${escapeHtml(new Date(app.wa_reply_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }))}. Call them.</div>` : '';
+      let inner = '<h3>Message the candidate</h3>';
+      if (sent.length) {
+        inner += `<p class="ap-note">${sent[0].event === 'matched' ? 'Matched' : 'Not-matched'} message already sent.</p>${lines}${reply}`;
+      } else if (!event) {
+        inner += '<p class="ap-note">Only matched and not-matched candidates are messaged.</p>';
+      } else {
+        inner += `<p class="ap-note">${event ? 'Not messaged yet. Use Message candidates at the top of this listing.' : 'Only matched and not-matched candidates are messaged.'}</p>`;
+      }
+      slot.innerHTML = inner;
+    }
+
     function mountHiringStatus(app, slot) {
       if (!slot) return;
       const steps = {received:'Received',under_review:'Under review',shortlisted:'Shortlisted',interview:'Interview',selected:'Selected',rejected:'Rejected by HR'};
@@ -3501,6 +3576,107 @@
     const challengeGroup = code => code === 'other' ? 'Other' : code === 'none' ? 'No challenge' : challengeLabel(code, 'graduated');
     const challengesOf = app => (Array.isArray(app.challenge_codes) ? app.challenge_codes : []);
     let challengeFilter = 'all', challengePool = [];
+    // YES replies: who tapped YES on the matched / not-matched WhatsApp message, and whether HR has called them.
+    let replyRows = [], replyView = 'todo';
+    const replyName = { matched: 'Matched', not_matched: 'Not matched' };
+    window.setReplyView = function (view) { replyView = view; renderReplies(); };
+    function renderReplies() {
+      const list = document.getElementById('replies-list'); if (!list) return;
+      const todo = replyRows.filter(r => !r.called).length, done = replyRows.length - todo;
+      const badge = document.getElementById('replies-counter-badge'); if (badge) badge.textContent = String(todo);
+      const chip = (v, label, n) => `<button type="button" class="field-chip${replyView === v ? ' active' : ''}" aria-pressed="${replyView === v}" onclick="setReplyView('${v}')">${label} <span>${n}</span></button>`;
+      document.getElementById('replies-filters').innerHTML = `<span class="field-filter-label">Show</span>${chip('todo', 'To call', todo)}${chip('called', 'Called', done)}${chip('all', 'All', replyRows.length)}`;
+      const rows = replyRows.filter(r => replyView === 'all' || (replyView === 'todo' ? !r.called : r.called));
+      document.getElementById('replies-summary').textContent = replyRows.length ? `${todo} to call · ${done} called` : 'No one has tapped YES yet.';
+      list.innerHTML = rows.length ? rows.map(r => {
+        const phone = String(r.whatsapp || '').replace(/\D/g, '');
+        const wa = phone ? `https://wa.me/${phone.length === 10 ? '91' + phone : phone}` : '';
+        const when = new Date(r.wa_reply_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+        const ch = (r.challenge_codes || []).map(c => challengeLabel(c, r.career_stage, r.challenge_other)).join(' · ');
+        return `<article class="reply-card${r.called ? ' is-called' : ''}">
+          <h3>${escapeHtml(r.name || 'Candidate')}${r.event ? `<span class="reply-tag is-${escapeHtml(r.event)}">${escapeHtml(replyName[r.event] || r.event)}</span>` : ''}${fieldTag(r.job_category)}</h3>
+          <div class="reply-meta">${escapeHtml([r.job_title, r.job_company].filter(Boolean).join(' · ') || 'Listing no longer available')} · replied ${escapeHtml(when)}</div>
+          <div class="reply-meta">${escapeHtml(r.whatsapp || 'No number')}${r.email ? ' · ' + escapeHtml(r.email) : ''}</div>
+          ${ch ? `<div class="reply-why">Biggest challenge: ${escapeHtml(ch)}</div>` : ''}${r.event === 'not_matched' && r.reason ? `<div class="reply-why">Reason sent: ${escapeHtml(r.reason)}</div>` : ''}
+          <div class="reply-actions">
+            ${phone ? `<a class="btn-secondary" href="tel:+${phone.length === 10 ? '91' + phone : phone}">Call</a><a class="btn-secondary" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+            <button type="button" class="btn-secondary" data-reply-id="${escapeHtml(String(r.id))}" data-called="${r.called ? '0' : '1'}" onclick="markReplyCalled(this)">${r.called ? 'Undo called' : 'Mark as called'}</button>
+          </div></article>`;
+      }).join('') : `<div class="list-empty">${replyRows.length ? 'Nothing in this view.' : 'When a candidate taps YES, they appear here.'}</div>`;
+    }
+    window.loadReplies = async function () {
+      const summary = document.getElementById('replies-summary'); if (summary) summary.textContent = 'Loading…';
+      const { data, error } = await supabaseClient.rpc('admin_whatsapp_replies');
+      if (error) {
+        if (summary) summary.textContent = /admin_whatsapp_replies/.test(error.message || '') ? 'Run migrations/20261218_match_messages.sql in Supabase first.' : 'Could not load replies: ' + error.message;
+        return;
+      }
+      replyRows = Array.isArray(data) ? data : [];
+      renderReplies();
+    };
+    window.markReplyCalled = async function (button) {
+      button.disabled = true;
+      const { error } = await supabaseClient.rpc('admin_mark_reply_called', { p_id: button.dataset.replyId, p_called: button.dataset.called === '1' });
+      if (error) { button.disabled = false; alert('Could not save: ' + error.message); return; }
+      const row = replyRows.find(r => String(r.id) === button.dataset.replyId);
+      if (row) { row.called = button.dataset.called === '1'; row.wa_called_at = row.called ? new Date().toISOString() : null; }
+      renderReplies();
+    };
+
+    // Bulk messages to a listing's applicants. Each applicant is scored by the console and gets the matched or the
+    // not-matched message with their own reason. Candidates who were already messaged or did not opt in are skipped.
+    let jobScoredRows = [], bulkSending = false;
+    const messageable = (row, event) => !(Array.isArray(row.messages) && row.messages.some(m => m.state !== 'cancelled'))
+      && !row.wa_reply_at && LocalApplicantAI.review(row, MATCH_MINIMUM).status === event && row.user_id;
+    function updateBulkMenu() {
+      const n = event => jobScoredRows.filter(r => messageable(r, event)).length;
+      [['matched', 'Send matched message to all'], ['not_matched', 'Send not-matched message to all']].forEach(([event, label]) => {
+        const b = document.getElementById('bulk-send-' + event); if (!b) return;
+        const count = n(event);
+        b.textContent = `${label} (${count})`; b.disabled = bulkSending || !count;
+      });
+      const note = document.getElementById('bulk-menu-note');
+      if (note && !bulkSending) note.textContent = jobScoredRows.length ? 'Only candidates who agreed to WhatsApp or email are messaged. Each person is messaged once.' : '';
+    }
+    window.toggleBulkMenu = function (force) {
+      const menu = document.getElementById('bulk-menu'), btn = document.getElementById('bulk-menu-btn');
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+      if (open) updateBulkMenu();
+    };
+    window.sendBulkMatchMessages = async function (event) {
+      if (bulkSending) return;
+      const job = hrJobs.find(j => String(j.id) === String(selectedJobId));
+      const targets = jobScoredRows.filter(r => messageable(r, event));
+      if (!targets.length) return;
+      const kind = event === 'matched' ? 'matched' : 'not-matched';
+      if (!confirm(`Send the ${kind} message to ${targets.length} applicant${targets.length === 1 ? '' : 's'} of ${job ? job.title : 'this listing'}?\n\n` +
+        (event === 'not_matched' ? 'Each person gets their own reason, as shown on their profile.\n' : '') +
+        'Only candidates who agreed to WhatsApp or email will receive it. Each is messaged once and this cannot be undone.')) return;
+      bulkSending = true; updateBulkMenu();
+      const note = document.getElementById('bulk-menu-note');
+      const tally = { sent: 0, notOptedIn: 0, already: 0, failed: 0 };
+      let done = 0, next = 0, missingMigration = false;
+      const work = async () => {
+        while (next < targets.length && !missingMigration) {
+          const row = targets[next++];
+          const reason = event === 'not_matched' ? LocalApplicantAI.review(row, MATCH_MINIMUM).explanation : null;
+          const { data, error } = await supabaseClient.rpc('admin_send_match_message', { p_application_id: row.id, p_event: event, p_reason: reason });
+          if (error) { if (/admin_send_match_message/.test(error.message || '')) missingMigration = true; tally.failed++; }
+          else if (data.already_sent) { tally.already++; row.messages = [{ channel: 'whatsapp', event, state: 'accepted' }]; }
+          else if (!data.queued) tally.notOptedIn++;
+          else {
+            tally.sent++;
+            row.messages = [...(data.whatsapp_opted_in ? [{ channel: 'whatsapp', event, state: 'pending' }] : []), ...(data.email_opted_in ? [{ channel: 'email', event, state: 'pending' }] : [])];
+          }
+          note.textContent = `Sending… ${++done} of ${targets.length}`;
+        }
+      };
+      await Promise.all([work(), work(), work()]);
+      bulkSending = false; updateBulkMenu();
+      note.textContent = missingMigration ? 'Run migrations/20261218_match_messages.sql in Supabase first.'
+        : `Done. Queued ${tally.sent}` + (tally.notOptedIn ? `, ${tally.notOptedIn} not messaged (no consent)` : '') + (tally.already ? `, ${tally.already} already messaged` : '') + (tally.failed ? `, ${tally.failed} failed` : '') + '.';
+    };
     window.setChallengeFilter = function (group) { challengeFilter = group; loadMatchingPage(0); };
     function renderChallengeFilter(rows) {
       const box = document.getElementById('apps-challenge-filter');
@@ -3545,7 +3721,7 @@
             if (selectedJobId === jobId) document.getElementById('applicant-analysis-status').textContent = text;
         });
         if (request !== matchingRequest || selectedJobId !== jobId) return;
-        renderChallengeFilter(rows);
+        renderChallengeFilter(rows); jobScoredRows = rows; updateBulkMenu();
         const pool = challengeFilter === 'all' ? rows : rows.filter(a => challengesOf(a).some(c => challengeGroup(c) === challengeFilter));
         const data = LocalApplicantAI.page(pool, {status, minimum, offset});
         matchingOffset = data.offset;
@@ -3568,6 +3744,7 @@
       }
     };
     document.addEventListener('DOMContentLoaded', () => ApplicantMatching.mount(document.getElementById('matching-config')));
+    window.addEventListener?.('click', e => { if (!e.target.closest?.('#bulk-menu-wrap')) { const m = document.getElementById('bulk-menu'); if (m && !m.hidden) toggleBulkMenu(false); } });
 
     // Search applies to the current page of the integrated AI-ranked list.
     window.clearAllFilters = function () {
@@ -4697,6 +4874,7 @@
     window.reloadAdminContent = function () {
       if (window.loadStaff) window.loadStaff();
       showConsoleUser();
+      window.loadReplies?.();
     };
 
     // Sidebar: who is signed in (the staff gate has already checked the account).
@@ -4717,7 +4895,7 @@
       const hash = (window.location.hash || '').replace('#', '');
       const date = document.getElementById('ph-date');
       if (date) date.textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
-      if (hash && ['applications', 'applicants', 'enquiries', 'jobs', 'companies', 'staff'].includes(hash)) {
+      if (hash && ['applications', 'applicants', 'replies', 'enquiries', 'jobs', 'companies', 'staff'].includes(hash)) {
         if (typeof window.switchAdminTab === 'function') {
           window.switchAdminTab(hash);
         }

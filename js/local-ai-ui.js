@@ -79,9 +79,9 @@
   // The reason a not-matched applicant is told, in plain words for the candidate (the WhatsApp {{reason}}).
   // Built from this listing's own requirements and what the applicant's profile does not show.
   const ACRONYMS = new Set(['hr', 'sql', 'mba', 'gst', 'crm', 'seo', 'erp', 'ms', 'it', 'ui', 'ux', 'api', 'aws', 'ai', 'bpo', 'kyc']);
-  const NAMES = { python: 'Python', git: 'Git', canva: 'Canva', mongodb: 'MongoDB', excel: 'Excel', tally: 'Tally', figma: 'Figma', java: 'Java', javascript: 'JavaScript', react: 'React', linux: 'Linux', oop: 'OOP', 'ms office': 'MS Office' };
+  const NAMES = { python: 'Python', git: 'Git', canva: 'Canva', mongodb: 'MongoDB', 'express.js': 'Express.js', 'node.js': 'Node.js', excel: 'Excel', tally: 'Tally', figma: 'Figma', java: 'Java', javascript: 'JavaScript', react: 'React', linux: 'Linux', oop: 'OOP', 'ms office': 'MS Office' };
   // Skill names in a sentence: lower case, except acronyms and product names.
-  const nice = t => { const x = String(t || '').trim().toLowerCase();
+  const nice = t => { const x = String(t || '').trim().toLowerCase().replace(/\s+skills$/, '');
     return NAMES[x] || x.split(/\s+/).map(w => ACRONYMS.has(w) ? w.toUpperCase() : NAMES[w] || w).join(' '); };
   const andList = items => items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
   function candidateReason(app, wasInfo) {
@@ -91,19 +91,14 @@
     const skillOf = c => nice(c.required);
     const skillChecks = checks.filter(c => /skill$/i.test(c.label));
     const other = checks.find(c => !/skill$/i.test(c.label));
-    const skillLine = (names, soft) => {
-      const shown = names.slice(0, 3), more = names.length > 3 ? ', plus a few other skills' : '';
-      return `This role needs ${soft ? (names.length === 1 ? 'the soft skill ' : 'the soft skills ') : ''}${andList(shown)}${more}, which we couldn't see in your profile.`;
-    };
+    // Name at most two missing skills, whatever the count; other gaps are only said simply, never itemised.
+    const skillLine = (names, soft) =>
+      `The role needs ${soft ? 'soft skills' : 'skills'} like ${andList(names.slice(0, 2))} that aren't clearly reflected in your profile yet.`;
     if (other && !skillChecks.length) {
-      const req = nice(other.required);
       switch (other.label) {
-        case 'Required course': return `This role is open to candidates with a ${req} background, which isn't in your profile yet.`;
-        case 'Required specialisation': return `This role prefers candidates who studied ${req}, which isn't in your profile yet.`;
-        case 'Relevant experience': return `This role needs about ${other.required} of relevant experience, and your profile shows less.`;
-        case 'Semester': return `This role is open to candidates in semester ${other.required} of their course.`;
-        case 'Completion year': return `This role is open to candidates completing their course in ${other.required}.`;
-        case 'Field of work': return `This role is in ${req}, and your course and interests are in a different field.`;
+        case 'Relevant experience': return "Your experience isn't clearly matching what the role needs yet.";
+        case 'Semester': case 'Completion year': return "Your course timing isn't clearly matching what the role needs yet.";
+        default: return "Your course and interests aren't clearly matching what the role needs yet.";
       }
     }
     if (skillChecks.length) {
@@ -117,9 +112,9 @@
       return skillLine([...new Set(gaps.map(d => nice(d.target)))], soft);
     }
     const bg = (ai.details || []).find(d => d.kind === 'background');
-    if (bg && bg.credit === 0 && !wasInfo) return 'This role is in a different field from your course and interests.';
-    if (wasInfo) return 'Your profile is missing some skills and course details, so we could not match it to this role.';
-    return "Your skills and course don't closely match what this role needs right now.";
+    if (bg && bg.credit === 0 && !wasInfo) return "Your course and interests aren't clearly matching what the role needs yet.";
+    if (wasInfo) return 'Some skills and course details aren\'t clearly reflected in your profile yet, so we could not match it to the role.';
+    return "Your skills and course aren't clearly matching what the role needs right now.";
   }
   function review(app, minimum = 60) {
     const cutoff = Number.isFinite(Number(minimum)) ? Math.max(0, Math.min(100, Number(minimum))) : 60;

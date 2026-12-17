@@ -72,7 +72,7 @@ Provider references: [Resend idempotency](https://resend.com/changelog/idempoten
 3. **Phone number.** In WhatsApp → API Setup, add the production number (it must not be registered on the WhatsApp phone app or WhatsApp Business app; delete it there first). Verify it by SMS or call and set the display name **Kompetenzen** (Meta reviews it). Copy the **Phone number ID** into `WHATSAPP_PHONE_NUMBER_ID`.
 4. **Payment method.** In WhatsApp Manager → Settings → Payment methods, add a card. Meta charges per delivered template message; there is no platform fee.
 5. **Permanent token.** Business settings → Users → **System users** → Add (Admin) → Assign assets: the app (full control) and the WhatsApp account → **Generate token** with `whatsapp_business_messaging` and `whatsapp_business_management`, expiry **Never**. Store it as `WHATSAPP_ACCESS_TOKEN`. The 24-hour token on the API Setup page is only for testing.
-6. **Templates.** In WhatsApp Manager → Message templates, create these five, language **English** (`en`), with the body exactly as shown (variables are filled in this order by `whatsappParams()` in `notification-worker/messages.mjs`). Submit each and wait for approval **before** deploying the worker that uses them. The older two-variable templates (`application_received` etc.) are no longer used and can be deleted once these are live.
+6. **Templates.** In WhatsApp Manager → Message templates, create these templates, language **English** (`en`), with the body exactly as shown (variables are filled in this order by `whatsappParams()` in `notification-worker/messages.mjs`). Submit each and wait for approval **before** deploying the worker that uses them. The older two-variable templates (`application_received` etc.) are no longer used and can be deleted once these are live.
 
    These are the bodies as created in WhatsApp Manager (November 2026). Each has the footer `Kompetenzen Technologies` where shown and a static **Visit website** URL button (no button variable).
 
@@ -88,45 +88,45 @@ Provider references: [Resend idempotency](https://resend.com/changelog/idempoten
    Thank you for choosing Kompetenzen for your career opportunities!
    ```
 
-   **`application_not_matched_v2`**, Utility. `{{1}}` name, `{{2}}` job title, `{{3}}` company.
+   **`application_matched_next_steps`**, Marketing, quick-reply button `YES`. `{{1}}` name, `{{2}}` job title, `{{3}}` company. Sent by HR from the applicant profile (HR Console). Replaces `application_matched_v2`.
    ```text
-   Hi {{1}},
-   Thank you for applying for {{2}} at {{3}} through Kompetenzen.
+   Hey {{1}}! 👋
 
-   After carefully evaluating your application against the essential eligibility criteria for this position, we regret to inform you that your profile does not currently meet one or more of the specified requirements. Consequently, your application will not proceed further for this particular opportunity.
+   Good news! 🎉 Your profile matches the {{2}} opportunity at {{3}}.
 
-   *Looking for the right career direction?*
+   Our Career Consultant will connect with you within 48 hours to discuss the next steps.
 
-   We encourage you to explore our Career Consultation service at Kompetenzen. Our career guidance services can help you understand your strengths, identify skill gaps, and discover career opportunities that align with your qualifications and aspirations.
+   Ready to move forward? 🚀
+   Reply YES and share a convenient time to connect.
 
-   Explore other opportunities: https://kompetenzen.in/jobs
-
-   Explore Career Consultation: https://kompetenzen.in/career-consultation
-
-   We believe every individual has the potential to find the right career path. Let us help you take the next step!
-
-   Best regards,
-   Kompetenzen Technologies
+   Team Kompetenzen
+   Your Career. Your Next Move.
    ```
 
-   **`application_matched_v2`**, Utility. `{{1}}` name, `{{2}}` job title, `{{3}}` company.
+   **`application_not_matched_reason`**, Marketing, quick-reply button `YES`. `{{1}}` name, `{{2}}` job title, `{{3}}` company, `{{4}}` the one-line reason shown in the HR Console ("The role needs skills like X and Y that aren't clearly reflected in your profile yet."). Replaces `application_not_matched_v2`.
    ```text
-   Hi {{1}},
+   Hey {{1}}! 👋
 
-   Good news! 🎉
-   Your application for {{2}} at {{3}} has successfully passed the initial eligibility assessment.
+   Thanks for applying for the {{2}} role at {{3}} through Kompetenzen!
 
-   Following a review of your profile, we are pleased to confirm that you meet the essential requirements specified for this opportunity.
+   This time, it's not quite the right match. 💡
 
-   Your application will now proceed to the next stage of our evaluation process. Our team will review your profile further and coordinate the next steps accordingly.
+   {{4}}
 
-   *We will keep you informed of any updates regarding your application through your registered contact details.*
+   But hey, this is just one opportunity, not the end of your journey! 🚀
 
-   Thank you for choosing Kompetenzen for your career journey.
+   We'll keep your profile with us and reach out when a suitable opportunity comes up.
 
-   Best regards,
-   Kompetenzen Technologies
+   Need a little help with your job search? Our Career Consultant is here to help you figure out your next move. 🤝
+
+   Want some guidance? Just tap YES below! We'll connect with you within 48 hours.
+
+   Team Kompetenzen
+   Your Career. Your Next Move.
    ```
+   Samples for Meta: `{{1}}` Anjali, `{{2}}` HR Intern, `{{3}}` Vividus, `{{4}}` The role needs skills like recruitment and onboarding that aren't clearly reflected in your profile yet.
+
+   **Matched and not-matched are sent by HR, not automatically.** In the HR Console, open an applicant and use **Message the candidate → Send WhatsApp & email** (`migrations/20261218_match_messages.sql`). The message uses the result and reason the console shows, goes only to channels the candidate opted into, and is sent once per application. When the candidate taps YES, `notification-whatsapp-inbound` marks the application (`wa_reply_at`) and the profile shows "Replied YES". Redeploy `notification-worker` and `notification-whatsapp-inbound` after changing these files.
 
    **`application_status_update_v2`**, Utility. `{{1}}` name, `{{2}}` job title, `{{3}}` company, `{{4}}` status (Received, Under Review, Shortlisted, Interview, Selected, Not Selected), `{{5}}` the status message from `STATUS_MESSAGES`.
    ```text
@@ -199,11 +199,10 @@ In Supabase Cron, schedule an HTTP POST **every minute** to `https://PROJECT_REF
 
 ## 4. Behaviour and operations
 
-- Receipts follow committed application inserts. Matched/not-matched messages follow changes to essential eligibility, once per application/result. Pending/missing-information results are not presented as rejections.
+- Receipts follow committed application inserts. Matched/not-matched messages are sent by HR from the applicant profile, once per application, with the console's own reason (see the templates above).
 - HR changes the independent status in **View details → HR application status**. Saving an unchanged status sends nothing. Repeated intentional transitions are separate events.
 - Companies in the employer portal send the same "Application update" when they move an applicant to Shortlisted or Selected. Rejected is sent only when the company ticks "Let them know"; New, Contacted and Interview send nothing. The same update is not repeated when a company moves someone back and forward again (`migrations/20261201_employer_status_notifications.sql`).
 - Digests default to off. Daily/weekly digests contain up to 10 new jobs passing the existing eligibility evaluator with a score of at least 70. Missing essential evidence excludes a recommendation. Already-applied jobs are excluded. This first version uses the database publication `created_at`; deleted jobs are absent and there is no separate closed-job field in the existing schema.
-- Unmatched messages include failed requirements and up to three qualifying alternatives if any exist. Otherwise they link to other openings without claiming they match.
 - Consent is checked again immediately before sending. A message already accepted by a provider cannot be recalled. Changing a recipient cancels pending retries addressed to the old recipient.
 - `accepted` means the provider accepted the message, **not confirmed inbox delivery**. Monitor email bounces in Resend. WhatsApp delivery failures reported by Meta's webhook are recorded automatically as `failed`; other delivery issues are visible in WhatsApp Manager. Do not treat acceptance as delivery.
 - Explicit transient errors retry with exponential backoff, up to six attempts. Resend retries reuse a stable payload and idempotency key and stop before its 24-hour deduplication window expires.
