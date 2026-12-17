@@ -121,14 +121,14 @@ test('database consent, atomic queueing, deduplication, status events and claim 
     await assert.rejects(send('not_matched',''),/reason is needed/);
     await assert.rejects(send('selected','x'),/Invalid message/);
     const sentNow=await send('not_matched',"The role needs skills like Python that aren't clearly reflected in your profile yet.");
-    assert.equal(sentNow.queued,2); assert.equal(sentNow.whatsapp_opted_in,true);
+    assert.equal(sentNow.queued,1,'WhatsApp only, no email'); assert.equal(sentNow.whatsapp_opted_in,true);
     const queued=(await db.query("select channel,payload from notification_queue where event_key=$1 order by channel",[appId+':hr_not_matched'])).rows;
-    assert.deepEqual(queued.map(r=>r.channel),['email','whatsapp']);
+    assert.deepEqual(queued.map(r=>r.channel),['whatsapp']);
     assert.equal(queued[0].payload.event,'not_matched'); assert.match(queued[0].payload.reason,/like Python/); assert.equal(queued[0].payload.company,'Acme');
     assert.equal((await send('matched',null)).already_sent,true,'one matched / not-matched message per application');
     assert.equal((await send('not_matched','again')).queued,0);
     const listed=(await db.query('select admin_matched_applicants($1,$2,0,10) r',[job,'all'])).rows[0].r.rows.find(x=>x.id===appId);
-    assert.equal(listed.messages.length,2,'the applicant list reports what was sent');
+    assert.equal(listed.messages.length,1,'the applicant list reports what was sent');
     assert.deepEqual((await db.query('select admin_whatsapp_replies() r')).rows[0].r,[],'nobody has replied yet');
     await db.query("update job_applications set wa_reply_at=now(),wa_reply='YES' where id=$1",[appId]);
     const replies=(await db.query('select admin_whatsapp_replies() r')).rows[0].r;

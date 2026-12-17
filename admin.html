@@ -2381,7 +2381,7 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             Notify matching candidates</button>
           <div class="bulk-menu-wrap" id="bulk-menu-wrap">
-            <button type="button" class="btn-secondary" id="bulk-menu-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleBulkMenu()" title="Send the matched or not-matched WhatsApp and email to this listing's applicants">
+            <button type="button" class="btn-secondary" id="bulk-menu-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleBulkMenu()" title="Send the matched or not-matched WhatsApp message to this listing's applicants">
               <span aria-hidden="true">⋯</span> <span>Message candidates</span>
             </button>
             <div class="bulk-menu" id="bulk-menu" hidden>
@@ -3636,7 +3636,7 @@
         b.textContent = `${label} (${count})`; b.disabled = bulkSending || !count;
       });
       const note = document.getElementById('bulk-menu-note');
-      if (note && !bulkSending) note.textContent = jobScoredRows.length ? 'Only candidates who agreed to WhatsApp or email are messaged. Each person is messaged once.' : '';
+      if (note && !bulkSending) note.textContent = jobScoredRows.length ? 'Sent on WhatsApp only, and only to candidates who agreed to WhatsApp. Each person is messaged once.' : '';
     }
     window.toggleBulkMenu = function (force) {
       const menu = document.getElementById('bulk-menu'), btn = document.getElementById('bulk-menu-btn');
@@ -3652,7 +3652,7 @@
       const kind = event === 'matched' ? 'matched' : 'not-matched';
       if (!confirm(`Send the ${kind} message to ${targets.length} applicant${targets.length === 1 ? '' : 's'} of ${job ? job.title : 'this listing'}?\n\n` +
         (event === 'not_matched' ? 'Each person gets their own reason, as shown on their profile.\n' : '') +
-        'Only candidates who agreed to WhatsApp or email will receive it. Each is messaged once and this cannot be undone.')) return;
+        'Only candidates who agreed to WhatsApp will receive it, on WhatsApp only. Each is messaged once and this cannot be undone.')) return;
       bulkSending = true; updateBulkMenu();
       const note = document.getElementById('bulk-menu-note');
       const tally = { sent: 0, notOptedIn: 0, already: 0, failed: 0 };
@@ -3667,7 +3667,7 @@
           else if (!data.queued) tally.notOptedIn++;
           else {
             tally.sent++;
-            row.messages = [...(data.whatsapp_opted_in ? [{ channel: 'whatsapp', event, state: 'pending' }] : []), ...(data.email_opted_in ? [{ channel: 'email', event, state: 'pending' }] : [])];
+            row.messages = [...(data.whatsapp_opted_in ? [{ channel: 'whatsapp', event, state: 'pending' }] : [])];
           }
           note.textContent = `Sending… ${++done} of ${targets.length}`;
         }
@@ -3675,7 +3675,7 @@
       await Promise.all([work(), work(), work()]);
       bulkSending = false; updateBulkMenu();
       note.textContent = missingMigration ? 'Run migrations/20261218_match_messages.sql in Supabase first.'
-        : `Done. Queued ${tally.sent}` + (tally.notOptedIn ? `, ${tally.notOptedIn} not messaged (no consent)` : '') + (tally.already ? `, ${tally.already} already messaged` : '') + (tally.failed ? `, ${tally.failed} failed` : '') + '.';
+        : `Done. Queued ${tally.sent}` + (tally.notOptedIn ? `, ${tally.notOptedIn} not messaged (not opted in to WhatsApp)` : '') + (tally.already ? `, ${tally.already} already messaged` : '') + (tally.failed ? `, ${tally.failed} failed` : '') + '.';
     };
     window.setChallengeFilter = function (group) { challengeFilter = group; loadMatchingPage(0); };
     function renderChallengeFilter(rows) {

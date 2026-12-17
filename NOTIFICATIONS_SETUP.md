@@ -126,7 +126,7 @@ Provider references: [Resend idempotency](https://resend.com/changelog/idempoten
    ```
    Samples for Meta: `{{1}}` Anjali, `{{2}}` HR Intern, `{{3}}` Vividus, `{{4}}` The role needs skills like recruitment and onboarding that aren't clearly reflected in your profile yet.
 
-   **Matched and not-matched are sent by HR, not automatically.** In the HR Console, open an applicant and use **Message the candidate → Send WhatsApp & email** (`migrations/20261218_match_messages.sql`). The message uses the result and reason the console shows, goes only to channels the candidate opted into, and is sent once per application. When the candidate taps YES, `notification-whatsapp-inbound` marks the application (`wa_reply_at`) and the profile shows "Replied YES". Redeploy `notification-worker` and `notification-whatsapp-inbound` after changing these files.
+   **Matched and not-matched are sent by HR, not automatically.** In the HR Console, open an applicant and use **Message the candidate → Send WhatsApp & email** (`migrations/20261218_match_messages.sql`). The message uses the result and reason the console shows, goes on WhatsApp only (never email) and only to candidates who opted into WhatsApp, once per application. When the candidate taps YES, `notification-whatsapp-inbound` marks the application (`wa_reply_at`) and the profile shows "Replied YES". Redeploy `notification-worker` and `notification-whatsapp-inbound` after changing these files.
 
    **`application_status_update_v2`**, Utility. `{{1}}` name, `{{2}}` job title, `{{3}}` company, `{{4}}` status (Received, Under Review, Shortlisted, Interview, Selected, Not Selected), `{{5}}` the status message from `STATUS_MESSAGES`.
    ```text

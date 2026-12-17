@@ -66,7 +66,7 @@ begin
   v_name:=coalesce(nullif(trim(a.name),''),(select c.name from public.candidate_profiles c where c.user_id=a.user_id));
   select * into pref from public.notification_preferences where user_id=a.user_id;
 
-  -- Queue it on each channel the candidate opted into, and count the rows actually inserted.
+  -- WhatsApp only (no email), and only if the candidate opted into WhatsApp. Counts the rows actually inserted.
   v_key:=a.id||':hr_'||p_event;
   insert into public.notification_queue(user_id,event_key,channel,payload)
   select a.user_id, v_key, ch.c,
@@ -74,7 +74,7 @@ begin
       'company',coalesce(nullif(trim(v_company),''),nullif(trim(a.company),'')),'name',v_name)
     || case when p_event='not_matched' then jsonb_build_object('reason',v_reason) else '{}'::jsonb end
   from public.notification_preferences n
-  cross join lateral (select 'email'::text c where n.email_enabled union all select 'whatsapp'::text where n.whatsapp_enabled) ch
+  cross join lateral (select 'whatsapp'::text c where n.whatsapp_enabled) ch
   where n.user_id=a.user_id
   on conflict(event_key,channel) do nothing;
   get diagnostics v_queued = row_count;
