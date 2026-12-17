@@ -152,7 +152,7 @@ test('WhatsApp Cloud API messages, rate limits, signatures and webhook parsing',
   assert.equal(wa.DEFAULT_TEMPLATES.matched,'application_matched_next_steps'); assert.equal(wa.DEFAULT_TEMPLATES.not_matched,'application_not_matched_reason');
   const tap=(text,extra={})=>({entry:[{changes:[{value:{messages:[{from:'919876543210',type:'button',button:{text,payload:text},context:{id:'wamid.ABC'},...extra}]}}]}]});
   assert.deepEqual(wa.quickReplies(tap('YES')),[{from:'+919876543210',text:'YES',replyTo:'wamid.ABC'}],'the YES button is recorded against the message it answers');
-  assert.equal(wa.thanksForReply('Anjali Menon'),"Thanks for your reply, Anjali! 😊\nWe'll connect with you soon."); assert.equal(wa.thanksForReply(''),"Thanks for your reply! 😊\nWe'll connect with you soon.");
+  assert.equal(wa.thanksForReply('Anjali Menon'),"Thanks for your reply, Anjali!\nWe'll connect with you soon."); assert.equal(wa.thanksForReply(''),"Thanks for your reply!\nWe'll connect with you soon.");
   assert.deepEqual(wa.textMessage('+919876543210','Hi'),{messaging_product:'whatsapp',to:'919876543210',type:'text',text:{body:'Hi'}});
   assert.deepEqual(wa.quickReplies(tap('STOP')),[]); assert.deepEqual(wa.optOutSenders(tap('YES')),[]);
   assert.equal(wa.effectiveStatus(400,131026),400);
