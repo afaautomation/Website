@@ -3462,7 +3462,8 @@
       if (!slot) return;
       const result = app.ai_review || LocalApplicantAI.review(app);
       const event = result.status === 'matched' ? 'matched' : result.status === 'not_matched' ? 'not_matched' : '';
-      const sent = (Array.isArray(app.messages) ? app.messages : []).filter(m => m.state !== 'cancelled');
+      const allSent = (Array.isArray(app.messages) ? app.messages : []).filter(m => m.state !== 'cancelled');
+      const sent = allSent.filter(m => !m.legacy), earlier = allSent.filter(m => m.legacy);
       const stateText = { pending: 'Waiting to send', sending: 'Sending', accepted: 'Sent', failed: 'Failed', review: 'Needs a check' };
       const lines = sent.map(m => `<div class="ap-msg-line"><b>${m.channel === 'whatsapp' ? 'WhatsApp' : 'Email'}</b> · ${escapeHtml(stateText[m.state] || m.state)}</div>`).join('');
       const reply = app.wa_reply_at ? `<div class="ap-msg-reply">✓ Replied YES on ${escapeHtml(new Date(app.wa_reply_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }))}. Call them.</div>` : '';
@@ -3472,7 +3473,7 @@
       } else if (!event) {
         inner += '<p class="ap-note">Only matched and not-matched candidates are messaged.</p>';
       } else {
-        inner += `<p class="ap-note">${event ? 'Not messaged yet. Use Message candidates at the top of this listing.' : 'Only matched and not-matched candidates are messaged.'}</p>`;
+        inner += (earlier.length ? '<p class="ap-note">An earlier automatic message was sent.</p>' : '') + `<p class="ap-note">${event ? 'Not messaged yet. Use Message candidates at the top of this listing.' : 'Only matched and not-matched candidates are messaged.'}</p>`;
       }
       slot.innerHTML = inner;
     }
@@ -3627,7 +3628,9 @@
     // Bulk messages to a listing's applicants. Each applicant is scored by the console and gets the matched or the
     // not-matched message with their own reason. Candidates who were already messaged or did not opt in are skipped.
     let jobScoredRows = [], bulkSending = false, bulkResult = '';
-    const messageable = (row, event) => !(Array.isArray(row.messages) && row.messages.some(m => m.state !== 'cancelled'))
+    const sentByHR = row => Array.isArray(row.messages) && row.messages.some(m => m.state !== 'cancelled' && !m.legacy);
+    const hadAutomatic = row => Array.isArray(row.messages) && row.messages.some(m => m.state !== 'cancelled' && m.legacy);
+    const messageable = (row, event) => !sentByHR(row)
       && !row.wa_reply_at && LocalApplicantAI.review(row, MATCH_MINIMUM).status === event && row.user_id;
     function updateBulkMenu() {
       const n = event => jobScoredRows.filter(r => messageable(r, event)).length;
@@ -3653,6 +3656,7 @@
       const kind = event === 'matched' ? 'matched' : 'not-matched';
       if (!confirm(`Send the ${kind} message to ${targets.length} applicant${targets.length === 1 ? '' : 's'} of ${job ? job.title : 'this listing'}?\n\n` +
         (event === 'not_matched' ? 'Each person gets their own reason, as shown on their profile.\n' : '') +
+        (targets.some(hadAutomatic) ? `${targets.filter(hadAutomatic).length} of them already got the earlier automatic message and will get this new one too.\n` : '') +
         'Only candidates who agreed to WhatsApp will receive it, on WhatsApp only. Each is messaged once and this cannot be undone.')) return;
       bulkSending = true; updateBulkMenu();
       const note = document.getElementById('bulk-menu-note');

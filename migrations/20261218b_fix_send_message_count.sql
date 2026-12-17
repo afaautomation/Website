@@ -12,9 +12,10 @@ begin
   if not found then raise exception 'Application not found.' using errcode='P0002'; end if;
   if a.user_id is null then raise exception 'This applicant has no account to message.' using errcode='22023'; end if;
 
-  -- One matched / not-matched message per application, including ones the old automatic trigger already sent.
+  -- One HR-sent matched / not-matched message per application. Messages the old automatic system sent do not
+  -- count, so HR can send the new message to those candidates again.
   if exists(select 1 from public.notification_queue q where q.event_key in
-      (a.id||':hr_matched',a.id||':hr_not_matched',a.id||':matched',a.id||':not_matched') and q.state<>'cancelled') then
+      (a.id||':hr_matched',a.id||':hr_not_matched') and q.state<>'cancelled') then
     return jsonb_build_object('already_sent',true,'queued',0);
   end if;
 

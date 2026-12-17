@@ -129,6 +129,9 @@ test('database consent, atomic queueing, deduplication, status events and claim 
     assert.equal((await send('not_matched','again')).queued,0);
     const listed=(await db.query('select admin_matched_applicants($1,$2,0,10) r',[job,'all'])).rows[0].r.rows.find(x=>x.id===appId);
     assert.equal(listed.messages.length,1,'the applicant list reports what was sent');
+    assert.equal(listed.messages[0].legacy,false);
+    await db.query("insert into notification_queue(user_id,event_key,channel,payload,state) values ($1,$2,'whatsapp','{\"event\":\"matched\"}','accepted')",[uid,appId+':matched']);
+    assert.equal((await db.query('select admin_matched_applicants($1,$2,0,10) r',[job,'all'])).rows[0].r.rows.find(x=>x.id===appId).messages.filter(m=>m.legacy).length,1,'an old automatic message is flagged as earlier');
     assert.deepEqual((await db.query('select admin_whatsapp_replies() r')).rows[0].r,[],'nobody has replied yet');
     await db.query("update job_applications set wa_reply_at=now(),wa_reply='YES' where id=$1",[appId]);
     const replies=(await db.query('select admin_whatsapp_replies() r')).rows[0].r;
