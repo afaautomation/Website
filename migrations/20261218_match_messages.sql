@@ -45,7 +45,7 @@ revoke all on function public.application_notifications() from public,anon,authe
 create or replace function public.admin_send_match_message(p_application_id uuid, p_event text, p_reason text default null)
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare a public.job_applications; v_company text; v_name text; v_reason text; pref public.notification_preferences;
-        v_key text; v_before int; v_queued int;
+        v_key text; v_queued int;
 begin
   if not public.is_admin() then raise exception 'Staff access required.' using errcode='42501'; end if;
   if p_event not in ('matched','not_matched') then raise exception 'Invalid message.' using errcode='22023'; end if;
@@ -66,13 +66,18 @@ begin
   v_name:=coalesce(nullif(trim(a.name),''),(select c.name from public.candidate_profiles c where c.user_id=a.user_id));
   select * into pref from public.notification_preferences where user_id=a.user_id;
 
+  -- Queue it on each channel the candidate opted into, and count the rows actually inserted.
   v_key:=a.id||':hr_'||p_event;
-  select count(*) into v_before from public.notification_queue where event_key=v_key;
-  perform public.enqueue_notification(a.user_id,v_key,
+  insert into public.notification_queue(user_id,event_key,channel,payload)
+  select a.user_id, v_key, ch.c,
     jsonb_build_object('event',p_event,'job_id',a.job_id,'title',coalesce(a.job_role,'your application'),
       'company',coalesce(nullif(trim(v_company),''),nullif(trim(a.company),'')),'name',v_name)
-    || case when p_event='not_matched' then jsonb_build_object('reason',v_reason) else '{}'::jsonb end);
-  select count(*) - v_before into v_queued from public.notification_queue where event_key=v_key;
+    || case when p_event='not_matched' then jsonb_build_object('reason',v_reason) else '{}'::jsonb end
+  from public.notification_preferences n
+  cross join lateral (select 'email'::text c where n.email_enabled union all select 'whatsapp'::text where n.whatsapp_enabled) ch
+  where n.user_id=a.user_id
+  on conflict(event_key,channel) do nothing;
+  get diagnostics v_queued = row_count;
 
   return jsonb_build_object('already_sent',false,'queued',v_queued,
     'whatsapp_opted_in',coalesce(pref.whatsapp_enabled,false),'email_opted_in',coalesce(pref.email_enabled,false));
