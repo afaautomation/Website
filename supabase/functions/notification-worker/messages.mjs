@@ -61,7 +61,7 @@ function employerMessage(payload, site) {
   const dashboard = `${site}/employer.html`;
   if (payload.event === 'employer_approved') {
     return {subject: `Your company is approved on ${EMPLOYER_BRAND}`, text:
-      `${hi}\n\nGood news. ${payload.company || 'Your company'} is now approved on the ${EMPLOYER_BRAND}. You can post jobs and internships right away.\n\nPost your first job or internship: ${dashboard}\n\nYour listing goes live as soon as you publish it. Candidates can then apply, and we will email you a summary of new applicants.\n\nIf you need help, reply to this email or WhatsApp us on +91 62383 02063.\n\nTeam Kompaz`};
+      `${hi}\n\nGood news. ${payload.company || 'Your company'} is now approved on the ${EMPLOYER_BRAND}. You can post jobs and internships right away.\n\nPost your first job or internship: ${dashboard}\n\nYour listing goes live as soon as you publish it. Candidates can then apply, and we will email you a summary of new applicants.\n\nIf you need help, reply to this email or WhatsApp us on +91 79944 33342.\n\nTeam Kompaz`};
   }
   if (payload.event === 'employer_digest') {
     const total = Number(payload.total) || 0, plural = total === 1 ? 'applicant' : 'applicants';

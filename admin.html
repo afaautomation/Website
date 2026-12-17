@@ -21,6 +21,7 @@
   <script src="js/matching-terms.js"></script>
   <script src="js/applicant-matching.js"></script>
   <script src="js/local-ai-ui.js"></script>
+  <script>LocalApplicantAI.options.infoAsNotMatched = true; LocalApplicantAI.options.candidateWording = true; // HR console: no "Needs information" state; reasons worded for the candidate</script>
   <script src="js/job-title-suggest.js"></script>
   <script src="js/company-logo.js"></script>
 
@@ -1294,6 +1295,24 @@
       background: rgba(255, 255, 255, 0.25);
     }
 
+    /* Field filter (Technical / HR / Marketing) and the small field tag on listings and applicants */
+    .field-filter { display: flex; justify-content: center; align-items: center; gap: 8px; margin: -8px 0 20px; flex-wrap: wrap; }
+    .field-filter-label { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-mute); margin-right: 4px; }
+    .field-select { min-height: 34px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 700; max-width: 360px; cursor: pointer; }
+    .field-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-mute); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: all .2s; }
+    .field-chip:hover { border-color: var(--blue); color: var(--ink); }
+    .field-chip span { font-size: 11.5px; padding: 0 7px; border-radius: 999px; background: var(--line-soft); }
+    .field-chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .field-chip.active span { background: rgba(255, 255, 255, .25); }
+    .challenge-filter { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; flex-wrap: wrap; }
+    .challenge-filter .field-filter-label { margin-right: 4px; }
+    .ap-challenge { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ap-challenge span { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 12px; background: #FFF7ED; border: 1px solid #FED7AA; color: #9A3412; }
+    .ap-challenge .none { background: #F0FDF4; border-color: #BBF7D0; color: #166534; }
+    .job-pick-type.is-field-tech { background: rgba(14, 116, 144, 0.12); color: #0E7490; }
+    .job-pick-type.is-field-hr { background: rgba(190, 24, 93, 0.10); color: #BE185D; }
+    .job-pick-type.is-field-sales { background: rgba(217, 119, 6, 0.13); color: #B45309; }
+
     /* Listings to pick from: one row each - the title, its numbers, then the way in */
     .job-pick-grid { display: flex; flex-direction: column; gap: 10px; }
     .job-pick-card { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px 28px; width: 100%; padding: 16px 20px; text-align: left; background: var(--paper); border: 1px solid var(--line); border-left: 4px solid #10B981; border-radius: 14px; font-family: inherit; color: var(--ink); cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
@@ -2354,6 +2373,8 @@
         </div>
       </div>
 
+      <div id="apps-challenge-filter"></div>
+
       <div id="apps-loading" style="display:none; text-align:center; padding:40px; color:var(--ink-mute);">Loading
         candidate applications...</div>
 
@@ -2397,6 +2418,7 @@
           <button type="button" class="btn-secondary" onclick="loadAllApplicants(0)"><span>Refresh</span></button>
         </div>
       </div>
+      <div id="all-applicants-fields"></div>
       <p class="jobs-overview-summary" id="all-applicants-summary" role="status"></p>
       <div id="all-applicants-list" class="job-pick-grid"></div>
       <div class="apps-pager"><button id="all-applicants-prev" class="pager-btn" type="button" onclick="loadAllApplicants(allApplicantsOffset-50)">← Previous</button> <span id="all-applicants-page" aria-live="polite"></span> <button id="all-applicants-next" class="pager-btn" type="button" onclick="loadAllApplicants(allApplicantsOffset+50)">Next →</button></div>
@@ -2733,6 +2755,28 @@
       renderJobsOverview();
     };
 
+    // Field of a listing: the database category (tech / hr / sales) shown as Technical / HR / Marketing.
+    const FIELDS = [['tech', 'Technical'], ['hr', 'HR'], ['sales', 'Marketing']];
+    const fieldLabel = c => (FIELDS.find(f => f[0] === c) || [])[1] || '';
+    let fieldFilter = 'all'; // 'all' | 'tech' | 'hr' | 'sales'
+    const fieldTag = c => fieldLabel(c) ? `<span class="job-pick-type is-field-${escapeHtml(c)}">${fieldLabel(c)}</span>` : '';
+    window.setFieldFilter = function (field) {
+      fieldFilter = FIELDS.some(f => f[0] === field) ? field : 'all';
+      renderJobsOverview();
+    };
+    window.setApplicantChallenge = function (code) {
+      applicantChallenge = code || 'all';
+      loadAllApplicants(0);
+    };
+    window.setApplicantField = function (field) {
+      applicantField = FIELDS.some(f => f[0] === field) ? field : 'all';
+      loadAllApplicants(0);
+    };
+    const fieldChips = (counts, active, handler) => `<div class="field-filter" role="group" aria-label="Filter by field">
+        <span class="field-filter-label">Field · applicants</span>
+        ${[['all', 'All'], ...FIELDS].map(([key, label]) => `<button type="button" class="field-chip${active === key ? ' active' : ''}" aria-pressed="${active === key}" onclick="${handler}('${key}')">${label}${counts ? ` <span>${counts[key] ?? 0}</span>` : ''}</button>`).join('')}
+      </div>`;
+
     function isInternshipListing(j) {
       const type = String(j.jobType || '').toLowerCase();
       return type.includes('intern') || String(j.title || '').toLowerCase().includes('intern');
@@ -2772,20 +2816,24 @@
           return `
             <button type="button" class="job-pick-card${intern ? ' is-intern' : ''}" onclick="openJobApplicants('${escapeHtml(String(job.id))}')">
               <span class="job-pick-main">
-                <span class="job-pick-title">${escapeHtml(job.title || 'Untitled listing')}<span class="job-pick-type ${intern ? 'is-intern' : ''}">${intern ? '🎓 Internship' : '💼 Job'}${job.isDirectLink ? ' · Direct link' : ''}</span>${hidden ? `<span class="job-pick-type is-held">${hidden}</span>` : ''}</span>
+                <span class="job-pick-title">${escapeHtml(job.title || 'Untitled listing')}<span class="job-pick-type ${intern ? 'is-intern' : ''}">${intern ? '🎓 Internship' : '💼 Job'}${job.isDirectLink ? ' · Direct link' : ''}</span>${fieldTag(job.category)}${hidden ? `<span class="job-pick-type is-held">${hidden}</span>` : ''}</span>
                 ${meta ? `<span class="job-pick-meta">${escapeHtml(meta)}</span>` : ''}
               </span>
               <span class="job-pick-stats">
                 ${stat(count, count === 1 ? 'Applicant' : 'Applicants', '')}
                 ${stat(scored(job.matchedCount), 'Matched', 'match', why)}
-                ${stat(scored(job.needsInformationCount), 'Need information', 'warn', why)}
               </span>
               <span class="job-pick-cta">${pending ? 'Scoring…' : 'View applicants →'}</span>
             </button>`;
       };
       // Our HR team's listings have no employer; companies post theirs through the employer portal.
       const inScope = j => (listingScope === 'company') === !!j.employer_id;
-      const shown = hrJobs.filter(j => inScope(j) && (!q || [j.title, j.company, j.location].join(' ').toLowerCase().includes(q)));
+      const searched = hrJobs.filter(j => inScope(j) && (!q || [j.title, j.company, j.location].join(' ').toLowerCase().includes(q)));
+      // Applicant totals per field, for the Jobs or Internships tab being viewed.
+      const typeList = searched.filter(j => (jobsOverviewType === 'internship') === isInternshipListing(j));
+      const fieldCounts = { all: typeList.reduce((n, j) => n + (j.applicantCount || 0), 0) };
+      FIELDS.forEach(([key]) => { fieldCounts[key] = typeList.filter(j => j.category === key).reduce((n, j) => n + (j.applicantCount || 0), 0); });
+      const shown = fieldFilter === 'all' ? searched : searched.filter(j => j.category === fieldFilter);
       const jobs = shown.filter(j => !isInternshipListing(j));
       const internships = shown.filter(isInternshipListing);
       // Applications not linked to any listing are ours to handle.
@@ -2834,7 +2882,7 @@
 
       const noun = jobsOverviewType === 'internship' ? 'internships' : 'jobs';
       const empty = q ? `No ${noun} match your search.` : `No ${noun} listed yet. Post one in the <strong>Post &amp; manage jobs</strong> tab.`;
-      grid.innerHTML = toggle + (html || `<div class="job-pick-empty">${empty}</div>`);
+      grid.innerHTML = toggle + (jobsOverviewType === 'other' ? '' : fieldChips(fieldCounts, fieldFilter, 'setFieldFilter')) + (html || `<div class="job-pick-empty">${empty}</div>`);
       if (summary) {
         summary.textContent = `${ourCount} listing${ourCount === 1 ? '' : 's'} by our team · ${companyCount} by hiring compan${companyCount === 1 ? 'y' : 'ies'} · ${overviewTotal} applicant${overviewTotal === 1 ? '' : 's'} in total. Click a job to see who applied.`;
       }
@@ -2858,6 +2906,7 @@
       document.getElementById('apps-jobs-view').style.display = 'none';
       document.getElementById('apps-job-detail').style.display = 'block';
       document.getElementById('matching-status').value = 'all';
+      challengeFilter = 'all';
       ['matched-section-count', 'all-section-count', 'rejected-section-count'].forEach(id => {
         document.getElementById(id).textContent = '…';
       });
@@ -2866,7 +2915,7 @@
     };
 
     // Applicants tab: everyone who applied, across every job and internship, newest first.
-    let allApplicantsOffset = 0, allApplicantsRequest = 0, allApplicantsTimer = null;
+    let allApplicantsOffset = 0, allApplicantsRequest = 0, allApplicantsTimer = null, applicantField = 'all', applicantChallenge = 'all';
     window.searchAllApplicants = function () {
       clearTimeout(allApplicantsTimer);
       allApplicantsTimer = setTimeout(() => window.loadAllApplicants(0), 300);
@@ -2882,12 +2931,25 @@
       prev.disabled = next.disabled = true;
       page.textContent = 'Loading…';
       try {
-        const { data, error } = await supabaseClient.rpc('admin_all_applicants', { p_query: q || null, p_offset: allApplicantsOffset, p_limit: 50 });
+        const { data, error } = await supabaseClient.rpc('admin_all_applicants', { p_query: q || null, p_offset: allApplicantsOffset, p_limit: 50, ...(applicantField === 'all' ? {} : { p_category: applicantField }), ...(applicantChallenge === 'all' ? {} : { p_challenge: [applicantChallenge] }) });
         if (request !== allApplicantsRequest) return;
         if (error) throw error;
         const rows = data.rows || [], total = data.total || 0;
-        if (!q) { const badge = document.getElementById('applicants-counter-badge'); if (badge) badge.textContent = String(total); }
-        summary.textContent = q ? `${total} applicant${total === 1 ? '' : 's'} match "${q}".` : `${total} applicant${total === 1 ? '' : 's'} in total, newest first. Click one to open that job's applicants.`;
+        const fieldBox = document.getElementById('all-applicants-fields');
+        if (fieldBox) {
+          // Challenge dropdown: most common first, with how many applicants chose each; the picked one stays listed.
+          const found = data.challenges || {};
+          const codes = [...new Set([...Object.keys(found), ...(applicantChallenge === 'all' ? [] : [applicantChallenge])])].sort((a, b) => (found[b] || 0) - (found[a] || 0));
+          fieldBox.innerHTML = fieldChips(data.fields ? { all: Object.values(data.fields).reduce((n, v) => n + v, 0), ...data.fields } : null, applicantField, 'setApplicantField')
+            + `<div class="field-filter"><label class="field-filter-label" for="all-applicants-challenge">Biggest challenge</label>
+                <select id="all-applicants-challenge" class="field-select" onchange="setApplicantChallenge(this.value)">
+                  <option value="all"${applicantChallenge === 'all' ? ' selected' : ''}>All challenges</option>
+                  ${codes.map(c => `<option value="${escapeHtml(c)}"${applicantChallenge === c ? ' selected' : ''}>${escapeHtml(challengeGroup(c))} (${found[c] || 0})</option>`).join('')}
+                </select></div>`;
+        }
+        const fieldName = (applicantField === 'all' ? '' : ` in ${fieldLabel(applicantField)}`) + (applicantChallenge === 'all' ? '' : ` who say "${challengeGroup(applicantChallenge)}"`);
+        if (!q && applicantField === 'all' && applicantChallenge === 'all') { const badge = document.getElementById('applicants-counter-badge'); if (badge) badge.textContent = String(total); }
+        summary.textContent = q ? `${total} applicant${total === 1 ? '' : 's'}${fieldName} match "${q}".` : `${total} applicant${total === 1 ? '' : 's'}${fieldName || ' in total'}, newest first. Click one to open that job's applicants.`;
         list.innerHTML = rows.length ? rows.map(a => {
           const intern = String(a.job_type || '').toLowerCase().includes('intern') || String(a.job_title || '').toLowerCase().includes('intern');
           const what = a.job_title ? [a.job_title, a.job_company].filter(Boolean).join(' · ') : (a.job_role || 'Not linked to a current listing');
@@ -2896,9 +2958,10 @@
           const target = a.job_title ? String(a.job_id) : OTHER_APPS;
           return `<button type="button" class="job-pick-card${intern ? ' is-intern' : ''}" data-open-job="${escapeHtml(target)}">
               <span class="job-pick-main">
-                <span class="job-pick-title">${escapeHtml(a.name || 'Unnamed applicant')}<span class="job-pick-type ${intern ? 'is-intern' : ''}">${a.job_title ? (intern ? '🎓 Internship' : '💼 Job') : '📥 Other'}</span></span>
+                <span class="job-pick-title">${escapeHtml(a.name || 'Unnamed applicant')}<span class="job-pick-type ${intern ? 'is-intern' : ''}">${a.job_title ? (intern ? '🎓 Internship' : '💼 Job') : '📥 Other'}</span>${fieldTag(a.job_category || hrJobs.find(j => String(j.id) === String(a.job_id))?.category)}</span>
                 <span class="job-pick-meta">Applied for ${escapeHtml(what)}</span>
                 ${contact ? `<span class="job-pick-meta">${escapeHtml(contact)}</span>` : ''}
+                ${challengesOf(a).length ? `<span class="job-pick-meta">Biggest challenge: ${escapeHtml(challengesOf(a).map(c => challengeLabel(c, a.career_stage, a.challenge_other)).join(' · '))}</span>` : ''}
               </span>
               <span class="job-pick-meta">${escapeHtml(when)}</span>
               <span class="job-pick-cta">Open job →</span>
@@ -2916,7 +2979,7 @@
         if (request !== allApplicantsRequest) return;
         list.innerHTML = '';
         page.textContent = '';
-        summary.textContent = 'Could not load applicants: ' + (err.message || err) + (/admin_all_applicants/.test(err.message || '') ? ' (run migrations/20261213_admin_all_applicants.sql in Supabase)' : '');
+        summary.textContent = 'Could not load applicants: ' + (err.message || err) + (/admin_all_applicants/.test(err.message || '') ? ' (run migrations/20261217_admin_applicants_filters.sql in Supabase)' : '');
       }
     };
 
@@ -3141,7 +3204,7 @@
             <div class="app-row-main">
               <div class="app-row-top"><h3 class="app-candidate-name">${escapeHtml(app.name || 'Candidate')}</h3>${result.label ? `<span class="app-verdict ${tone}">${escapeHtml(result.label)}</span>` : ''}</div>
               <div class="app-date">${escapeHtml(app.degree || 'Qualification not provided')} · ${escapeHtml(formattedDate)}</div>
-              ${why ? `<div class="app-row-why" title="${escapeHtml(why)}">${escapeHtml(why)}</div>` : ''}
+              ${why ? `<div class="app-row-why" title="${escapeHtml(why)}">${result.status === 'not_matched' ? '<b>Reason sent:</b> ' : ''}${escapeHtml(why)}</div>` : ''}
             </div>
             <div class="app-match-percent ${tone}"><strong>${scored ? result.score + '/100' : 'Review needed'}</strong><span>Job fit</span></div>
             <button type="button" class="btn-secondary app-row-btn" data-view-app="${escapeHtml(String(app.id))}">View details</button>
@@ -3172,6 +3235,10 @@
           ['Current location', app.current_location ? app.current_location + relocate : ''],
           ['Preferred location', app.preferredLocation], ['Work mode', app.workMode]]);
         const careerHtml = section('Career interests', [['Interest area', career.area], ['Field', career.field]]);
+        // The candidate's own answer to "What is your biggest challenge?" on their profile.
+        const challengeItems = challengesOf(app).map(c => [c, challengeLabel(c, app.career_stage, app.challenge_other)]);
+        const challengeHtml = challengeItems.length
+          ? `<section class="ap-sec"><h3>Biggest challenge in getting a job</h3><div class="ap-challenge">${challengeItems.map(([c, label]) => `<span class="${c === 'none' ? 'none' : ''}">${escapeHtml(label)}</span>`).join('')}</div></section>` : '';
         const portfolioHtml = app.portfolio_url && /^https?:\/\//i.test(app.portfolio_url)
           ? `<section class="ap-sec"><h3>Portfolio</h3><a href="${escapeHtml(app.portfolio_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(app.portfolio_url)}</a></section>` : '';
         const answers = (Array.isArray(app.screening_answers) ? app.screening_answers : []).filter(qa => qa && qa.question);
@@ -3212,13 +3279,13 @@
                   <span class="resume-badge ${hasResume ? 'attached' : 'none'}">${hasResume ? '✓ Resume uploaded' : 'No resume'}</span>
                 </div>
                 <div class="ap-sub">${escapeHtml(app.jobRole || 'Quick Apply Match')} · applied ${escapeHtml(formattedDate)}</div>
-                ${result.explanation ? `<p class="ap-why ${tone}">${escapeHtml(result.explanation)}</p>` : ''}
+                ${result.explanation ? `<p class="ap-why ${tone}">${result.status === 'not_matched' ? '<b>Reason sent to candidate:</b> ' : ''}${escapeHtml(result.explanation)}</p>` : ''}
               </div>
               <div class="app-match-percent ${tone} ap-score"><strong>${scored ? result.score + '/100' : '–'}</strong><span>${scored ? 'Job fit' : 'Not scored'}</span></div>
             </div>
             <div class="ap-layout">
               <div class="ap-main">
-                ${educationHtml}${experienceHtml}${careerHtml}${skillsHtml}${analysisHtml}${portfolioHtml}${answersHtml}
+                ${educationHtml}${experienceHtml}${careerHtml}${challengeHtml}${skillsHtml}${analysisHtml}${portfolioHtml}${answersHtml}
               </div>
               <aside class="ap-side">
                 <section class="ap-box" id="ap-status-slot"></section>
@@ -3418,6 +3485,37 @@
       await loadMatchingPage(0);
     };
 
+    // "Biggest challenge" answers from the candidate's profile (create-profile.html). Labels depend on the stage they chose.
+    const CHALLENGES = {
+      studying: { career_unsure: "Doesn't know which career is right", skills_gap: 'Lacks the technical skills companies need', resume_interview_help: 'Needs help with resume / interviews',
+        find_genuine_jobs: "Doesn't know where to find genuine jobs", no_projects: 'Lacks practical experience / projects', no_interview_calls: 'Not receiving interview calls' },
+      graduated: { role_unsure: 'Not sure which role suits them', skills_gap: 'Lacks skills companies are looking for', no_interview_calls: 'Not getting interview calls',
+        interview_struggle: 'Struggles with interviews', no_experience: 'Has no relevant work experience', no_openings: 'Cannot find suitable job openings' },
+      experienced: { no_opportunities: 'Cannot find suitable opportunities', salary_low: 'Salary below expectations', better_role: 'Wants a better role',
+        switch_career: 'Wants to switch industries / careers', skills_outdated: 'Skills need updating', no_interview_calls: 'Not getting interview calls', relocate: 'Wants to move to another location' }
+    };
+    const challengeLabel = (code, stage, other) => code === 'other' ? (other ? 'Other: ' + other : 'Other')
+      : code === 'none' ? 'Not facing any challenge right now'
+      : (CHALLENGES[stage] || {})[code] || Object.values(CHALLENGES).map(m => m[code]).find(Boolean) || code;
+    // One label per challenge for the filter chips, the same whichever stage the candidate is in.
+    const challengeGroup = code => code === 'other' ? 'Other' : code === 'none' ? 'No challenge' : challengeLabel(code, 'graduated');
+    const challengesOf = app => (Array.isArray(app.challenge_codes) ? app.challenge_codes : []);
+    let challengeFilter = 'all', challengePool = [];
+    window.setChallengeFilter = function (group) { challengeFilter = group; loadMatchingPage(0); };
+    function renderChallengeFilter(rows) {
+      const box = document.getElementById('apps-challenge-filter');
+      if (!box) return;
+      const counts = {};
+      rows.forEach(a => new Set(challengesOf(a).map(challengeGroup)).forEach(g => { counts[g] = (counts[g] || 0) + 1; }));
+      const groups = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      if (challengeFilter !== 'all' && !counts[challengeFilter]) challengeFilter = 'all';
+      box.innerHTML = groups.length ? `<div class="challenge-filter" role="group" aria-label="Filter by biggest challenge">
+          <span class="field-filter-label">Biggest challenge</span>
+          <button type="button" class="field-chip${challengeFilter === 'all' ? ' active' : ''}" aria-pressed="${challengeFilter === 'all'}" data-challenge="all" onclick="setChallengeFilter(this.dataset.challenge)">All <span>${rows.length}</span></button>
+          ${groups.map(([g, n]) => `<button type="button" class="field-chip${challengeFilter === g ? ' active' : ''}" aria-pressed="${challengeFilter === g}" data-challenge="${escapeHtml(g)}" onclick="setChallengeFilter(this.dataset.challenge)">${escapeHtml(g)} <span>${n}</span></button>`).join('')}
+        </div>` : '';
+    }
+
     // Database row → the shape the applicant list and profile page read.
     function asApplicant(row) {
       return { ...row, phone:row.whatsapp, gradYear:row.grad_year,
@@ -3447,7 +3545,9 @@
             if (selectedJobId === jobId) document.getElementById('applicant-analysis-status').textContent = text;
         });
         if (request !== matchingRequest || selectedJobId !== jobId) return;
-        const data = LocalApplicantAI.page(rows, {status, minimum, offset});
+        renderChallengeFilter(rows);
+        const pool = challengeFilter === 'all' ? rows : rows.filter(a => challengesOf(a).some(c => challengeGroup(c) === challengeFilter));
+        const data = LocalApplicantAI.page(pool, {status, minimum, offset});
         matchingOffset = data.offset;
         allCandidateApplications = data.rows.map(asApplicant);
         const counts = data.counts;
@@ -3496,7 +3596,7 @@
         return;
       }
 
-      const headers = ['Full Name', 'Phone', 'Email', 'Degree', 'Grad Year', 'Experience', 'Preferred Location', 'Job Role', 'Skills', 'Resume File', 'Submitted At', 'Keyword Match', 'Match Suggestion', 'Match Reason'];
+      const headers = ['Full Name', 'Phone', 'Email', 'Degree', 'Grad Year', 'Experience', 'Preferred Location', 'Job Role', 'Skills', 'Resume File', 'Submitted At', 'Keyword Match', 'Match Suggestion', 'Match Reason', 'Biggest Challenge'];
       // Applicants type these values. A cell starting with = + - or @ is run as a
       // formula by Excel and Google Sheets, so such cells get a leading apostrophe
       // (shown as plain text). Phone numbers like +91... stay readable.
@@ -3509,7 +3609,8 @@
         a.name, a.phone, a.email, a.degree, a.gradYear, a.experience, a.preferredLocation, a.jobRole,
         Array.isArray(a.matching_evidence?.career?.skills) ? a.matching_evidence.career.skills.join(', ') : '',
         a.resumeFileName || (a.resumeBlob ? 'Attached' : 'None'),
-        a.createdAt, a.ai_review?.score, a.ai_review?.label, a.ai_review?.explanation
+        a.createdAt, a.ai_review?.score, a.ai_review?.label, a.ai_review?.explanation,
+        challengesOf(a).map(c => challengeLabel(c, a.career_stage, a.challenge_other)).join('; ')
       ].map(cell));
 
       const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');

@@ -75,6 +75,52 @@
     }
   }
   const joinList = items => items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+  const options = { infoAsNotMatched: false, candidateWording: false };
+  // The reason a not-matched applicant is told, in plain words for the candidate (the WhatsApp {{reason}}).
+  // Built from this listing's own requirements and what the applicant's profile does not show.
+  const ACRONYMS = new Set(['hr', 'sql', 'mba', 'gst', 'crm', 'seo', 'erp', 'ms', 'it', 'ui', 'ux', 'api', 'aws', 'ai', 'bpo', 'kyc']);
+  const NAMES = { python: 'Python', git: 'Git', canva: 'Canva', mongodb: 'MongoDB', excel: 'Excel', tally: 'Tally', figma: 'Figma', java: 'Java', javascript: 'JavaScript', react: 'React', linux: 'Linux', oop: 'OOP', 'ms office': 'MS Office' };
+  // Skill names in a sentence: lower case, except acronyms and product names.
+  const nice = t => { const x = String(t || '').trim().toLowerCase();
+    return NAMES[x] || x.split(/\s+/).map(w => ACRONYMS.has(w) ? w.toUpperCase() : NAMES[w] || w).join(' '); };
+  const andList = items => items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+  function candidateReason(app, wasInfo) {
+    const ai = app.ai_result || {};
+    const checks = (ai.checks || []).filter(c => c.status === 'unmet' || c.status === 'missing')
+      .sort((a, b) => (a.status === 'unmet' ? 0 : 1) - (b.status === 'unmet' ? 0 : 1));
+    const skillOf = c => nice(c.required);
+    const skillChecks = checks.filter(c => /skill$/i.test(c.label));
+    const other = checks.find(c => !/skill$/i.test(c.label));
+    const skillLine = (names, soft) => {
+      const shown = names.slice(0, 3), more = names.length > 3 ? ', plus a few other skills' : '';
+      return `This role needs ${soft ? (names.length === 1 ? 'the soft skill ' : 'the soft skills ') : ''}${andList(shown)}${more}, which we couldn't see in your profile.`;
+    };
+    if (other && !skillChecks.length) {
+      const req = nice(other.required);
+      switch (other.label) {
+        case 'Required course': return `This role is open to candidates with a ${req} background, which isn't in your profile yet.`;
+        case 'Required specialisation': return `This role prefers candidates who studied ${req}, which isn't in your profile yet.`;
+        case 'Relevant experience': return `This role needs about ${other.required} of relevant experience, and your profile shows less.`;
+        case 'Semester': return `This role is open to candidates in semester ${other.required} of their course.`;
+        case 'Completion year': return `This role is open to candidates completing their course in ${other.required}.`;
+        case 'Field of work': return `This role is in ${req}, and your course and interests are in a different field.`;
+      }
+    }
+    if (skillChecks.length) {
+      const tech = skillChecks.filter(c => !/^soft/i.test(c.label)).map(skillOf), soft = skillChecks.filter(c => /^soft/i.test(c.label)).map(skillOf);
+      return tech.length ? skillLine([...tech, ...soft], false) : skillLine(soft, true);
+    }
+    const gaps = (ai.details || []).filter(d => !d.credit && ['skills', 'softSkills', 'keywords'].includes(d.kind) && d.source !== 'Job title')
+      .sort((a, b) => (a.kind === 'softSkills') - (b.kind === 'softSkills') || (b.weight || 0) - (a.weight || 0));
+    if (gaps.length) {
+      const soft = gaps.every(d => d.kind === 'softSkills');
+      return skillLine([...new Set(gaps.map(d => nice(d.target)))], soft);
+    }
+    const bg = (ai.details || []).find(d => d.kind === 'background');
+    if (bg && bg.credit === 0 && !wasInfo) return 'This role is in a different field from your course and interests.';
+    if (wasInfo) return 'Your profile is missing some skills and course details, so we could not match it to this role.';
+    return "Your skills and course don't closely match what this role needs right now.";
+  }
   function review(app, minimum = 60) {
     const cutoff = Number.isFinite(Number(minimum)) ? Math.max(0, Math.min(100, Number(minimum))) : 60;
     const ai = app.ai_result;
@@ -107,6 +153,11 @@
     } else {
       status = 'matched'; explanation = ai?.engine === 'keywords' ? `Job fit is ${score}/100 (${cutoff} needed)${(ai.checks || []).length ? ' and every requirement is met' : ''}.` : `Essential requirements are met and profile fit reaches ${cutoff}/100.`;
     }
+    // The HR console treats an applicant who cannot be fully checked as Not matched (set by admin.html).
+    // The employer portal leaves this off and keeps its Needs information review state.
+    const wasInfo = status === 'needs_information';
+    if (options.infoAsNotMatched && wasInfo) status = 'not_matched';
+    if (options.candidateWording && status === 'not_matched') explanation = candidateReason(app, wasInfo);
     return { status, label: labels[status], score, minimum: cutoff, explanation };
   }
 
@@ -178,6 +229,6 @@
     const experience = ai?.experience ? `<p>Relevant experience: ${escape(ai.experience.reportedMonths == null ? 'not confirmed for this role' : String(ai.experience.reportedMonths) + ' months')} / ${escape(String(ai.experience.targetMonths))} target months. ${escape(ai.experience.scope || '')}</p>` : '';
     return `<div class="app-match-banner ${r.status === 'matched' ? 'high' : 'medium'}" style="display:block"><strong>${escape(r.label)}${r.score === null ? '' : ' — ' + r.score + '/100 profile fit'}</strong><p>${escape(r.explanation)}</p><p>${escape(breakdown)}</p><details open><summary>Match analysis</summary>${reasons.slice(1).map(x => '<p>' + escape(x) + '</p>').join('')}${details ? '<ul>' + details + '</ul>' : ''}${experience}<p>${ai ? 'Evidence coverage: ' + escape(String(ai.coverage)) + '%. ' : ''}Points follow the job’s configured weights and self-reported evidence. AI text similarity is a review hint, not proof of an unreported skill. HR makes the hiring decision.</p></details></div>`;
   }
-  root.LocalApplicantAI = { load, reset, review, page, banner, setHRStatus, evidenceGroups, plain };
+  root.LocalApplicantAI = { options, candidateReason, load, reset, review, page, banner, setHRStatus, evidenceGroups, plain };
   if (typeof module !== 'undefined') module.exports = root.LocalApplicantAI;
 })(typeof window === 'undefined' ? globalThis : window);

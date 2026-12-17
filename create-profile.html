@@ -1499,18 +1499,18 @@
           </div>
           <div class="education-grid">
             <div class="form-group">
-              <label class="form-label" for="career-area">Which career area interests you most?</label>
-              <select id="career-area" class="form-input-box"></select>
+              <label class="form-label" for="career-area">Which career area interests you most? <span class="req">*</span></label>
+              <select id="career-area" class="form-input-box" aria-required="true"></select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="career-field">Which field would you like to explore?</label>
-              <select id="career-field" class="form-input-box" aria-describedby="career-field-hint" disabled></select>
+              <label class="form-label" for="career-field">Which field would you like to explore? <span class="req">*</span></label>
+              <select id="career-field" class="form-input-box" aria-required="true" aria-describedby="career-field-hint" disabled></select>
               <p id="career-field-hint" class="field-note">Choose a career area to see related fields.</p>
             </div>
           </div>
           <div id="career-field-questions" hidden>
             <fieldset class="plain-fieldset form-group">
-              <legend class="form-label">Which of these skills do you already have?</legend>
+              <legend class="form-label">Which of these skills do you already have? <span class="req">*</span></legend>
               <details class="career-skill-dropdown">
                 <summary id="career-skills-summary">Select skills you already have</summary>
                 <div id="career-skills" class="career-checks"></div>
@@ -1518,7 +1518,7 @@
               <p class="field-note">Select all that apply, or choose “I don't know yet”.</p>
             </fieldset>
             <fieldset class="plain-fieldset form-group">
-              <legend class="form-label">Which soft skills do you already have?</legend>
+              <legend class="form-label">Which soft skills do you already have? <span class="req">*</span></legend>
               <details class="career-skill-dropdown">
                 <summary id="career-soft-skills-summary">Select skills you already have</summary>
                 <div id="career-soft-skills" class="career-checks"></div>
