@@ -33,10 +33,10 @@ export function textMessage(destination, body) {
   return { messaging_product: 'whatsapp', to: String(destination).replace(/^\+/, ''), type: 'text', text: { body: String(body).slice(0, 1000) } };
 }
 
-// Thank-you sent once when a candidate taps YES. No promise about timing.
+// Thank-you sent once when a candidate taps YES. "Soon" only: no promised time.
 export function thanksForReply(name) {
   const first = String(name || '').trim().split(/\s+/)[0];
-  return `Thanks for your reply${first ? ', ' + first : ''}!\n\nTeam Kompetenzen`;
+  return `Thanks for your reply${first ? ', ' + first : ''}! 😊\nWe'll connect with you soon.`;
 }
 
 // Authentication template with a copy-code button: the code fills body {{1}} and the button.
