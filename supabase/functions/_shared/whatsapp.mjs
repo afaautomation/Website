@@ -28,6 +28,17 @@ export function templateMessage(destination, templateName, language, params) {
   };
 }
 
+// Plain text message, allowed without a template for 24 hours after the person last wrote to us (e.g. tapped YES).
+export function textMessage(destination, body) {
+  return { messaging_product: 'whatsapp', to: String(destination).replace(/^\+/, ''), type: 'text', text: { body: String(body).slice(0, 1000) } };
+}
+
+// Thank-you sent once when a candidate taps YES. No promise about timing.
+export function thanksForReply(name) {
+  const first = String(name || '').trim().split(/\s+/)[0];
+  return `Thanks for your reply${first ? ', ' + first : ''}!\n\nTeam Kompetenzen`;
+}
+
 // Authentication template with a copy-code button: the code fills body {{1}} and the button.
 export function otpMessage(destination, templateName, language, code) {
   return {

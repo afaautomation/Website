@@ -1,5 +1,5 @@
 // WhatsApp Cloud API webhook. Meta's X-Hub-Signature-256 prevents forged opt-out requests.
-import { validSignature, optOutSenders, failedDeliveries, quickReplies } from '../_shared/whatsapp.mjs';
+import { validSignature, optOutSenders, failedDeliveries, quickReplies, textMessage, thanksForReply } from '../_shared/whatsapp.mjs';
 
 const env=(key:string)=>Deno.env.get(key)||'';
 async function db(path:string,body:unknown) {
@@ -42,7 +42,15 @@ Deno.serve(async request => {
       let [row]=replyTo ? await find(`notification_queue?provider_id=eq.${encodeURIComponent(replyTo)}&select=event_key`) : [];
       if(!row) [row]=await find(`notification_queue?channel=eq.whatsapp&state=eq.accepted&event_key=like.*:hr_*&delivery-%3E%3Edestination=eq.${encodeURIComponent(from)}&order=created_at.desc&limit=1&select=event_key`);
       const appId=String(row?.event_key||'').split(':')[0];
-      if(/^[0-9a-f-]{36}$/i.test(appId)) await db(`job_applications?id=eq.${appId}`,{wa_reply_at:new Date().toISOString(),wa_reply:text});
+      if(!/^[0-9a-f-]{36}$/i.test(appId)) continue;
+      const [app]=await find(`job_applications?id=eq.${appId}&select=name,wa_reply_at`);
+      await db(`job_applications?id=eq.${appId}`,{wa_reply_at:new Date().toISOString(),wa_reply:text});
+      // Thank them once, on their first YES. A failed thank-you must not make Meta resend the webhook.
+      if(app && !app.wa_reply_at && env('WHATSAPP_PHONE_NUMBER_ID') && env('WHATSAPP_ACCESS_TOKEN')) {
+        try {
+          await fetch(`https://graph.facebook.com/${env('WHATSAPP_API_VERSION')||'v23.0'}/${env('WHATSAPP_PHONE_NUMBER_ID')}/messages`,{method:'POST',signal:AbortSignal.timeout(10000),headers:{Authorization:`Bearer ${env('WHATSAPP_ACCESS_TOKEN')}`,'Content-Type':'application/json'},body:JSON.stringify(textMessage(from,thanksForReply(app.name)))});
+        } catch { /* the reply is already recorded */ }
+      }
     }
     // "accepted" only meant Meta took the message; record later delivery failures.
     for(const {id,code} of failedDeliveries(payload)) {
