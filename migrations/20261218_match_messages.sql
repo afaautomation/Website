@@ -79,7 +79,7 @@ begin
   on conflict(event_key,channel) do nothing;
   get diagnostics v_queued = row_count;
 
-  return jsonb_build_object('already_sent',false,'queued',v_queued,
+  return jsonb_build_object('v',2,'already_sent',false,'queued',v_queued,
     'whatsapp_opted_in',coalesce(pref.whatsapp_enabled,false),'email_opted_in',coalesce(pref.email_enabled,false));
 end; $$;
 revoke all on function public.admin_send_match_message(uuid,text,text) from public,anon;

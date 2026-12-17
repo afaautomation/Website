@@ -2940,6 +2940,7 @@
     };
 
     window.openJobApplicants = async function (jobId) {
+      bulkResult = '';
       if (String(jobId) !== String(selectedJobId)) window.closeApplicantPage?.();
       selectedJobId = jobId;
       const job = hrJobs.find(j => String(j.id) === String(jobId));
@@ -3625,7 +3626,7 @@
 
     // Bulk messages to a listing's applicants. Each applicant is scored by the console and gets the matched or the
     // not-matched message with their own reason. Candidates who were already messaged or did not opt in are skipped.
-    let jobScoredRows = [], bulkSending = false;
+    let jobScoredRows = [], bulkSending = false, bulkResult = '';
     const messageable = (row, event) => !(Array.isArray(row.messages) && row.messages.some(m => m.state !== 'cancelled'))
       && !row.wa_reply_at && LocalApplicantAI.review(row, MATCH_MINIMUM).status === event && row.user_id;
     function updateBulkMenu() {
@@ -3636,7 +3637,7 @@
         b.textContent = `${label} (${count})`; b.disabled = bulkSending || !count;
       });
       const note = document.getElementById('bulk-menu-note');
-      if (note && !bulkSending) note.textContent = jobScoredRows.length ? 'Sent on WhatsApp only, and only to candidates who agreed to WhatsApp. Each person is messaged once.' : '';
+      if (note && !bulkSending) note.textContent = bulkResult || (jobScoredRows.length ? 'Sent on WhatsApp only, and only to candidates who agreed to WhatsApp. Each person is messaged once.' : '');
     }
     window.toggleBulkMenu = function (force) {
       const menu = document.getElementById('bulk-menu'), btn = document.getElementById('bulk-menu-btn');
@@ -3655,7 +3656,7 @@
         'Only candidates who agreed to WhatsApp will receive it, on WhatsApp only. Each is messaged once and this cannot be undone.')) return;
       bulkSending = true; updateBulkMenu();
       const note = document.getElementById('bulk-menu-note');
-      const tally = { sent: 0, notOptedIn: 0, already: 0, failed: 0 };
+      const tally = { sent: 0, notOptedIn: 0, already: 0, failed: 0, oldFunction: 0, unexpected: 0 };
       let done = 0, next = 0, missingMigration = false;
       const work = async () => {
         while (next < targets.length && !missingMigration) {
@@ -3664,7 +3665,7 @@
           const { data, error } = await supabaseClient.rpc('admin_send_match_message', { p_application_id: row.id, p_event: event, p_reason: reason });
           if (error) { if (/admin_send_match_message/.test(error.message || '')) missingMigration = true; tally.failed++; }
           else if (data.already_sent) { tally.already++; row.messages = [{ channel: 'whatsapp', event, state: 'accepted' }]; }
-          else if (!data.queued) tally.notOptedIn++;
+          else if (!data.queued) { if (data.v !== 2) tally.oldFunction++; else if (!data.whatsapp_opted_in) tally.notOptedIn++; else tally.unexpected++; }
           else {
             tally.sent++;
             row.messages = [...(data.whatsapp_opted_in ? [{ channel: 'whatsapp', event, state: 'pending' }] : [])];
@@ -3674,8 +3675,10 @@
       };
       await Promise.all([work(), work(), work()]);
       bulkSending = false; updateBulkMenu();
-      note.textContent = missingMigration ? 'Run migrations/20261218_match_messages.sql in Supabase first.'
-        : `Done. Queued ${tally.sent}` + (tally.notOptedIn ? `, ${tally.notOptedIn} not messaged (not opted in to WhatsApp)` : '') + (tally.already ? `, ${tally.already} already messaged` : '') + (tally.failed ? `, ${tally.failed} failed` : '') + '.';
+      bulkResult = missingMigration ? 'Run migrations/20261218_match_messages.sql in Supabase first.'
+        : tally.oldFunction ? 'Run migrations/20261218b_fix_send_message_count.sql in the Supabase SQL Editor, then try again.'
+        : `Done. Queued ${tally.sent}` + (tally.notOptedIn ? `, ${tally.notOptedIn} not messaged (not opted in to WhatsApp)` : '') + (tally.unexpected ? `, ${tally.unexpected} could not be queued (opted in, but nothing was added; tell the developer)` : '') + (tally.already ? `, ${tally.already} already messaged` : '') + (tally.failed ? `, ${tally.failed} failed` : '') + '.';
+      note.textContent = bulkResult;
     };
     window.setChallengeFilter = function (group) { challengeFilter = group; loadMatchingPage(0); };
     function renderChallengeFilter(rows) {
