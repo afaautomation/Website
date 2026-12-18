@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Connect with a Career Consultant | Kompetenzen</title>
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    body{margin:0;background:#f5f7fb;color:#172033;font:17px/1.6 system-ui,Arial,sans-serif}
+    main{max-width:30rem;margin:12vh auto 0;padding:2rem;background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(23,32,51,.08);text-align:center}
+    .brand{color:#2456d8;font-weight:700;letter-spacing:.06em;font-size:.85rem}
+    h1{font-size:1.5rem;margin:.4rem 0 .6rem}
+    button{background:#2456d8;color:#fff;border:0;border-radius:8px;padding:.8rem 2rem;font:inherit;font-weight:700;cursor:pointer}
+    button:disabled{opacity:.6;cursor:default}
+    .err{color:#b3261e}
+    @media (max-width:520px){main{margin:6vh 1rem 0}}
+  </style>
+</head>
+<body>
+  <main id="box">
+    <div class="brand">KOMPETENZEN</div>
+    <h1>Ready to talk to a Career Consultant?</h1>
+    <p>Press the button and we will connect with you within 48 hours.</p>
+    <button type="button" id="yes">Yes, connect with me</button>
+    <p class="err" id="err" role="alert" hidden></p>
+  </main>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search), a = q.get('a') || '', t = q.get('t') || '';
+      var btn = document.getElementById('yes'), err = document.getElementById('err'), box = document.getElementById('box');
+      // A scanner or preview that only opens the link never presses the button, so nothing is recorded.
+      btn.addEventListener('click', function () {
+        btn.disabled = true; err.hidden = true;
+        fetch('/sb/functions/v1/notification-email-yes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: a, t: t }) })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (!res.ok) throw new Error((res.d && res.d.error) || 'Something went wrong. Please try again.');
+            var name = res.d.first ? ', ' + res.d.first : '';
+            box.innerHTML = '<div class="brand">KOMPETENZEN</div><h1></h1><p>We will connect with you soon.</p>';
+            box.querySelector('h1').textContent = 'Thanks for your reply' + name + '!';
+          })
+          .catch(function (e) { btn.disabled = false; err.textContent = e.message || 'Something went wrong. Please try again.'; err.hidden = false; });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -17,5 +17,5 @@ test('phone-verified applicants receive full application updates without confirm
   // The worker no longer swaps in a generic, detail-free email for unconfirmed addresses
   const worker=fs.readFileSync('supabase/functions/notification-worker/index.ts','utf8');
   assert.doesNotMatch(worker,/applicationEmail|emailConfirmed/);
-  assert.match(worker,/\.\.\.messageFor\(q\.payload,site\)/);
+  assert.match(worker,/\.\.\.messageFor\(yes\?\{\.\.\.q\.payload,yes_url:yes\}:q\.payload,site\)/);
 });

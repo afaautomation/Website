@@ -15,6 +15,10 @@ const companyOf = p => String(p.company || '').trim();
 const atCompany = p => companyOf(p) ? ` at ${companyOf(p)}` : '';
 // The candidate-facing reason HR sent (one line, no line breaks). Older or missing rows fall back to a plain sentence.
 const reasonOf = p => String(p.reason || '').replace(/\s+/g, ' ').trim() || "Some of the skills this role needs aren't clearly reflected in your profile yet.";
+// Matched / not-matched emails carry a personal "say YES" link (payload.yes_url, added by the worker) so the reply is
+// recorded on the application. Without it (older callers, tests) the wording asks for a typed reply.
+const yesUrlOf = p => /^https:\/\/\S+$/.test(String(p.yes_url || '')) ? String(p.yes_url) : '';
+const yesLine = (p, withLink, plain) => yesUrlOf(p) ? `${withLink}\n${yesUrlOf(p)}` : plain;
 const jobLine = j => [j.title, j.company && `Company: ${j.company}`, j.location && `Location: ${j.location}`, j.experience && `Experience: ${j.experience}`].filter(Boolean);
 
 export function messageFor(payload, site) {
@@ -31,12 +35,12 @@ export function messageFor(payload, site) {
       break;
     case 'matched':
       subject = `Good news: your profile matches ${payload.title}`;
-      body = `Hey ${nameOf(payload)}! 👋\n\nGood news! 🎉 Your profile matches the ${payload.title} opportunity${atCompany(payload)}.\n\nOur Career Consultant will connect with you within 48 hours to discuss the next steps.\n\nReady to move forward? 🚀\nReply YES to this email and share a convenient time to connect.`;
+      body = `Hey ${nameOf(payload)}! 👋\n\nGood news! Your profile matches the ${payload.title} opportunity${atCompany(payload)}.\n\nOur Career Consultant will connect with you within 48 hours to discuss the next steps.\n\nReady to move forward?\n${yesLine(payload, 'Tap the link below to say YES, and we will connect with you at a convenient time:', 'Reply YES to this email and share a convenient time to connect.')}`;
       more = '';
       break;
     case 'not_matched':
       subject = `Update on your application: ${payload.title}`;
-      body = `Hey ${nameOf(payload)}! 👋\n\nThanks for applying for the ${payload.title} role${atCompany(payload)} through ${PLATFORM}!\n\nThis time, it's not quite the right match. 💡\n\n${reasonOf(payload)}\n\nBut hey, this is just one opportunity, not the end of your journey! 🚀\n\nWe'll keep your profile with us and reach out when a suitable opportunity comes up.\n\nNeed a little help with your job search? Our Career Consultant is here to help you figure out your next move. 🤝\n\nWant some guidance? Just reply YES to this email! We'll connect with you within 48 hours.`;
+      body = `Hey ${nameOf(payload)}! 👋\n\nThanks for applying for the ${payload.title} role${atCompany(payload)} through ${PLATFORM}!\n\nThis time, it's not quite the right match.\n\n${reasonOf(payload)}\n\nBut hey, this is just one opportunity, not the end of your journey!\n\nWe'll keep your profile with us and reach out when a suitable opportunity comes up.\n\nNeed a little help with your job search? Our Career Consultant is here to help you figure out your next move.\n\nWant some guidance? ${yesLine(payload, "Just tap the link below to say YES! We'll connect with you within 48 hours.", "Just reply YES to this email! We'll connect with you within 48 hours.")}`;
       more = '';
       break;
     case 'hr_status':

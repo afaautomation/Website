@@ -225,3 +225,14 @@ The queue stores recipient details after dispatch starts. Restrict staff databas
 `node --test tests/gmail.test.cjs tests/notifications.test.cjs tests/admin-workflows.test.cjs`
 
 Database tests use the same optional PGlite dependency as existing matching tests. Provider delivery must additionally be tested with configured test accounts; unit/database tests do not verify sender-domain DNS, approved templates, or inbox delivery.
+
+## Email "say YES" link (matched / not-matched emails)
+
+Matched and not-matched emails carry a personal one-tap YES link and button instead of "reply YES", so the answer is recorded on the application and appears on the HR Console **YES replies** page ("via email"), like a WhatsApp YES.
+
+How it works: the worker signs `<application id>` with `EMAIL_YES_SECRET` (falls back to `NOTIFICATION_WORKER_SECRET`) and puts `https://<site>/email-yes?a=<id>&t=<signature>` in the email. The page `email-yes.html` shows a button; pressing it calls the `notification-email-yes` function, which checks the signature and sets `job_applications.wa_reply_at` / `wa_reply = 'Yes (email)'`. Link scanners that only open the page record nothing.
+
+To deploy: 
+1. Run `migrations/20261218c_email_yes_reply.sql` in the Supabase SQL Editor.
+2. `supabase functions deploy notification-email-yes` and redeploy `notification-worker` (`supabase/config.toml` already sets `verify_jwt = false` for the new function).
+3. Publish the website so `email-yes.html` is live. Optional: set a separate `EMAIL_YES_SECRET` function secret (changing it later invalidates links already emailed).

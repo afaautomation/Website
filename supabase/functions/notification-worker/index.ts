@@ -3,6 +3,7 @@ import { emailDestination } from './email-policy.mjs';
 import { emailProvider, gmailConfigured, createGmailSender } from './gmail.mjs';
 import { DEFAULT_TEMPLATES, templateMessage, effectiveStatus } from '../_shared/whatsapp.mjs';
 import { sameSecret } from '../_shared/secret.mjs';
+import { yesUrl } from '../_shared/email-yes.mjs';
 
 const env=(key:string)=>Deno.env.get(key)||'';
 const base=env('SUPABASE_URL');
@@ -53,7 +54,9 @@ Deno.serve(async request=>{
       }
       if(!destination || (q.delivery && q.delivery.destination!==destination)) {await update(q.id,{state:'cancelled',last_error:'Recipient unavailable or changed'});continue;}
       // Email and WhatsApp carry the same full message (name, job, company, status).
-      const delivery=q.delivery || {destination,...messageFor(q.payload,site),...(employerEvent?{brand:'Kompaz Job Portal'}:{}),...(q.channel==='email'?{provider,sender:provider==='gmail'?env('GMAIL_SENDER_EMAIL'):env('EMAIL_FROM')}:{params:whatsappParams(q.payload)})};
+      // Matched / not-matched emails get a personal "say YES" link and button (recorded by notification-email-yes).
+      const yes=q.channel==='email' ? await yesUrl(site,env('EMAIL_YES_SECRET')||env('NOTIFICATION_WORKER_SECRET'),q.event_key) : '';
+      const delivery=q.delivery || {destination,...messageFor(yes?{...q.payload,yes_url:yes}:q.payload,site),...(yes?{cta:{url:yes,label:'Yes, connect with me'}}:{}),...(employerEvent?{brand:'Kompaz Job Portal'}:{}),...(q.channel==='email'?{provider,sender:provider==='gmail'?env('GMAIL_SENDER_EMAIL'):env('EMAIL_FROM')}:{params:whatsappParams(q.payload)})};
       if(provider==='gmail' && delivery.sender!==env('GMAIL_SENDER_EMAIL')) {await update(q.id,{state:'review',last_error:'Gmail sender changed; reconcile previous send before retrying'});continue;}
       if(!q.delivery) await update(q.id,{delivery});
       if(provider==='gmail') {

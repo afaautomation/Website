@@ -2465,7 +2465,7 @@
         <div class="list-head">
           <div>
             <h2>YES replies</h2>
-            <p class="enq-sub">Candidates who tapped YES on our matched or not-matched WhatsApp message and want a call from the Career Consultant. People still to call are listed first.</p>
+            <p class="enq-sub">Candidates who tapped YES on our matched or not-matched WhatsApp message or email and want a call from the Career Consultant. People still to call are listed first.</p>
           </div>
           <div class="enq-actions"><button type="button" class="btn-secondary" onclick="loadReplies()"><span>Refresh</span></button></div>
         </div>
@@ -3597,7 +3597,7 @@
         const ch = (r.challenge_codes || []).map(c => challengeLabel(c, r.career_stage, r.challenge_other)).join(' · ');
         return `<article class="reply-card${r.called ? ' is-called' : ''}">
           <h3>${escapeHtml(r.name || 'Candidate')}${r.event ? `<span class="reply-tag is-${escapeHtml(r.event)}">${escapeHtml(replyName[r.event] || r.event)}</span>` : ''}${fieldTag(r.job_category)}</h3>
-          <div class="reply-meta">${escapeHtml([r.job_title, r.job_company].filter(Boolean).join(' · ') || 'Listing no longer available')} · replied ${escapeHtml(when)}</div>
+          <div class="reply-meta">${escapeHtml([r.job_title, r.job_company].filter(Boolean).join(' · ') || 'Listing no longer available')} · replied ${escapeHtml(when)}${/email/i.test(r.wa_reply || '') ? ' (via email)' : ''}</div>
           <div class="reply-meta">${escapeHtml(r.whatsapp || 'No number')}${r.email ? ' · ' + escapeHtml(r.email) : ''}</div>
           ${ch ? `<div class="reply-why">Biggest challenge: ${escapeHtml(ch)}</div>` : ''}${r.event === 'not_matched' && r.reason ? `<div class="reply-why">Reason sent: ${escapeHtml(r.reason)}</div>` : ''}
           <div class="reply-actions">

@@ -171,3 +171,49 @@ test('WhatsApp Cloud API messages, rate limits, signatures and webhook parsing',
   assert.deepEqual(wa.optOutSenders(payload),['+919876543210','+919811111111']);
   assert.deepEqual(wa.failedDeliveries(payload),[{id:'wamid.A',code:131026}]);
 });
+
+test('matched / not-matched emails carry a signed one-tap YES link that records the reply',async()=>{
+  const {messageFor}=await import('../supabase/functions/notification-worker/messages.mjs');
+  const {yesToken,validYesToken,applicationIdOf,yesUrl}=await import('../supabase/functions/_shared/email-yes.mjs');
+  const {gmailRaw}=await import('../supabase/functions/notification-worker/gmail.mjs');
+  const app='11111111-2222-3333-4444-555555555555';
+  // Link text: shown when a yes_url is given, falls back to "Reply YES" when it is not (or is not https).
+  const job={title:'Developer',company:'Acme',name:'Asha',job_id:'j1'};
+  const url=`https://example.test/email-yes?a=${app}&t=${'a'.repeat(32)}`;
+  for(const event of ['matched','not_matched']) {
+    const withLink=messageFor({...job,event,yes_url:url},'https://example.test').text;
+    assert.match(withLink,/tap the link below[\s\S]*https:\/\/example\.test\/email-yes\?a=/i);
+    assert.doesNotMatch(withLink,/reply YES to this email/i);
+    assert.match(messageFor({...job,event},'https://example.test').text,/reply YES to this email/i);
+    assert.match(messageFor({...job,event,yes_url:'javascript:alert(1)'},'https://example.test').text,/reply YES to this email/i);
+  }
+  // Signature: only the right secret, application and token pass.
+  const token=await yesToken('s3cret',app);
+  assert.match(token,/^[0-9a-f]{32}$/);
+  assert.equal(await validYesToken('s3cret',app,token),true);
+  assert.equal(await validYesToken('other',app,token),false);
+  assert.equal(await validYesToken('s3cret','11111111-2222-3333-4444-555555555556',token),false);
+  assert.equal(await validYesToken('s3cret',app,'0'.repeat(32)),false);
+  assert.equal(await validYesToken('',app,token),false);
+  // Only matched / not-matched queue rows get a link.
+  assert.equal(applicationIdOf(`${app}:hr_matched`),app);
+  assert.equal(applicationIdOf(`${app}:received`),'');
+  assert.equal(applicationIdOf(`${app}:hr:abc`),'');
+  assert.equal(await yesUrl('https://kompetenzen.in','s3cret',`${app}:hr_not_matched`),`https://kompetenzen.in/email-yes?a=${app}&t=${token}`);
+  assert.equal(await yesUrl('https://kompetenzen.in','',`${app}:hr_matched`),'');
+  // The email gets a button, and only for an https address.
+  const htmlOf=delivery=>{
+    const mime=Buffer.from(gmailRaw({sender:'from@example.com',destination:'to@example.com',subject:'Hi',text:'Body',...delivery},'abc123','2026-12-18T00:00:00Z').replace(/-/g,'+').replace(/_/g,'/'),'base64').toString();
+    const m=mime.match(/text\/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n([\s\S]*?)\r\n--kompetenzen-/);
+    return Buffer.from(m[1].replace(/\s+/g,''),'base64').toString();
+  };
+  assert.match(htmlOf({cta:{url,label:'Yes, connect with me'}}),/<a href="https:\/\/example\.test\/email-yes\?a=[^"]+&amp;t=a{32}"[^>]*>Yes, connect with me<\/a>/);
+  assert.doesNotMatch(htmlOf({cta:{url:'javascript:alert(1)'}}),/<a href/);
+  assert.doesNotMatch(htmlOf({}),/<a href/);
+  // The worker, function, page and migration are wired together.
+  const worker=fs.readFileSync('supabase/functions/notification-worker/index.ts','utf8');
+  assert.match(worker,/yesUrl\(site,/);
+  assert.match(fs.readFileSync('supabase/config.toml','utf8'),/\[functions\.notification-email-yes\]\s*verify_jwt = false/);
+  assert.match(fs.readFileSync('email-yes.html','utf8'),/\/sb\/functions\/v1\/notification-email-yes/);
+  assert.match(fs.readFileSync('supabase/functions/notification-email-yes/index.ts','utf8'),/wa_reply:'Yes \(email\)'/);
+});
