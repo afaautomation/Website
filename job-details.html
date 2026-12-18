@@ -2263,7 +2263,7 @@
       if (missing.includes('matching') && matchRules) {
         const group = buildEl('div', {id:'req-matching'});
         const career = profile.career_preferences || {};
-        group.append(buildEl('p',{className:'req-profile-intro',text:'Your fit for this role is assessed using the skills and course details saved in your profile below.'}));
+        group.append(buildEl('p',{className:'req-profile-intro',text:'Your fit for this role is assessed using the skills and course details saved in your profile below, and your resume.'}));
         const summary = buildEl('dl', {className:'req-profile-summary'});
         for (const [label,value] of [['Career interest',career.area],['Specialisation',career.field],['Technical skills',career.skills || []],['Soft skills',career.softSkills || []]]) {
           const detail = buildEl('dd', {className:Array.isArray(value) ? 'req-skill-list' : ''});

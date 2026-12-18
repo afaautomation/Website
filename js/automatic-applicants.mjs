@@ -4,6 +4,7 @@ import './applicant-matching.js';
 import { collectApplicants, makePlan, relevantMonths, requirementChecks, resolveRules, sameCourse } from './local-ai-core.mjs';
 import { agentReview } from './applicant-agent.mjs';
 import { createAgentReviewer } from './applicant-agent-client.mjs';
+import { createResumeReader } from './resume-text.mjs';
 
 const { canonical, expand } = globalThis.MatchingTerms;
 const stop = new Set(('a an the and or of in on at to for with by from as is are be been being will would should can must have has had we our you your us they their this that these those it its into through across within per ' +
@@ -11,21 +12,17 @@ const stop = new Set(('a an the and or of in on at to for with by from as is are
   'required requirement requirements preferred preference essential desirable knowledge ability able strong good excellent basic advanced proven relevant experience experienced fresher freshers internship intern trainee junior senior ' +
   'year years month months day days hour hours full part time permanent contract remote hybrid onsite salary pay benefits competitive apply application applications responsibilities responsibility include includes including skills skill qualification qualifications degree diploma bachelor bachelors master masters ' +
   'no not only without needed necessary age aged gender male female man woman men women religion religious caste race racial ethnic ethnicity nationality citizen citizenship married unmarried marital disability disabled pregnant pregnancy young old sex sexual orientation date birth college university school prestigious prestige').split(/\s+/));
-const text = value => typeof value === 'string' ? value.slice(0,20000).replace(/<[^>]*>/g,' ').replace(/&(?:amp|nbsp);/g,' ').replace(/&#?\w+;/g,' ') : '';
+const text = (value,limit=20000) => typeof value === 'string' ? value.slice(0,limit).replace(/<[^>]*>/g,' ').replace(/&(?:amp|nbsp);/g,' ').replace(/&#?\w+;/g,' ') : '';
 const tokens = value => (text(value).normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}+#.]*|\.net/gu) || []).map(t=>t.replace(/\.+$/,'')).filter(Boolean);
 const norm = value => tokens(value).join(' ');
 const known = value => typeof value === 'string' && value.trim() && !/^i don[’']t know yet$/i.test(value.trim());
 const list = value => (Array.isArray(value) ? value : typeof value === 'string' ? value.split(/[,;\n|]/) : []).filter(known).map(v=>v.trim());
-const contains = (value,target) => {
-  const term=tokens(target);
-  if(!term.length) return false;
-  return text(value).replace(/\b(?:haven't|hasn't|don't|doesn't|can't)\b/gi,'not').split(/(?:[.!?](?=\s|$)|[;\n]|\bbut\b|\bhowever\b)/i).some(segment=>{
-    const words=tokens(segment);
-    return words.some((_,i)=>term.every((t,j)=>words[i+j]===t) &&
+// A text split into the clauses a negation can reach ("no experience in Java, but strong Python"), as word lists.
+const segmentsOf = (value,limit) => text(value,limit).replace(/\b(?:haven't|hasn't|don't|doesn't|can't)\b/gi,'not').split(/(?:[.!?](?=\s|$)|[;\n]|\bbut\b|\bhowever\b)/i).map(tokens);
+const inSegments = (segments,term) => term.length>0 && segments.some(words=>words.some((_,i)=>term.every((t,j)=>words[i+j]===t) &&
     !/\b(no|never|without|not(?! only\b)|unable)\b/.test(words.slice(Math.max(0,i-6),i).join(' ')) &&
-    !/^(?:(?:is|are) )?(?:not (?:required|needed|necessary|known)|no experience)/.test(words.slice(i+term.length,i+term.length+4).join(' ')));
-  });
-};
+    !/^(?:(?:is|are) )?(?:not (?:required|needed|necessary|known)|no experience)/.test(words.slice(i+term.length,i+term.length+4).join(' '))));
+const contains = (value,target) => inSegments(segmentsOf(value),tokens(target));
 const dictionary = [...new Set([...Object.values(globalThis.CareerCatalog.areas).flatMap(a=>Object.values(a).flat()), ...globalThis.CareerCatalog.softSkills])];
 const softSkills = new Set(globalThis.CareerCatalog.softSkills.map(norm));
 const vocabulary = new Set(dictionary.map(norm));
@@ -84,6 +81,21 @@ export function jobKeywords(job, rules = {}) {
   return result;
 }
 
+// The resume's text as word lists, worked out once per applicant. Only a skill the job asks for is looked for in it.
+const RESUME_LIMIT=30000, resumeCache=new WeakMap();
+function resumeSegments(app) {
+  if(typeof app.resume_text!=='string' || !app.resume_text.trim()) return [];
+  const hit=resumeCache.get(app);
+  if(hit && hit.source===app.resume_text) return hit.segments;
+  const segments=segmentsOf(app.resume_text,RESUME_LIMIT);
+  resumeCache.set(app,{source:app.resume_text,segments});
+  return segments;
+}
+// Short words that are also everyday words ("c", "go", "it"): a resume saying them proves nothing about the skill.
+const AMBIGUOUS_IN_TEXT = new Set(['c','r','go','it']);
+const inResume = (evidence,terms) => evidence.resumeSegments.length>0 &&
+  terms.find(t=>{const w=tokens(t);return w.length>0 && !(w.length===1 && AMBIGUOUS_IN_TEXT.has(w[0])) && inSegments(evidence.resumeSegments,w);});
+
 export function professionalEvidence(app) {
   const e = app.matching_evidence || {}, c=e.career || {};
   // Legacy snapshots use null for fields they never collected. An explicit
@@ -97,13 +109,15 @@ export function professionalEvidence(app) {
   const skills = [...profileSkills, ...appliedOnlySkills];
   const degree = text(e.qualification ?? app.degree).split(/\s*[·|]\s*/).map(v=>v.trim());
   const specialisation = e.specialisation ?? app.course_name ?? (degree.slice(1).join(' · ') || undefined);
-  return { ...e, career:{...c,skills,softSkills}, appliedOnlySkills,
+  return { ...e, career:{...c,skills,softSkills}, appliedOnlySkills, resumeSegments:resumeSegments(app),
     qualification:degree[0] || undefined, specialisation };
 }
 
 // A skill found only among the ones ticked while applying earns this share of its points; one in the profile
 // earns all of them. Applicants tick most of a listing's own skills, so full credit made most scores identical.
 export const APPLIED_ONLY_CREDIT = 0.5;
+// A skill the resume names earns the same as one in the profile (HR still sees which of the two it came from).
+export const RESUME_CREDIT = 1;
 function findSkill(evidence, alternatives, kind) {
   const aliases=alternatives.flatMap(t=>expand([t],kind));
   // Also a listed skill that names the applicant's catalogue skill inside it: "Core Java" for Java, and
@@ -113,6 +127,9 @@ function findSkill(evidence, alternatives, kind) {
   const all=[...evidence.career.skills,...evidence.career.softSkills].filter(known);
   const fromProfile=all.find(v=>!applied.has(v.toLowerCase()) && hit(v));
   if(fromProfile) return {closest:fromProfile,credit:1,evidence:'profile'};
+  // The resume is evidence too: a skill named in it counts as much as one ticked in the profile.
+  const fromResume=inResume(evidence,aliases);
+  if(fromResume) return {closest:fromResume,credit:RESUME_CREDIT,evidence:'resume'};
   const fromApplying=all.find(v=>applied.has(v.toLowerCase()) && hit(v));
   if(fromApplying) return {closest:fromApplying,credit:APPLIED_ONLY_CREDIT,evidence:'applied'};
   return {closest:null,credit:0,evidence:null};
@@ -227,7 +244,12 @@ export function fieldCheck(rules = {}, evidence = {}) {
   return {label:'Field of work',required:area,provided:theirs.join('; ') || 'not provided',status,reason};
 }
 // The listing's requirement checks, with its field judged by course or interest instead of the interest alone.
-const listingChecks = (rules, evidence) => [...requirementChecks({...rules,careerArea:'',careerField:''},evidence), fieldCheck(rules,evidence)].filter(Boolean);
+// An essential skill missing from the profile is met when the resume names it.
+const listingChecks = (rules, evidence) => [...requirementChecks({...rules,careerArea:'',careerField:''},evidence).map(c=>{
+  if(c.status==='met' || !/skill$/i.test(c.label)) return c;
+  const found=inResume(evidence,expand([c.required],'keywords'));
+  return found ? {...c,status:'met',provided:'found in resume',reason:`${c.label}: requires ${c.required}; found in the resume.`} : c;
+}), fieldCheck(rules,evidence)].filter(Boolean);
 
 // A listing whose rules name skills, courses or an experience target is scored on those rules alone.
 // Rules that only name a career field (or no rules) fall back to keywords from the listing text.
@@ -260,7 +282,7 @@ function ruleScore(job, app, rules) {
     const base={target:p.target,alternatives,kind:p.kind,group:p.group,source:p.label,label:p.label,essential:p.essential,importance:p.importance};
     if(skill) {
       // Skills use the wider keyword aliases (ML = Machine Learning) and count by where the applicant showed them.
-      const unknown=![...c.skills,...c.softSkills].some(known);
+      const unknown=![...c.skills,...c.softSkills].some(known) && !evidence.resumeSegments.length;
       const {closest,credit,evidence:from}=findSkill(evidence,alternatives,'keywords');
       return {...base,exact:credit===1,closest,evidence:from,missing:credit<1,unknown,credit};
     }
@@ -300,7 +322,7 @@ function ruleScore(job, app, rules) {
   // Background is a ranking aid, not a requirement, so a profile without a course or interest is not held back for it.
   const missingEvidence=details.filter(d=>d.unknown && d.kind!=='experience' && d.kind!=='background');
   return {engine:'keywords',mode:'rules',version:6,score,details,checks:listingChecks(rules,evidence),eligibilityChecked:true,
-    hasEvidence:values.length>0,missingEvidence:missingEvidence.map(d=>d.target),components,
+    hasEvidence:values.length>0 || evidence.resumeSegments.length>0,missingEvidence:missingEvidence.map(d=>d.target),components,
     matchedKeywords:details.filter(d=>d.exact).map(d=>d.target),missingKeywords:details.filter(d=>!d.exact && d.kind!=='background').map(d=>d.target),
     coverage:details.length?Math.round(details.filter(d=>d.exact).length/details.length*100):0,reviewRequired:true};
 }
@@ -337,7 +359,7 @@ export function keywordScore(job, app, rules = job.applicationRequirements?.matc
   const total=details.reduce((n,d)=>n+d.weight,0), earned=details.reduce((n,d)=>n+d.weight*d.credit,0);
   const missingEvidence=details.filter(d=>d.unknown && d.source!=='Job title' && d.kind!=='background');
   return {engine:'keywords',version:5,score:total?Math.round(earned/total*1000)/10:null,
-    details,checks:listingChecks(rules,evidence),eligibilityChecked:true,hasEvidence:values.length>0,
+    details,checks:listingChecks(rules,evidence),eligibilityChecked:true,hasEvidence:values.length>0 || evidence.resumeSegments.length>0,
     missingEvidence:missingEvidence.map(d=>d.target),
     components:{keywords:{points:total?Math.round(earned/total*1000)/10:0,weight:100}},
     matchedKeywords:details.filter(d=>d.exact && d.kind!=='background').map(d=>d.target),missingKeywords:details.filter(d=>!d.exact && d.kind!=='background').map(d=>d.target),
@@ -348,18 +370,25 @@ export function keywordScore(job, app, rules = job.applicationRequirements?.matc
 // The local AI's related-evidence hints depend only on the applicant's skills and the unmet criteria, so they are
 // kept between the one-minute refreshes and the model stays loaded: a refresh re-runs it only for what changed.
 const HINT_CACHE_LIMIT=5000;
-export function createAutomaticReview({semanticReviewer = typeof Worker === 'undefined' ? null : createAgentReviewer()} = {}) {
+// downloadResume(path) gives the resume file (a Blob) so its text can count as evidence; without it only the profile is used.
+export function createAutomaticReview({semanticReviewer = typeof Worker === 'undefined' ? null : createAgentReviewer(), downloadResume = null, resumeReader = downloadResume ? createResumeReader({download:downloadResume}) : null} = {}) {
   let generation=0;
   const jobs=new Map(), hints=new Map();
   // keepModel: a routine refresh. Without it (sign-out, lock) the model and every cached hint are discarded too.
-  function reset({keepModel=false}={}){generation++;jobs.clear();if(!keepModel){semanticReviewer?.reset();hints.clear();}}
+  function reset({keepModel=false}={}){generation++;jobs.clear();if(!keepModel){semanticReviewer?.reset();hints.clear();resumeReader?.reset();}}
   const hintKey=item=>JSON.stringify([item.skills,item.criteria]);
   function remember(key,value){hints.delete(key);hints.set(key,value);if(hints.size>HINT_CACHE_LIMIT)hints.delete(hints.keys().next().value);}
   function load({key,job,fetchPage,onProgress=()=>{}}) {
     if(jobs.has(key)) return jobs.get(key);
     const run=generation, current=()=>run===generation;
     const pending=(async()=>{
-      const rows=await collectApplicants(fetchPage,current);
+      let rows=await collectApplicants(fetchPage,current);
+      if(resumeReader) {
+        // Each applicant's resume is read once per session. A resume that cannot be read just adds no evidence.
+        const texts=await resumeReader.readAll(rows.map(r=>r.resume_url),onProgress);
+        if(!current()) throw Error('Review cancelled');
+        rows=rows.map(r=>texts.get(r.resume_url) ? {...r,resume_text:texts.get(r.resume_url)} : r);
+      }
       const rules=resolveRules(rows,job.applicationRequirements?.matching || job.application_requirements?.matching || {});
       const keywords=jobKeywords(job,rules), output=[];
       for(let i=0;i<rows.length;i++){

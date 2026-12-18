@@ -48,7 +48,9 @@ test('keywords use professional evidence only; explicit eligibility still gates 
   const wrong=applicant(['Python'],{qualification:'MBA',specialisation:'Computer Science'});
   assert.equal(UI.review({ai_result:keywordScore(job,wrong)}).status,'not_matched');
   const base=keywordScore({skills:'Python'},applicant([]));
-  assert.deepEqual(keywordScore({skills:'Python'},{...applicant([]),name:'Python',college:'Python',gender:'Python',resume_text:'Python',skills:'Python'}),base);
+  assert.deepEqual(keywordScore({skills:'Python'},{...applicant([]),name:'Python',college:'Python',gender:'Python',skills:'Python'}),base);
+  // The resume is evidence (see resume-matching.test.cjs); personal details still never are.
+  assert.equal(keywordScore({skills:'Python'},{...applicant([]),resume_text:'Python'}).score,100);
   assert.equal(keywordScore({skills:'Python'},{skills:'Python'}).score,100,'Legacy profiles use professional skill text');
 });
 

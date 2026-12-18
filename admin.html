@@ -3162,7 +3162,11 @@
     window.loadAutomaticJob = async function(jobId, onProgress = () => {}) {
       const run = automaticVersion;
       automaticEnginePromise ||= import('./js/automatic-applicants.mjs').then(module => {
-        automaticEngine = module.createAutomaticReview(); return automaticEngine;
+        automaticEngine = module.createAutomaticReview({ downloadResume: async path => {
+          const { data, error } = await supabaseClient.storage.from('resumes').download(path);
+          if (error) throw error;
+          return data;
+        } }); return automaticEngine;
       }).catch(error => { automaticEnginePromise = null; throw error; });
       const engine = await automaticEnginePromise;
       if(run !== automaticVersion) throw Error('Review cancelled');

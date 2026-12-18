@@ -93,7 +93,7 @@
     const other = checks.find(c => !/skill$/i.test(c.label));
     // Name at most two missing skills, whatever the count; other gaps are only said simply, never itemised.
     const skillLine = (names, soft) =>
-      `The role needs ${soft ? 'soft skills' : 'skills'} like ${andList(names.slice(0, 2))} that aren't clearly reflected in your profile yet.`;
+      `The role needs ${soft ? 'soft skills' : 'skills'} like ${andList(names.slice(0, 2))} that aren't clearly reflected in your ${app.resume_text ? 'profile or resume' : 'profile'} yet.`;
     if (other && !skillChecks.length) {
       switch (other.label) {
         case 'Relevant experience': return "Your experience isn't clearly matching what the role needs yet.";
@@ -161,7 +161,7 @@
   function evidenceGroups(ai) {
     if (ai?.engine !== 'keywords') return [];
     const checks = Array.isArray(ai.checks) ? ai.checks : [], details = Array.isArray(ai.details) ? ai.details : [];
-    const name = d => d.kind === 'background' ? 'Course and career interest in ' + d.target.replace(/^Background in /, '')
+    const name = d => d.evidence === 'resume' ? d.target + ' (found in resume)' : d.kind === 'background' ? 'Course and career interest in ' + d.target.replace(/^Background in /, '')
       : ['qualification', 'specialisation'].includes(d.kind) ? d.label + ': ' + d.target : d.target;
     const part = d => d.evidence === 'applied' ? `${d.target} (ticked when applying, not in their profile)`
       : d.evidence === 'related' ? `${name(d)} (related course: ${d.closest})`
@@ -206,12 +206,13 @@
       const found = d => !d.closest ? (d.unknown ? 'their profile lists no skills' : 'not in their profile')
         : d.evidence === 'applied' ? 'ticked when applying, not in their profile, so half points'
         : d.evidence === 'related' ? 'related course ' + d.closest + ', so half points'
+        : d.evidence === 'resume' ? 'found in their resume'
         : d.evidence === 'background' ? d.closest
         : same(d.closest,d.target) ? 'in their profile' : 'in their profile as ' + d.closest;
       const points = n => String(Math.round(n*10)/10);
       const breakdown = ai.details.map(d=>`<li>${escape(d.target)}: ${points(d.weight*d.credit)} of ${points(d.weight)} points (${escape(found(d))})</li>`).join('');
       const method = ai.mode === 'rules'
-        ? 'Scored on the skills (weighted by their stars), courses and experience set for this listing, using its weights. Profile skills earn full points; skills only ticked when applying earn half. With no course set, Education scores how the applicant\'s course (60%) and career interest (40%) fit the listing\'s field.'
+        ? 'Scored on the skills (weighted by their stars), courses and experience set for this listing, using its weights. Skills in the profile or named in the resume earn full points; skills only ticked when applying earn half. With no course set, Education scores how the applicant\'s course (60%) and career interest (40%) fit the listing\'s field.'
         : 'This listing has no skills set, so it is scored on the skills named in its text (requirements count most, soft skills least) and on how well the applicant\'s course and career interest fit its field.';
       const tone = {matched:'is-matched',needs_information:'is-info',not_matched:'is-not'}[r.status] || '';
       return `<div class="fit-box ${tone}">${concerns}${groups || '<p class="fit-why">Nothing to compare yet.</p>'}${hints}${unavailable}${questions}<details class="fit-more"><summary>How the score was worked out</summary><ul>${breakdown}</ul><p>${method} This compares what the profile declares; it does not verify ability. HR makes the hiring decision.</p></details></div>`;
