@@ -25,7 +25,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!course && !batchSlots.length) return;
   try {
     const [dates, students] = await Promise.all([siteContent.read('kompetenzen_batch_dates', {}), course ? siteContent.read('kompetenzen_placed_students', []) : []]);
-    batchSlots.forEach(slot => { const date = dates[slot.dataset.batchDate]; if (date) slot.textContent = date; });
+    // The "Next Batch" line stays hidden until the marketing console publishes a real date.
+    batchSlots.forEach(slot => {
+      const date = String(dates[slot.dataset.batchDate] || '').trim();
+      if (date && !/^coming soon$/i.test(date)) { slot.textContent = date; if (slot.parentElement) slot.parentElement.hidden = false; }
+    });
     const container = document.getElementById('placed-students-container');
     // The section stays hidden until the marketing console publishes a student with an uploaded photo;
     // entries left on the default placeholder photo are not shown.

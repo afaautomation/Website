@@ -1168,7 +1168,7 @@
       <section class="admin-card">
         <h2>Course Starting Dates Manager</h2>
         <p style="font-size: 13.5px; color: var(--ink-mute); margin-bottom: 20px;">Update the live "Next Batch Starts"
-          date for each course page below.</p>
+          date for each course page below. With no date, the "Next Batch" line is not shown on the course page.</p>
 
         <form id="course-dates-form">
           <h3 class="dates-group-title">Tech School</h3>
@@ -1176,22 +1176,18 @@
             <div class="field">
               <label for="date-python">Full Stack Python + AI</label>
               <input id="date-python" type="text" placeholder="e.g. September 15, 2026" />
-              <label class="soon-toggle"><input id="soon-python" type="checkbox" /> Coming soon (date not decided)</label>
             </div>
             <div class="field">
               <label for="date-java">Full Stack Java + AI</label>
               <input id="date-java" type="text" placeholder="e.g. September 15, 2026" />
-              <label class="soon-toggle"><input id="soon-java" type="checkbox" /> Coming soon (date not decided)</label>
             </div>
             <div class="field">
               <label for="date-genai">Python Full Stack with Generative AI</label>
               <input id="date-genai" type="text" placeholder="e.g. September 15, 2026" />
-              <label class="soon-toggle"><input id="soon-genai" type="checkbox" /> Coming soon (date not decided)</label>
             </div>
             <div class="field">
               <label for="date-analytics">Data Analyst Program</label>
               <input id="date-analytics" type="text" placeholder="e.g. September 15, 2026" />
-              <label class="soon-toggle"><input id="soon-analytics" type="checkbox" /> Coming soon (date not decided)</label>
             </div>
           </div>
           <h3 class="dates-group-title">B-School</h3>
@@ -1199,17 +1195,14 @@
             <div class="field">
               <label for="date-hr">PG Diploma in HR &amp; Operations</label>
               <input id="date-hr" type="text" placeholder="e.g. September 15, 2026" />
-              <label class="soon-toggle"><input id="soon-hr" type="checkbox" /> Coming soon (date not decided)</label>
             </div>
             <div class="field">
               <label for="date-hr-analytics">Human Resource Analytics</label>
               <input id="date-hr-analytics" type="text" placeholder="e.g. September 15, 2026" />
-              <label class="soon-toggle"><input id="soon-hr-analytics" type="checkbox" /> Coming soon (date not decided)</label>
             </div>
             <div class="field">
               <label for="date-sales">Sales Engineering</label>
               <input id="date-sales" type="text" placeholder="e.g. September 15, 2026" />
-              <label class="soon-toggle"><input id="soon-sales" type="checkbox" /> Coming soon (date not decided)</label>
             </div>
           </div>
           <div class="form-actions" style="margin-top: 16px;">
@@ -1458,22 +1451,10 @@
 
       const DATES_KEY = 'kompetenzen_batch_dates';
       const DATE_COURSES = ['python', 'java', 'genai', 'analytics', 'hr', 'hr-analytics', 'sales'];
-      // Published in place of a date; course pages show the stored text as it is.
-      const COMING_SOON = 'Coming Soon';
-
+      // Leave a date empty to hide the "Next Batch" line on that course page.
       function setCourseDate(key, value) {
-        const input = document.getElementById('date-' + key);
-        const soon = document.getElementById('soon-' + key);
-        soon.checked = value === COMING_SOON;
-        if (value && !soon.checked) input.value = value;
-        input.disabled = soon.checked;
+        if (value && !/^coming soon$/i.test(value)) document.getElementById('date-' + key).value = value;
       }
-
-      DATE_COURSES.forEach(key => {
-        document.getElementById('soon-' + key).addEventListener('change', e => {
-          document.getElementById('date-' + key).disabled = e.target.checked;
-        });
-      });
 
       // Load existing dates into inputs
       const existingDates = JSON.parse(localStorage.getItem(DATES_KEY) || '{}');
@@ -1483,9 +1464,7 @@
         e.preventDefault();
         const payload = {};
         for (const key of DATE_COURSES) {
-          payload[key] = document.getElementById('soon-' + key).checked
-            ? COMING_SOON
-            : document.getElementById('date-' + key).value.trim();
+          payload[key] = document.getElementById('date-' + key).value.trim();
         }
         try { await siteContent.save(DATES_KEY, payload); } catch (err) { alert('Dates were not published: ' + err.message); return; }
 

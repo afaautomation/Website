@@ -3295,21 +3295,26 @@
 
         // Telescope Zoom on Scroll (3D perspective warp into the centre logo)
         if (heroSection) {
-          // GSAP measures in screen pixels but the page may be zoomed to fit a laptop (see "Desktop fit"),
-          // so the pin's scroll room comes from this CSS-sized spacer instead of GSAP's own padding.
+          // Pin with CSS sticky instead of GSAP's position:fixed pin: under the "Desktop fit" page zoom the
+          // fixed pin was offset and narrowed, so the hero slid left while scrolling. The wrapper provides the
+          // scroll room (CSS-sized, so it follows the zoom) and the hero sticks inside it, then scrolls away.
+          const pinWrap = document.createElement("div");
+          pinWrap.style.position = "relative";
+          heroSection.before(pinWrap);
+          pinWrap.appendChild(heroSection);
+          // a real child (not padding): sticky only travels inside its parent's content box
           const pinRoom = document.createElement("div");
           pinRoom.setAttribute("aria-hidden", "true");
           pinRoom.style.height = "calc(130vh / var(--fit, 1))";
-          heroSection.after(pinRoom);
+          pinWrap.appendChild(pinRoom);
+          heroSection.style.position = "sticky";
+          heroSection.style.top = "0";
           const telescopeTL = gsap.timeline({
             scrollTrigger: {
-              trigger: heroSection,
+              trigger: pinWrap,
               start: "top top",
-              end: "+=130%",
+              end: "bottom bottom",
               scrub: 1,
-              pin: true,
-              pinSpacing: false,
-              anticipatePin: 1,
               onUpdate: (self) => {
                 const easedProgress = gsap.parseEase("power1.inOut")(self.progress);
                 heroSection.style.setProperty("--progress", easedProgress);

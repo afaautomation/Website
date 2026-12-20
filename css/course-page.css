@@ -70,6 +70,8 @@ body { background: var(--cp-bg); }
   box-shadow: var(--cp-shadow);
 }
 
+.meta-line > span[hidden] { display: none; } /* "Next Batch" card stays away until a date is published */
+
 .meta-line > span strong {
   font-size: 15.5px;
   color: var(--cp-ink);
