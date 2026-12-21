@@ -372,7 +372,10 @@
               <h1>YES replies</h1>
               <p>Candidates who tapped YES on our matched or not-matched message and want a call from the Career Consultant. People still to call come first.</p>
             </div>
-            <button type="button" class="btn" id="replies-refresh">Refresh</button>
+            <div class="bar" style="margin:0">
+              <button type="button" class="btn" id="replies-refresh">Refresh</button>
+              <button type="button" class="btn dark" id="replies-download">Download Excel</button>
+            </div>
           </div>
           <div class="stats" id="replies-stats"></div>
           <div id="replies-filters"></div>
@@ -621,6 +624,24 @@
       renderReplies();
     }
     $('replies-refresh').addEventListener('click', loadReplies);
+    // Downloads what the current filters show (replied via / to call / called).
+    $('replies-download').addEventListener('click', () => {
+      if (!window.XLSX) { alert('The Excel download is not available right now. Please refresh the page and try again.'); return; }
+      const rows = replyRows.filter(r => (replyChannel === 'all' || replyVia(r) === replyChannel) && (replyView === 'all' || (replyView === 'todo' ? !r.called : r.called)));
+      const data = rows.map(r => ({
+        Name: r.name || '', WhatsApp: r.whatsapp || '', Email: r.email || '',
+        'Replied via': replyVia(r) === 'email' ? 'Email' : 'WhatsApp', 'Replied on': r.wa_reply_at ? new Date(r.wa_reply_at) : '',
+        'Message sent': replyName[r.event] || r.event || '', Listing: r.job_title || '', Company: r.job_company || '',
+        Field: fieldLabel(r.job_category), 'Biggest challenge': (r.challenge_codes || []).map(c => challengeLabel(c, r.career_stage, r.challenge_other)).join(' · '),
+        'Reason sent': r.event === 'not_matched' ? r.reason || '' : '', Called: r.called ? 'Yes' : 'No', 'Called on': r.wa_called_at ? new Date(r.wa_called_at) : ''
+      }));
+      const ws = XLSX.utils.json_to_sheet(data.length ? data : [{ Name: 'No replies' }], { cellDates: true, dateNF: 'dd mmm yyyy hh:mm' });
+      const heads = Object.keys(data[0] || { Name: '' });
+      ws['!cols'] = heads.map(h => ({ wch: Math.min(48, Math.max(h.length + 2, ...data.map(o => String(o[h] instanceof Date ? 'dd mmm yyyy hh:mm' : o[h] || '').length + 2))) }));
+      const book = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(book, ws, 'YES replies');
+      XLSX.writeFile(book, 'kompetenzen-yes-replies-' + replyView + '-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    });
 
     /* ---------- matched / not matched (the same review the HR console runs) ---------- */
     const MATCH_MIN = 60;
