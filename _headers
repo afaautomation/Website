@@ -32,6 +32,9 @@
 /marketing*
   Cache-Control: no-store, no-cache, must-revalidate, private
   X-Robots-Tag: noindex, nofollow
+/service*
+  Cache-Control: no-store, no-cache, must-revalidate, private
+  X-Robots-Tag: noindex, nofollow
 
 # Images, video and the syllabus PDF rarely change; let browsers keep them for 30 days.
 # To replace a picture, save it under a NEW filename (e.g. add -v2) and update the page;

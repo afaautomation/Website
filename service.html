@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Service Desk — Applicants, YES replies &amp; Enquiries | Kompetenzen</title>
+  <link rel="icon" type="image/png" href="icon.png?v=2" />
+  <link rel="shortcut icon" href="favicon.ico?v=2" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="js/vendor/supabase-2.116.0.js" integrity="sha384-iLddHTLokph6Omwoyid4XKxHaWa6w41BnoEj0q5oOrzmYPpHIKt1wyjReA7s//pP"></script>
+  <script src="supabase-config.js"></script>
+  <script src="js/career-catalog.js"></script>
+  <script src="js/matching-terms.js"></script>
+  <script src="js/applicant-matching.js"></script>
+  <script src="js/local-ai-ui.js"></script>
+  <script>LocalApplicantAI.options.infoAsNotMatched = true; LocalApplicantAI.options.candidateWording = true; // same wording as the HR console</script>
+
+  <style>
+    :root {
+      --ink: #0B1226;
+      --ink-2: #1E293B;
+      --mute: #475569;
+      --dim: #64748B;
+      --faint: #94A3B8;
+      --blue: #2563EB;
+      --blue-soft: rgba(37, 99, 235, .08);
+      --bg: #F6F7FA;
+      --card: #FFFFFF;
+      --line: rgba(15, 23, 42, .10);
+      --line-soft: rgba(15, 23, 42, .06);
+      --shadow: 0 1px 2px rgba(15, 23, 42, .04);
+      --shadow-lift: 0 14px 32px -20px rgba(15, 23, 42, .45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+    html, body { background: var(--bg); color: var(--ink); font-family: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+    body { overflow-x: hidden; }
+    a { color: inherit; }
+    button { font: inherit; }
+    [hidden] { display: none !important; }
+
+    /* ---------- top bar ---------- */
+    .nav { position: sticky; top: 0; z-index: 50; height: 60px; display: flex; align-items: center; padding: 0 clamp(16px, 2.4vw, 32px); background: rgba(255, 255, 255, .86); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+    .brand img { height: 30px; width: auto; display: block; }
+    .nav-tag { margin-left: 16px; padding-left: 16px; border-left: 1px solid var(--line); font-size: 13.5px; font-weight: 600; color: var(--dim); letter-spacing: .01em; white-space: nowrap; }
+    .nav-links { margin-left: auto; display: flex; gap: 22px; font-size: 13.5px; font-weight: 600; }
+    .nav-links a { color: var(--mute); text-decoration: none; }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* ---------- sign-in ---------- */
+    .gate-screen { min-height: calc(100vh - 60px); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .gate-card { width: 100%; max-width: 410px; padding: 36px 34px 30px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 30px 70px -40px rgba(15, 23, 42, .4); text-align: center; }
+    .gate-icon { width: 46px; height: 46px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 14px; background: var(--ink); color: #fff; }
+    .gate-card h2 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+    .gate-card > p { margin: 6px 0 20px; color: var(--mute); font-size: 14px; }
+    .gate-error, .gate-success { display: none; margin-bottom: 14px; padding: 10px 12px; border-radius: 10px; font-size: 13px; text-align: left; }
+    .gate-error { background: #FEF2F2; color: #B91C1C; }
+    .gate-success { background: #F0FDF4; color: #166534; }
+    .gate-error.is-visible, .gate-success.is-visible { display: block; }
+    .field { text-align: left; margin-bottom: 14px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .field .req { color: #B91C1C; }
+    .field input { width: 100%; height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: var(--ink); font: inherit; font-size: 14.5px; }
+    .field input:focus, .tools input:focus, .tools select:focus, .sel:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+    .btn-primary { width: 100%; min-height: 46px; padding: 0 22px; border: 1px solid var(--ink); border-radius: 99px; background: var(--ink); color: #fff; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+    .btn-primary:hover { background: #1c2a52; }
+    .btn-primary:disabled { opacity: .6; cursor: progress; }
+    .gate-toggle-footer { margin-top: 18px; }
+    .gate-toggle-footer button { border: 0; background: none; color: var(--blue); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .gate-toggle-footer p { margin-top: 8px; color: var(--dim); font-size: 12.5px; }
+
+    /* ---------- layout ---------- */
+    .shell { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: calc(100vh - 60px); }
+    .side { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); display: flex; flex-direction: column; gap: 18px; padding: 22px 14px 18px; overflow-y: auto; background: #fff; border-right: 1px solid var(--line); }
+    .side-co { display: flex; align-items: center; gap: 12px; padding: 2px 8px 18px; border-bottom: 1px solid var(--line-soft); }
+    .side-av { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .02em; }
+    .side-title { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+    .side-email { margin-top: 1px; color: var(--dim); font-size: 12px; overflow-wrap: anywhere; }
+    .side-label { padding: 0 10px; margin-bottom: -8px; color: var(--faint); font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .tabs { display: flex; flex-direction: column; gap: 3px; }
+    .tab { display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 12px 7px 8px; border: 0; border-radius: 12px; background: transparent; color: var(--mute); font-size: 14.5px; font-weight: 600; text-align: left; cursor: pointer; transition: background .15s, color .15s; }
+    .tab:hover { background: #F3F5F9; color: var(--ink); }
+    .tab:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .tab.active { background: var(--ink); color: #fff; box-shadow: 0 10px 22px -12px rgba(11, 18, 38, .6); }
+    .tab-ic { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 9px; background: #F1F4F9; color: var(--ink); }
+    .tab.active .tab-ic { background: rgba(255, 255, 255, .14); color: #fff; }
+    .tab-name { flex: 1; }
+    .badge { min-width: 26px; padding: 1px 8px; border-radius: 99px; background: rgba(15, 23, 42, .07); color: var(--mute); font-size: 12px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+    .tab.active .badge { background: var(--blue); color: #fff; }
+    .side-out { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; border: 1px solid var(--line); border-radius: 99px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .side-out:hover { border-color: var(--ink); }
+
+    .content { min-width: 0; padding: 30px clamp(18px, 3vw, 44px) 90px; }
+    .content > * { max-width: 1180px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+    .eyebrow { display: inline-block; margin-bottom: 8px; color: var(--blue); font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .head h1 { font-family: "Plus Jakarta Sans", "Inter", sans-serif; font-size: clamp(23px, 2.6vw, 28px); font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
+    .head p { margin-top: 6px; max-width: 700px; color: var(--mute); font-size: 14px; }
+
+    /* ---------- thin boxes ---------- */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .stat { padding: 11px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+    .stat small { display: block; color: var(--dim); font-size: 11.5px; font-weight: 600; letter-spacing: .02em; }
+    .stat b { display: block; margin-top: 1px; font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .stat.good b { color: #059669; } .stat.warn b { color: #B45309; } .stat.blue b { color: var(--blue); }
+
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .search { position: relative; flex: 1 1 280px; min-width: 0; }
+    .search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; }
+    .search input, .tools input, .tools select, .sel { width: 100%; height: 40px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; }
+    .search input { padding-left: 38px; }
+    .sel { width: auto; max-width: 260px; cursor: pointer; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 15px; border: 1px solid rgba(15, 23, 42, .18); border-radius: 99px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: border-color .15s, background .15s; }
+    .btn:hover { border-color: var(--ink); }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn.dark:hover { background: #1c2a52; }
+    .btn.sm { min-height: 32px; padding: 0 12px; font-size: 12.5px; }
+
+    .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .chips-label { margin-right: 4px; color: var(--dim); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .chips-gap { width: 14px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; background: #fff; color: var(--mute); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .chip:hover { border-color: var(--ink); color: var(--ink); }
+    .chip span { padding: 0 7px; border-radius: 99px; background: var(--line-soft); font-size: 11px; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .chip.active span { background: rgba(255, 255, 255, .22); }
+
+    .summary { margin: 2px 0 12px; color: var(--dim); font-size: 13px; }
+    .list { display: grid; gap: 8px; }
+    .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 20px; padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); transition: box-shadow .2s, border-color .2s; }
+    .row:hover { border-color: rgba(15, 23, 42, .2); box-shadow: var(--shadow-lift); }
+    .row.is-done { opacity: .6; }
+    .row-main { display: grid; gap: 2px; min-width: 0; }
+    .row-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
+    .row-meta { color: var(--mute); font-size: 13px; overflow-wrap: anywhere; }
+    .row-meta.dim { color: var(--dim); }
+    .row-side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+    .row-when { color: var(--dim); font-size: 12.5px; white-space: nowrap; }
+    .tag { display: inline-block; padding: 1px 9px; border-radius: 99px; background: #F1F5F9; color: var(--mute); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .tag.matched { background: #DCFCE7; color: #166534; } .tag.not_matched { background: #FEE2E2; color: #991B1B; }
+    .tag.whatsapp { background: #CCFBF1; color: #115E59; } .tag.email { background: #DBEAFE; color: #1E40AF; }
+    .tag.tech { background: rgba(14, 116, 144, .12); color: #0E7490; } .tag.hr { background: rgba(190, 24, 93, .10); color: #BE185D; } .tag.sales { background: rgba(217, 119, 6, .13); color: #B45309; }
+    .tag.intern { background: rgba(139, 92, 246, .12); color: #7C3AED; }
+    .empty { padding: 26px; border: 1px dashed var(--line); border-radius: 12px; color: var(--dim); font-size: 14px; text-align: center; background: rgba(255, 255, 255, .6); }
+    .pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; color: var(--dim); font-size: 13px; }
+
+    /* ---------- enquiries (table is built by js/admin-enquiries.js) ---------- */
+    .enq-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .enq-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 13px; border: 1px solid var(--line); border-radius: 99px; background: #fff; color: var(--mute); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .enq-tab:hover { border-color: var(--ink); color: var(--ink); }
+    .enq-tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .enq-tab i, .form-chip i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--tone, #94A3B8); }
+    .enq-tab .n { padding: 0 7px; border-radius: 99px; background: rgba(15, 23, 42, .08); font-size: 11px; }
+    .enq-tab[aria-pressed="true"] .n { background: rgba(255, 255, 255, .2); }
+    .tone-blue { --tone: #2563EB; } .tone-amber { --tone: #D97706; } .tone-violet { --tone: #7C3AED; } .tone-green { --tone: #059669; }
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .tools input { flex: 1 1 280px; width: auto; min-width: 0; }
+    .tools select { width: auto; }
+    .enq-summary { margin-left: auto; color: var(--dim); font-size: 13px; }
+    .enq-note { margin-bottom: 12px; padding: 9px 13px; border-radius: 10px; background: #FFF7ED; color: #9A3412; font-size: 13px; }
+    .sheet-wrap { overflow: auto; max-height: 66vh; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
+    .sheet { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+    .sheet th { position: sticky; top: 0; z-index: 2; padding: 9px 12px; background: #F8FAFC; border-bottom: 1px solid var(--line); color: var(--dim); font-size: 11px; font-weight: 700; letter-spacing: .07em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+    .sheet td { max-width: 280px; padding: 9px 12px; overflow: hidden; border-bottom: 1px solid var(--line-soft); background: #fff; text-overflow: ellipsis; vertical-align: middle; white-space: nowrap; }
+    .sheet td.wrap { min-width: 220px; max-width: 360px; white-space: normal; }
+    .sheet td.strong { font-weight: 600; }
+    .sheet td.dim, .sheet .dim { color: var(--dim); font-size: 12.5px; }
+    .sheet tbody tr:hover td { background: #F5F8FF; }
+    .sheet .rn { position: sticky; left: 0; z-index: 1; width: 44px; min-width: 44px; color: var(--faint); text-align: center; font-variant-numeric: tabular-nums; }
+    .sheet th.rn { z-index: 3; }
+    .sheet a { color: var(--blue); font-weight: 600; text-decoration: none; }
+    .sheet a:hover { text-decoration: underline; }
+    .form-chip { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 99px; background: #F1F5F9; color: var(--ink); font-size: 12px; font-weight: 600; }
+    .follow { height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .follow.f-new { background: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8; }
+    .follow.f-contacted { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+    .follow.f-converted { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
+    .follow.f-not_interested { background: #F1F5F9; color: #475569; }
+    .follow:disabled { opacity: .6; cursor: progress; }
+    .enq-more { margin-top: 14px; text-align: center; }
+
+    /* ---------- full profile page (same layout as the HR and employer applicant page) ---------- */
+    #profile-page[hidden] { display: none; }
+    .ap-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; padding: 0; border: 0; background: none; color: var(--mute); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .ap-back:hover { color: var(--ink); }
+    .ap-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 20px; margin-bottom: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+    .ap-av { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: var(--ink); color: #fff; font-size: 20px; font-weight: 800; }
+    .ap-who h2 { font-family: "Plus Jakarta Sans", "Inter", sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    .ap-who h2:focus { outline: none; }
+    .ap-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 5px 0 3px; }
+    .ap-sub { color: var(--mute); font-size: 13.5px; }
+    .ap-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 12px; align-items: start; }
+    .ap-main { display: grid; gap: 22px; padding: 20px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+    .ap-side { display: grid; gap: 12px; position: sticky; top: 76px; }
+    .ap-box { padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+    .ap-sec h3, .ap-box h3 { margin-bottom: 10px; color: var(--dim); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .ap-grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 24px; }
+    .ap-row { margin-bottom: 8px; }
+    .ap-grid2 .ap-row { margin-bottom: 0; }
+    .ap-row span { display: block; color: var(--dim); font-size: 12.5px; }
+    .ap-row b { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+    .ap-chal { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ap-chal span { padding: 6px 12px; border-radius: 10px; background: #FFF7ED; border: 1px solid #FED7AA; color: #9A3412; font-size: 13px; font-weight: 600; }
+    .ap-chal .none { background: #F0FDF4; border-color: #BBF7D0; color: #166534; }
+    .fit-sub { margin: 10px 0 6px; color: var(--mute); font-size: 12.5px; font-weight: 600; }
+    .fit-sub:first-of-type { margin-top: 0; }
+    .fit-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fit-chips span { padding: 4px 11px; border-radius: 99px; background: var(--blue-soft); color: #1D4ED8; font-size: 12.5px; font-weight: 600; }
+    .ap-actions { display: grid; gap: 8px; margin-top: 12px; }
+    .ap-actions > * { justify-content: center; }
+    .ap-note { color: var(--mute); font-size: 13px; }
+    .ap-flag { margin-bottom: 10px; padding: 8px 12px; border-radius: 10px; background: #F0FDF4; color: #166534; font-size: 13px; font-weight: 600; }
+    .ap-flag.todo { background: #FFFBEB; color: #92400E; }
+    .ap-steps { display: grid; gap: 5px; }
+    .ap-step { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--dim); font-size: 13.5px; font-weight: 600; }
+    .ap-step i { width: 9px; height: 9px; border-radius: 50%; background: #CBD5E1; }
+    .ap-step.now { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .ap-step.now i { background: #22C55E; }
+    .tag.verdict:empty { display: none; }
+    .fitpill { padding: 3px 10px; border-radius: 99px; background: #F1F5F9; color: var(--mute); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .fitpill b { font-size: 13.5px; }
+    .fitpill.is-matched { background: #DCFCE7; color: #166534; } .fitpill.is-not { background: #FEE2E2; color: #991B1B; }
+    .tag.checking { background: #F1F5F9; color: var(--dim); }
+    .ap-why { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: #F8FAFC; color: var(--ink-2); font-size: 13.5px; line-height: 1.45; }
+    .ap-why.is-not { background: #FEF2F2; color: #991B1B; } .ap-why.is-matched { background: #F0FDF4; color: #166534; }
+    .ap-score { text-align: center; }
+    .ap-score strong { display: block; font-size: 22px; line-height: 1.1; } .ap-score span { color: var(--dim); font-size: 12px; font-weight: 600; }
+    .ap-score.is-matched strong { color: #059669; } .ap-score.is-not strong { color: #B91C1C; }
+    .app-match-banner { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #FAFBFD; font-size: 13.5px; }
+    .app-match-banner.high { background: #F0FDF4; border-color: #BBF7D0; } .app-match-banner.medium { background: #FFFBEB; border-color: #FDE68A; }
+    .app-match-banner p { margin-top: 6px; color: var(--mute); }
+    .app-match-banner details { margin-top: 8px; } .app-match-banner summary { cursor: pointer; font-weight: 600; }
+    .app-match-banner ul { margin: 8px 0 0 18px; color: var(--mute); }
+    .fit-chips .ok { background: #F0FDF4; color: #166534; } .fit-chips .half, .fit-chips .q { background: #FFFBEB; color: #92400E; } .fit-chips .no { background: #FEF2F2; color: #991B1B; }
+    .fit-why { margin: 0 0 6px; color: var(--mute); }
+    @media (max-width: 960px) { .ap-layout { grid-template-columns: 1fr; } .ap-side { position: static; order: -1; } }
+    @media (max-width: 560px) { .ap-head { grid-template-columns: auto minmax(0, 1fr); } .ap-grid2 { grid-template-columns: 1fr; } .ap-main { padding: 16px; } }
+
+    @media (max-width: 860px) {
+      .shell { display: block; }
+      .side { position: static; height: auto; padding: 14px; gap: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .side-label, .side-out { display: none; }
+      .side-co { padding-bottom: 12px; }
+      .tabs { flex-direction: row; overflow-x: auto; }
+      .tab { width: auto; flex: none; white-space: nowrap; }
+      .content { padding: 20px 14px 60px; }
+    }
+    @media (max-width: 560px) {
+      .row { grid-template-columns: 1fr; }
+      .row-side { justify-content: flex-start; }
+      .nav-links a:first-child { display: none; }
+      .enq-summary { margin-left: 0; width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="nav">
+    <a href="index.html" class="brand" aria-label="Kompetenzen home"><img src="kompetenzen%20logo-02.webp" alt="Kompetenzen" width="150" height="36" /></a>
+    <span class="nav-tag">Service Desk</span>
+    <div class="nav-links">
+      <a href="index.html">Homepage</a>
+      <a href="jobs.html" target="_blank" rel="noopener">Jobs page ↗</a>
+    </div>
+  </nav>
+
+  <!-- SIGN-IN (the same approved-staff login as the HR console) -->
+  <div class="gate-screen" id="gate-screen">
+    <div class="gate-card">
+      <div class="gate-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+      </div>
+      <h2>Service Desk</h2>
+      <p id="gate-desc">Sign in with your approved staff email and password.</p>
+      <p class="gate-error" id="gate-error" role="alert"></p>
+      <p class="gate-success" id="gate-success" role="status"></p>
+      <form id="gate-form" autocomplete="off">
+        <div class="field">
+          <label for="gate-email">Staff email <span class="req">*</span></label>
+          <input id="gate-email" type="email" name="service-email-field" autocomplete="off" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="gate-key">Password <span class="req">*</span></label>
+          <input id="gate-key" type="password" name="service-key-field" autocomplete="new-password" placeholder="Enter your account password" required autofocus />
+        </div>
+        <button class="btn-primary" type="submit" id="btn-gate-login">Open Service Desk</button>
+        <!-- Placeholder: the shared staff login adds a "Continue with Google" button unless this id exists. -->
+        <span id="gate-google" hidden></span>
+      </form>
+      <div class="gate-toggle-footer">
+        <button type="button" id="gate-forgot-password">Forgot password?</button>
+        <p>Access is by invitation only. Contact the owner to request access.</p>
+      </div>
+    </div>
+  </div>
+
+  <main id="admin-main" style="display:none;">
+    <div class="shell">
+      <aside class="side" aria-label="Service desk menu">
+        <div class="side-co">
+          <span class="side-av" aria-hidden="true">SD</span>
+          <div>
+            <p class="side-title">Service Desk</p>
+            <p class="side-email" id="side-email">Kompetenzen staff</p>
+          </div>
+        </div>
+        <p class="side-label">Follow up</p>
+        <nav class="tabs" aria-label="Sections">
+          <button type="button" class="tab active" id="tab-applicants" aria-current="page" onclick="showTab('applicants')">
+            <span class="tab-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg></span>
+            <span class="tab-name">Applicants</span><span class="badge" id="badge-applicants">0</span>
+          </button>
+          <button type="button" class="tab" id="tab-replies" onclick="showTab('replies')">
+            <span class="tab-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z" /></svg></span>
+            <span class="tab-name">YES replies</span><span class="badge" id="badge-replies">0</span>
+          </button>
+          <button type="button" class="tab" id="tab-enquiries" onclick="showTab('enquiries')">
+            <span class="tab-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg></span>
+            <span class="tab-name">Enquiries</span><span class="badge" id="enq-counter-badge">0</span>
+          </button>
+        </nav>
+        <button type="button" class="side-out" id="btn-lock-console" onclick="adminSignOut()" style="display:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>Sign out
+        </button>
+      </aside>
+
+      <div class="content">
+
+        <div id="profile-page" hidden></div>
+
+        <!-- APPLICANTS -->
+        <section class="panel active" id="panel-applicants">
+          <div class="head">
+            <div>
+              <span class="eyebrow">Candidates</span>
+              <h1>Applicants</h1>
+              <p>Everyone who applied for a job or internship, newest first. Reach out by call, WhatsApp or email.</p>
+            </div>
+          </div>
+          <div class="stats" id="applicants-stats"></div>
+          <div class="bar">
+            <label class="search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+              <input type="search" id="applicants-search" placeholder="Search by name, email, phone, job or company" aria-label="Search applicants" />
+            </label>
+            <button type="button" class="btn" id="applicants-refresh">Refresh</button>
+          </div>
+          <div id="applicants-filters"></div>
+          <p class="summary" id="applicants-summary" role="status"></p>
+          <div class="list" id="applicants-list"></div>
+          <div class="pager">
+            <button type="button" class="btn sm" id="applicants-prev">← Previous</button>
+            <span id="applicants-page" aria-live="polite"></span>
+            <button type="button" class="btn sm" id="applicants-next">Next →</button>
+          </div>
+        </section>
+
+        <!-- YES REPLIES -->
+        <section class="panel" id="panel-replies">
+          <div class="head">
+            <div>
+              <span class="eyebrow">Warm leads</span>
+              <h1>YES replies</h1>
+              <p>Candidates who tapped YES on our matched or not-matched message and want a call from the Career Consultant. People still to call come first.</p>
+            </div>
+            <button type="button" class="btn" id="replies-refresh">Refresh</button>
+          </div>
+          <div class="stats" id="replies-stats"></div>
+          <div id="replies-filters"></div>
+          <p class="summary" id="replies-summary" role="status"></p>
+          <div class="list" id="replies-list"></div>
+        </section>
+
+        <!-- ENQUIRIES -->
+        <section class="panel" id="panel-enquiries">
+          <div class="head">
+            <div>
+              <span class="eyebrow">Website forms</span>
+              <h1>Enquiries</h1>
+              <p>Every form sent from the site, newest first: career consultation, course enrolment, Design Your Future and GenAI course. Tap a number to chat on WhatsApp.</p>
+            </div>
+            <div class="bar" style="margin:0">
+              <button type="button" class="btn" id="enq-refresh">Refresh</button>
+              <button type="button" class="btn dark" id="enq-download">Download Excel</button>
+            </div>
+          </div>
+          <div class="enq-tabs" id="enq-tabs" role="group" aria-label="Forms"></div>
+          <div class="tools">
+            <input id="enq-search" type="search" placeholder="Search name, phone, email or course" aria-label="Search enquiries" />
+            <select id="enq-follow" aria-label="Follow-up status">
+              <option value="">All follow-ups</option>
+              <option value="new">New</option>
+              <option value="contacted">Contacted</option>
+              <option value="converted">Converted</option>
+              <option value="not_interested">Not interested</option>
+            </select>
+            <span class="enq-summary" id="enq-summary" role="status"></span>
+          </div>
+          <p class="enq-note" id="enq-note" hidden></p>
+          <div class="sheet-wrap" id="enq-sheet" hidden></div>
+          <div id="enq-empty" class="empty" style="display:none;"></div>
+          <div class="enq-more"><button type="button" class="btn" id="enq-more" hidden>Show more</button></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="js/admin-enquiries.js"></script>
+  <script src="js/staff-gate.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const FIELDS = [['tech', 'Technical'], ['hr', 'HR'], ['sales', 'Marketing']];
+    const fieldLabel = c => (FIELDS.find(f => f[0] === c) || [])[1] || '';
+    const fieldTag = c => fieldLabel(c) ? `<span class="tag ${esc(c)}">${fieldLabel(c)}</span>` : '';
+    const dialNumber = v => { const d = String(v || '').replace(/\D/g, ''); return d ? (d.length === 10 ? '91' + d : d) : ''; };
+    const contactButtons = (phone, email) => {
+      const n = dialNumber(phone);
+      return (n ? `<a class="btn sm" href="tel:+${n}">Call</a><a class="btn sm" href="https://wa.me/${n}" target="_blank" rel="noopener">WhatsApp</a>` : '')
+        + (/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email || '') ? `<a class="btn sm" href="mailto:${esc(email)}">Email</a>` : '');
+    };
+    const dateOf = (at, opts) => at ? new Date(at).toLocaleString('en-IN', opts || { dateStyle: 'medium' }) : '';
+    const stat = (label, value, tone) => `<div class="stat ${tone || ''}"><small>${esc(label)}</small><b>${esc(value)}</b></div>`;
+
+    window.addEventListener('unhandledrejection', e => { e.preventDefault(); console.error(e.reason); });
+
+    // Same challenge wording as the HR console.
+    const CHALLENGES = {
+      studying: { career_unsure: "Doesn't know which career is right", skills_gap: 'Lacks the technical skills companies need', resume_interview_help: 'Needs help with resume / interviews',
+        find_genuine_jobs: "Doesn't know where to find genuine jobs", no_projects: 'Lacks practical experience / projects', no_interview_calls: 'Not receiving interview calls' },
+      graduated: { role_unsure: 'Not sure which role suits them', skills_gap: 'Lacks skills companies are looking for', no_interview_calls: 'Not getting interview calls',
+        interview_struggle: 'Struggles with interviews', no_experience: 'Has no relevant work experience', no_openings: 'Cannot find suitable job openings' },
+      experienced: { no_opportunities: 'Cannot find suitable opportunities', salary_low: 'Salary below expectations', better_role: 'Wants a better role',
+        switch_career: 'Wants to switch industries / careers', skills_outdated: 'Skills need updating', no_interview_calls: 'Not getting interview calls', relocate: 'Wants to move to another location' }
+    };
+    const challengeLabel = (code, stage, other) => code === 'other' ? (other ? 'Other: ' + other : 'Other')
+      : code === 'none' ? 'Not facing any challenge right now'
+      : (CHALLENGES[stage] || {})[code] || Object.values(CHALLENGES).map(m => m[code]).find(Boolean) || code;
+    const challengeGroup = code => code === 'other' ? 'Other' : code === 'none' ? 'No challenge' : challengeLabel(code, 'graduated');
+    const challengesOf = r => Array.isArray(r.challenge_codes) ? r.challenge_codes : [];
+
+    /* ---------- sections ---------- */
+    window.showTab = function (name) {
+      closeProfile();
+      document.querySelectorAll('.tab').forEach(b => { b.classList.remove('active'); b.removeAttribute('aria-current'); });
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      const btn = $('tab-' + name), panel = $('panel-' + name);
+      if (!btn || !panel) return;
+      btn.classList.add('active'); btn.setAttribute('aria-current', 'page'); panel.classList.add('active');
+      try { history.replaceState(null, '', '#' + name); } catch (e) {}
+    };
+
+    /* ---------- applicants ---------- */
+    let apOffset = 0, apRequest = 0, apTimer = null, apField = 'all', apChallenge = 'all', apType = 'all', apMatch = 'all', typeFallback = false, matchCounts = null;
+    async function loadApplicants(offset) {
+      apOffset = Math.max(0, offset || 0);
+      const request = ++apRequest;
+      const q = ($('applicants-search').value || '').trim();
+      const prev = $('applicants-prev'), next = $('applicants-next');
+      prev.disabled = next.disabled = true;
+      $('applicants-page').textContent = 'Loading…';
+      try {
+        const base = { p_query: q || null, ...(apField === 'all' ? {} : { p_category: apField }), ...(apChallenge === 'all' ? {} : { p_challenge: [apChallenge] }) };
+        // Before migrations/20261220_applicants_type_filter.sql is run the database has no type filter: show everything, split on the page only.
+        typeFallback = false;
+        const fetchPage = async (offset, limit) => {
+          let r = await supabaseClient.rpc('admin_all_applicants', { ...base, p_offset: offset, p_limit: limit, ...(apType === 'all' ? {} : { p_type: apType }) });
+          if (r.error && apType !== 'all') { typeFallback = true; r = await supabaseClient.rpc('admin_all_applicants', { ...base, p_offset: offset, p_limit: limit }); }
+          if (r.error) throw r.error;
+          return r.data;
+        };
+        const isIntern = a => a.is_internship != null ? a.is_internship : (/intern/i.test(a.job_type || '') || /intern/i.test(a.job_title || ''));
+        const matchMode = apMatch !== 'all';
+        let matchNote = '';
+        let data = await fetchPage(matchMode ? 0 : apOffset, matchMode ? 100 : 50);
+        if (request !== apRequest) return;
+        let rows = data.rows || [], total = data.total || 0;
+        const fields = data.fields || null, found = data.challenges || {}, types = data.types || null;
+        if (matchMode) {
+          // Matched / not matched is worked out here (the same review as the HR console), so every applicant is checked first.
+          let everyone = rows.slice();
+          while (everyone.length < total && everyone.length < 1500 && rows.length) {
+            const d = await fetchPage(everyone.length, 100);
+            if (request !== apRequest) return;
+            rows = d.rows || []; everyone = everyone.concat(rows);
+          }
+          if (typeFallback) everyone = everyone.filter(a => isIntern(a) === (apType === 'internship'));
+          const jobs = [...new Set(everyone.map(r => r.job_id).filter(Boolean))];
+          let failedJobs = 0, done = 0, next = 0;
+          const worker = async () => {
+            while (next < jobs.length) {
+              const id = jobs[next++];
+              try { await scoreJob(id); } catch (e) { if (request !== apRequest) return; console.error('Match check failed', id, e); failedJobs++; }
+              if (request !== apRequest) return;
+              $('applicants-summary').textContent = `Checking who matches… ${++done} of ${jobs.length} listings`;
+            }
+          };
+          $('applicants-summary').textContent = `Checking who matches… 0 of ${jobs.length} listings`;
+          await Promise.all([worker(), worker(), worker()]);
+          if (request !== apRequest) return;
+          const statusOf = r => verdicts.get(String(r.id))?.review.status;
+          matchCounts = { all: everyone.length, matched: everyone.filter(r => statusOf(r) === 'matched').length, not_matched: everyone.filter(r => statusOf(r) === 'not_matched').length };
+          const picked = everyone.filter(r => statusOf(r) === apMatch);
+          total = picked.length; rows = picked.slice(apOffset, apOffset + 50);
+          if (failedJobs) matchNote = `${failedJobs} of ${jobs.length} listings could not be checked (${lastScoreError}). `;
+        } else {
+          matchCounts = null;
+          if (typeFallback) { rows = rows.filter(a => isIntern(a) === (apType === 'internship')); total = rows.length; }
+        }
+        const codes = [...new Set([...Object.keys(found), ...(apChallenge === 'all' ? [] : [apChallenge])])].sort((a, b) => (found[b] || 0) - (found[a] || 0));
+        const all = fields ? Object.values(fields).reduce((n, v) => n + v, 0) : null;
+        const typeChips = [['all', 'All', types ? (types.job || 0) + (types.internship || 0) : null], ['job', 'Jobs', types ? types.job || 0 : null], ['internship', 'Internships', types ? types.internship || 0 : null]]
+          .map(([k, l, n]) => `<button type="button" class="chip${apType === k ? ' active' : ''}" aria-pressed="${apType === k}" data-type="${k}">${l}${n == null ? '' : ` <span>${n}</span>`}</button>`).join('');
+        const matchChips = [['all', 'All', matchCounts ? matchCounts.all : null], ['matched', 'Matched', matchCounts ? matchCounts.matched : null], ['not_matched', 'Not matched', matchCounts ? matchCounts.not_matched : null]]
+          .map(([k, l, n]) => `<button type="button" class="chip${apMatch === k ? ' active' : ''}" aria-pressed="${apMatch === k}" data-match="${k}">${l}${n == null ? '' : ` <span>${n}</span>`}</button>`).join('');
+        $('applicants-filters').innerHTML = `<div class="chips"><span class="chips-label">Match</span>${matchChips}<span class="chips-gap"></span><span class="chips-label">Type</span>${typeChips}<span class="chips-gap"></span><span class="chips-label">Field</span>`
+          + [['all', 'All', all], ...FIELDS.map(([k, l]) => [k, l, fields ? (fields[k] || 0) : null])]
+              .map(([k, l, n]) => `<button type="button" class="chip${apField === k ? ' active' : ''}" aria-pressed="${apField === k}" data-field="${k}">${l}${n == null ? '' : ` <span>${n}</span>`}</button>`).join('')
+          + `<span class="chips-gap"></span><span class="chips-label">Biggest challenge</span>
+            <select class="sel" id="applicants-challenge" aria-label="Biggest challenge"><option value="all">All challenges</option>
+            ${codes.map(c => `<option value="${esc(c)}"${apChallenge === c ? ' selected' : ''}>${esc(challengeGroup(c))} (${found[c] || 0})</option>`).join('')}</select></div>`;
+        $('applicants-filters').querySelectorAll('[data-field]').forEach(b => b.addEventListener('click', () => { apField = b.dataset.field; loadApplicants(0); }));
+        $('applicants-filters').querySelectorAll('[data-match]').forEach(b => b.addEventListener('click', () => { apMatch = b.dataset.match; loadApplicants(0); }));
+        $('applicants-filters').querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => { apType = b.dataset.type; loadApplicants(0); }));
+        $('applicants-challenge').addEventListener('change', e => { apChallenge = e.target.value; loadApplicants(0); });
+        if (!q && apField === 'all' && apChallenge === 'all' && apType === 'all' && !matchMode) {
+          $('badge-applicants').textContent = String(total);
+          $('applicants-stats').innerHTML = stat('Total applicants', total, 'blue') + (types ? stat('Jobs', types.job || 0) + stat('Internships', types.internship || 0) : '') + (fields ? FIELDS.map(([k, l]) => stat(l, fields[k] || 0)).join('') : '');
+        }
+        const scope = (apMatch === 'all' ? '' : apMatch === 'matched' ? ' matched' : ' not matched') + (apType === 'all' ? '' : apType === 'job' ? ' for jobs' : ' for internships') + (apField === 'all' ? '' : ` in ${fieldLabel(apField)}`) + (apChallenge === 'all' ? '' : ` who say "${challengeGroup(apChallenge)}"`);
+        $('applicants-summary').textContent = matchNote + (typeFallback ? 'Type filter shows only this page until migrations/20261220_applicants_type_filter.sql is run. ' : '') + (q ? `${total} applicant${total === 1 ? '' : 's'}${scope} match "${q}".` : `${total} applicant${total === 1 ? '' : 's'}${scope || ' in total'}, newest first.`);
+        $('applicants-list').innerHTML = rows.length ? rows.map(a => {
+          const intern = isIntern(a);
+          const what = a.job_title ? [a.job_title, a.job_company].filter(Boolean).join(' · ') : (a.job_role || 'Not linked to a current listing');
+          const ch = challengesOf(a).map(c => challengeLabel(c, a.career_stage, a.challenge_other)).join(' · ');
+          return `<article class="row"><div class="row-main">
+              <div class="row-title">${esc(a.name || 'Unnamed applicant')}<span class="tag ${intern ? 'intern' : ''}">${a.job_title ? (intern ? 'Internship' : 'Job') : 'Other'}</span>${fieldTag(a.job_category)}${a.job_id ? `<span class="tag verdict checking" data-verdict="${esc(String(a.id))}">Checking…</span>` : ''}</div>
+              <div class="row-meta">Applied for ${esc(what)}</div>
+              <div class="row-meta dim">${esc([a.whatsapp, a.email].filter(Boolean).join(' · ') || 'No contact details')}</div>
+              ${ch ? `<div class="row-meta dim">Biggest challenge: ${esc(ch)}</div>` : ''}
+            </div>
+            <div class="row-side"><span class="fitpill" data-score="${esc(String(a.id))}" hidden></span><span class="row-when">${esc(dateOf(a.created_at))}</span><button type="button" class="btn sm dark" data-profile="${esc(String(a.id))}">View profile</button>${contactButtons(a.whatsapp, a.email)}</div></article>`;
+        }).join('') : `<div class="empty">${q ? 'No applicants match your search.' : 'No one has applied yet.'}</div>`;
+        paintVerdicts($('applicants-list'));
+        scoreRows(rows, $('applicants-list'), () => request === apRequest);
+        $('applicants-list').querySelectorAll('[data-profile]').forEach(b => b.addEventListener('click', () => openProfile(b.dataset.profile)));
+        $('applicants-page').textContent = total ? `${apOffset + 1}–${apOffset + rows.length} of ${total}` : '';
+        prev.disabled = apOffset === 0;
+        next.disabled = apOffset + 50 >= total;
+      } catch (err) {
+        if (request !== apRequest) return;
+        $('applicants-list').innerHTML = '';
+        $('applicants-page').textContent = '';
+        $('applicants-summary').textContent = 'Could not load applicants: ' + ((err && err.message) || err);
+      }
+    }
+    $('applicants-search').addEventListener('input', () => { clearTimeout(apTimer); apTimer = setTimeout(() => loadApplicants(0), 300); });
+    $('applicants-refresh').addEventListener('click', () => loadApplicants(0));
+    $('applicants-prev').addEventListener('click', () => loadApplicants(apOffset - 50));
+    $('applicants-next').addEventListener('click', () => loadApplicants(apOffset + 50));
+
+    /* ---------- YES replies ---------- */
+    let replyRows = [], replyView = 'todo', replyChannel = 'all';
+    const replyVia = r => /email/i.test(r.wa_reply || '') ? 'email' : 'whatsapp';
+    const replyName = { matched: 'Matched', not_matched: 'Not matched' };
+    function renderReplies() {
+      const inChannel = replyRows.filter(r => replyChannel === 'all' || replyVia(r) === replyChannel);
+      const todo = inChannel.filter(r => !r.called).length, done = inChannel.length - todo;
+      const allTodo = replyRows.filter(r => !r.called).length;
+      const waCount = replyRows.filter(r => replyVia(r) === 'whatsapp').length, mailCount = replyRows.length - waCount;
+      $('badge-replies').textContent = String(allTodo);
+      $('replies-stats').innerHTML = stat('Still to call', allTodo, 'warn') + stat('Called', replyRows.length - allTodo, 'good') + stat('Via WhatsApp', waCount) + stat('Via email', mailCount);
+      const chip = (kind, v, label, n, on) => `<button type="button" class="chip${on ? ' active' : ''}" aria-pressed="${on}" data-${kind}="${v}">${label} <span>${n}</span></button>`;
+      $('replies-filters').innerHTML = `<div class="chips"><span class="chips-label">Replied via</span>`
+        + chip('channel', 'all', 'All', replyRows.length, replyChannel === 'all') + chip('channel', 'whatsapp', 'WhatsApp', waCount, replyChannel === 'whatsapp') + chip('channel', 'email', 'Email', mailCount, replyChannel === 'email')
+        + `<span class="chips-gap"></span><span class="chips-label">Show</span>`
+        + chip('view', 'todo', 'To call', todo, replyView === 'todo') + chip('view', 'called', 'Called', done, replyView === 'called') + chip('view', 'all', 'All', inChannel.length, replyView === 'all') + `</div>`;
+      $('replies-filters').querySelectorAll('[data-channel]').forEach(b => b.addEventListener('click', () => { replyChannel = b.dataset.channel; renderReplies(); }));
+      $('replies-filters').querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { replyView = b.dataset.view; renderReplies(); }));
+      const rows = inChannel.filter(r => replyView === 'all' || (replyView === 'todo' ? !r.called : r.called));
+      $('replies-summary').textContent = replyRows.length ? `${todo} to call · ${done} called` : 'No one has tapped YES yet.';
+      $('replies-list').innerHTML = rows.length ? rows.map(r => {
+        const ch = (r.challenge_codes || []).map(c => challengeLabel(c, r.career_stage, r.challenge_other)).join(' · ');
+        const via = replyVia(r);
+        return `<article class="row${r.called ? ' is-done' : ''}"><div class="row-main">
+            <div class="row-title">${esc(r.name || 'Candidate')}${r.event ? `<span class="tag ${esc(r.event)}">${esc(replyName[r.event] || r.event)}</span>` : ''}<span class="tag ${via}">${via === 'email' ? 'Email' : 'WhatsApp'}</span>${fieldTag(r.job_category)}</div>
+            <div class="row-meta">${esc([r.job_title, r.job_company].filter(Boolean).join(' · ') || 'Listing no longer available')}</div>
+            <div class="row-meta dim">${esc(r.whatsapp || 'No number')}${r.email ? ' · ' + esc(r.email) : ''}</div>
+            ${ch ? `<div class="row-meta dim">Biggest challenge: ${esc(ch)}</div>` : ''}${r.event === 'not_matched' && r.reason ? `<div class="row-meta dim">Reason sent: ${esc(r.reason)}</div>` : ''}
+          </div>
+          <div class="row-side"><span class="row-when">Replied ${esc(dateOf(r.wa_reply_at, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }))}</span>
+            <button type="button" class="btn sm" data-profile="${esc(String(r.id))}">View profile</button>${contactButtons(r.whatsapp, '')}
+            <button type="button" class="btn sm ${r.called ? '' : 'dark'}" data-reply-id="${esc(String(r.id))}" data-called="${r.called ? '0' : '1'}">${r.called ? 'Undo called' : 'Mark as called'}</button></div></article>`;
+      }).join('') : `<div class="empty">${replyRows.length ? 'Nothing in this view.' : 'When a candidate taps YES, they appear here.'}</div>`;
+      $('replies-list').querySelectorAll('[data-profile]').forEach(b => b.addEventListener('click', () => openProfile(b.dataset.profile)));
+      $('replies-list').querySelectorAll('[data-reply-id]').forEach(b => b.addEventListener('click', () => markCalled(b)));
+    }
+    async function loadReplies() {
+      $('replies-summary').textContent = 'Loading…';
+      const { data, error } = await supabaseClient.rpc('admin_whatsapp_replies');
+      if (error) { $('replies-summary').textContent = 'Could not load replies: ' + error.message; return; }
+      replyRows = Array.isArray(data) ? data : [];
+      renderReplies();
+    }
+    async function markCalled(button) {
+      button.disabled = true;
+      const { error } = await supabaseClient.rpc('admin_mark_reply_called', { p_id: button.dataset.replyId, p_called: button.dataset.called === '1' });
+      if (error) { button.disabled = false; alert('Could not save: ' + error.message); return; }
+      const row = replyRows.find(r => String(r.id) === button.dataset.replyId);
+      if (row) { row.called = button.dataset.called === '1'; row.wa_called_at = row.called ? new Date().toISOString() : null; }
+      renderReplies();
+    }
+    $('replies-refresh').addEventListener('click', loadReplies);
+
+    /* ---------- matched / not matched (the same review the HR console runs) ---------- */
+    const MATCH_MIN = 60;
+    let engine = null, enginePromise = null, matchVersion = 0;
+    const verdicts = new Map(); // application id -> { review, row }
+    let lastScoreError = '';
+    function stopMatching() { ++matchVersion; engine?.reset(); verdicts.clear(); }
+    // The shared staff login re-checks access (and calls its lock step) on every token refresh; that must not cancel a
+    // running check. Results are dropped only on sign-out.
+    window.stopAutomaticApplicantReview = function () {};
+    { const signOut = window.adminSignOut; window.adminSignOut = async function () { stopMatching(); return signOut(); }; }
+    supabaseClient.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT') stopMatching(); });
+    // Every listing, through the staff-only function (a direct table read can hide listings from this account).
+    let listingsPromise = null;
+    function listing(id) {
+      listingsPromise ||= supabaseClient.rpc('admin_jobs').then(({ data, error }) => {
+        if (error) throw error;
+        return new Map((Array.isArray(data) ? data : []).map(j => [String(j.id), j]));
+      }).catch(e => { listingsPromise = null; throw e; });
+      return listingsPromise.then(map => map.get(String(id)) || null);
+    }
+    async function scoreJob(jobId) {
+      try { return await scoreJobNow(jobId); } catch (e) { if (e && e.message !== 'cancelled') lastScoreError = e.message || String(e); throw e; }
+    }
+    async function scoreJobNow(jobId) {
+      const version = matchVersion;
+      enginePromise ||= import('./js/automatic-applicants.mjs').then(m => {
+        engine = m.createAutomaticReview({ semanticReviewer: null, downloadResume: async path => {
+          const { data, error } = await supabaseClient.storage.from('resumes').download(path);
+          if (error) throw error;
+          return data;
+        } });
+        return engine;
+      }).catch(e => { enginePromise = null; throw e; });
+      const eng = await enginePromise;
+      if (version !== matchVersion) throw Error('cancelled');
+      const job = await listing(jobId);
+      if (!job) throw Error('Listing not found');
+      const rows = await eng.load({ key: String(jobId), job, fetchPage: async offset => {
+        const { data, error: e } = await supabaseClient.rpc('admin_matched_applicants', { p_job_id: jobId, p_status: 'all', p_offset: offset, p_limit: 100 });
+        if (e) throw Error('Could not load applicants: ' + e.message);
+        return data;
+      } });
+      if (version !== matchVersion) throw Error('cancelled');
+      rows.forEach(r => verdicts.set(String(r.id), { row: r, review: LocalApplicantAI.review(r, MATCH_MIN) }));
+    }
+    const verdictTag = rv => rv ? { cls: rv.status === 'matched' ? 'matched' : 'not_matched', text: rv.status === 'matched' ? 'Matched' : 'Not matched' } : null;
+    function paintVerdicts(root) {
+      root.querySelectorAll('[data-verdict]').forEach(el => {
+        const v = verdicts.get(el.dataset.verdict), t = v && verdictTag(v.review);
+        if (!t) return;
+        el.className = 'tag verdict ' + t.cls; el.textContent = t.text; el.title = v.review.explanation || '';
+      });
+      root.querySelectorAll('[data-score]').forEach(el => {
+        const v = verdicts.get(el.dataset.score), sc = v && v.review.score;
+        if (typeof sc !== 'number') return;
+        el.hidden = false; el.className = 'fitpill ' + (v.review.status === 'matched' ? 'is-matched' : 'is-not');
+        el.innerHTML = `<b>${esc(String(sc))}</b>/100 fit`; el.title = v.review.explanation || '';
+      });
+    }
+    // Scores each listing on the page one after another (a listing's applicants are scored once and kept).
+    async function scoreRows(rows, root, token) {
+      const jobs = [...new Set(rows.map(r => r.job_id).filter(Boolean))];
+      let failed = 0;
+      for (const id of jobs) {
+        if (token() !== true) return;
+        try { await scoreJob(id); } catch (e) { if (token() !== true) return; console.error('Match check failed', id, e); failed++; continue; }
+        if (token() !== true) return;
+        paintVerdicts(root);
+      }
+      if (token() !== true) return;
+      root.querySelectorAll('.tag.checking').forEach(el => { el.textContent = ''; });
+      if (failed) $('applicants-summary').textContent += ` ${failed} of ${jobs.length} listings on this page could not be checked (${lastScoreError || 'unknown error'}).`;
+    }
+
+    /* ---------- full profile page ---------- */
+    let profileRequest = 0, profileFrom = 'applicants', profileScroll = 0;
+    function closeProfile() {
+      ++profileRequest;
+      const page = $('profile-page');
+      if (page.hidden) return;
+      page.hidden = true; page.replaceChildren();
+      const active = document.querySelector('.tab.active');
+      const panel = active && $('panel-' + active.id.replace('tab-', ''));
+      if (panel) panel.style.display = '';
+    }
+    window.leaveProfile = function () { closeProfile(); window.scrollTo(0, profileScroll); };
+    const apRow = (label, value) => value !== null && value !== undefined && String(value).trim() !== '' ? `<div class="ap-row"><span>${esc(label)}</span><b>${esc(String(value))}</b></div>` : '';
+    const apSection = (title, rows) => { const h = rows.map(([l, v]) => apRow(l, v)).join(''); return h ? `<section class="ap-sec"><h3>${esc(title)}</h3><div class="ap-grid2">${h}</div></section>` : ''; };
+    const chipGroup = (title, list) => {
+      const items = (Array.isArray(list) ? list : []).map(x => String(x).trim()).filter(x => x && x !== "I don't know yet").slice(0, 40);
+      return items.length ? `<div class="fit-sub">${esc(title)}</div><div class="fit-chips">${items.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '';
+    };
+    const HIRING = [['received', 'Received'], ['under_review', 'Under review'], ['shortlisted', 'Shortlisted'], ['interview', 'Interview'], ['selected', 'Selected'], ['rejected', 'Rejected by HR']];
+
+    async function openProfile(id) {
+      const request = ++profileRequest, page = $('profile-page');
+      const active = document.querySelector('.panel.active');
+      profileFrom = active ? active.id : 'panel-applicants'; profileScroll = window.scrollY;
+      if (active) active.style.display = 'none';
+      page.hidden = false;
+      page.innerHTML = '<button type="button" class="ap-back" onclick="leaveProfile()">← Back</button><p class="summary">Loading profile…</p>';
+      window.scrollTo(0, 0);
+      try {
+        const { data: app, error } = await supabaseClient.from('job_applications').select('*').eq('id', id).maybeSingle();
+        if (error) throw error;
+        if (!app) throw new Error('This application could not be found.');
+        let cp = null, job = null;
+        if (app.user_id) { const r = await supabaseClient.from('candidate_profiles').select('*').eq('user_id', app.user_id).maybeSingle(); if (!r.error) cp = r.data; }
+        if (app.job_id) { try { job = await listing(app.job_id); } catch (e) { job = null; } }
+        if (request !== profileRequest) return;
+        const p = cp || {}, ev = app.matching_evidence || {};
+        const career = (p.career_preferences && typeof p.career_preferences === 'object' ? p.career_preferences : null) || ev.career || {};
+        const name = app.name || p.name || 'Candidate', phone = app.whatsapp || p.whatsapp, email = app.email || p.email;
+        const intern = !!job && (/intern/i.test(job.job_type || '') || /intern/i.test(job.title || ''));
+        const resumePath = app.resume_url || p.resume_url;
+        const when = dateOf(app.created_at, { dateStyle: 'medium', timeStyle: 'short' });
+        const relocate = app.willing_to_relocate === true ? ' (willing to relocate)' : app.willing_to_relocate === false ? ' (not willing to relocate)' : '';
+        const stage = { studying: 'Studying', graduated: 'Graduated', experienced: 'Working professional' }[p.career_stage] || '';
+        const codes = Array.isArray(p.challenge_codes) ? p.challenge_codes : [];
+        const chal = codes.map(c => [c, challengeLabel(c, p.career_stage, p.challenge_other)]);
+        if (!chal.length && p.challenge_other) chal.push(['other', 'Other: ' + p.challenge_other]);
+        const answers = (Array.isArray(app.screening_answers) ? app.screening_answers : []).filter(a => a && a.question);
+        const skills = Array.isArray(career.skills) && career.skills.length ? career.skills : String(app.skills || p.skills || '').split(/[,;\n]/);
+        const skillHtml = chipGroup('Technical skills they chose', skills) + chipGroup('Soft skills they chose', career.softSkills) + chipGroup('Skills they confirmed for this listing', app.matched_skills);
+        const status = app.hr_status || 'received';
+        const resumeOn = !!resumePath;
+        const listing = job ? [job.title, job.company].filter(Boolean).join(' · ') : (app.job_role || 'Quick Apply');
+        page.innerHTML = `<button type="button" class="ap-back" onclick="leaveProfile()">← Back</button>
+          <div class="ap-head">
+            <div class="ap-av">${esc((name.trim()[0] || 'C').toUpperCase())}</div>
+            <div class="ap-who">
+              <h2 id="ap-name" tabindex="-1">${esc(name)}</h2>
+              <div class="ap-tags">${job ? `<span class="tag ${intern ? 'intern' : ''}">${intern ? 'Internship' : 'Job'}</span>` : ''}${fieldTag(job && job.category)}<span class="tag verdict checking" id="ap-verdict">${app.job_id ? 'Checking match…' : ''}</span><span class="tag ${resumeOn ? 'matched' : ''}">${resumeOn ? '✓ Resume uploaded' : 'No resume'}</span></div>
+              <div class="ap-sub">${esc(listing)} · applied ${esc(when)}</div>
+              <p class="ap-why" id="ap-why" hidden></p>
+            </div>
+            <div class="ap-score" id="ap-score" hidden></div>
+          </div>
+          <div class="ap-layout">
+            <div class="ap-main">
+              <section class="ap-sec" id="ap-fit" ${app.job_id ? '' : 'hidden'}><h3>Job fit</h3><p class="ap-note">Checking this profile against the listing…</p></section>
+              ${apSection('Education', [['Qualification', ev.qualification || p.qualification || app.degree || p.degree], ['Specialisation', ev.specialisation || p.specialisation], ['College', app.college || p.institution], ['Current semester', p.semester], ['Completion year', app.grad_year || p.grad_year], ['Career stage', stage], ['Course', app.course_name || p.course_name]])}
+              ${apSection('Experience and availability', [['Experience', app.experience || p.experience], ['Recent role', p.recent_role], ['Industry', p.industry], ['Time in current company', p.company_tenure], ['Relevant experience reported', ev.relevantMonths != null ? ev.relevantMonths + ' months' : ''], ['Available', app.availability], ['Expected salary', app.expected_salary], ['Current location', app.current_location ? app.current_location + relocate : ''], ['Preferred location', app.preferred_location || p.preferred_location], ['Work mode', app.work_mode || p.work_mode]])}
+              ${apSection('Career interests', [['Interest area', career.area], ['Field', career.field]])}
+              ${chal.length ? `<section class="ap-sec"><h3>Biggest challenge in getting a job</h3><div class="ap-chal">${chal.map(([c, l]) => `<span class="${c === 'none' ? 'none' : ''}">${esc(l)}</span>`).join('')}</div></section>` : ''}
+              ${skillHtml ? `<section class="ap-sec"><h3>Skills</h3>${skillHtml}</section>` : ''}
+              ${app.portfolio_url && /^https?:\/\//i.test(app.portfolio_url) ? `<section class="ap-sec"><h3>Portfolio</h3><a href="${esc(app.portfolio_url)}" target="_blank" rel="noopener noreferrer">${esc(app.portfolio_url)}</a></section>` : ''}
+              ${answers.length ? `<section class="ap-sec"><h3>Answers to the listing's questions</h3>${answers.map(a => apRow(a.question, a.answer || '')).join('')}</section>` : ''}
+            </div>
+            <aside class="ap-side">
+              <section class="ap-box">
+                <h3>Contact and resume</h3>
+                ${apRow('WhatsApp / phone', phone)}${apRow('Email', email)}${apRow('Applied for', listing)}
+                <div class="ap-actions">${resumeOn ? '<button type="button" class="btn dark" id="ap-resume">View resume</button>' : '<span class="ap-note">No resume document attached</span>'}${contactButtons(phone, email)}</div>
+              </section>
+              <section class="ap-box" id="ap-call">
+                <h3>Consultant call</h3>
+              </section>
+              <section class="ap-box">
+                <h3>Hiring status</h3>
+                <div class="ap-steps">${HIRING.map(([k, l]) => `<div class="ap-step${k === status ? ' now' : ''}"><i></i>${l}${k === status ? '<span style="margin-left:auto;font-size:11.5px;opacity:.8">Current</span>' : ''}</div>`).join('')}</div>
+              </section>
+            </aside>
+          </div>`;
+        const heading = $('ap-name'); if (heading) heading.focus({ preventScroll: true });
+        if (app.job_id) {
+          const paintFit = () => {
+            if (request !== profileRequest) return;
+            const v = verdicts.get(String(app.id)), tag = $('ap-verdict');
+            if (!tag) return;
+            if (!v) { tag.textContent = ''; $('ap-fit').hidden = true; return; }
+            const rv = v.review, t = verdictTag(rv), tone = rv.status === 'matched' ? 'is-matched' : 'is-not';
+            tag.className = 'tag verdict ' + t.cls; tag.textContent = t.text;
+            const why = $('ap-why'); why.hidden = !rv.explanation; why.className = 'ap-why ' + tone;
+            why.innerHTML = (rv.status === 'not_matched' ? '<b>Reason sent to candidate:</b> ' : '') + esc(rv.explanation || '');
+            const score = $('ap-score'); score.hidden = typeof rv.score !== 'number'; score.className = 'ap-score ' + tone;
+            score.innerHTML = `<strong>${esc(String(rv.score))}/100</strong><span>Job fit</span>`;
+            $('ap-fit').innerHTML = '<h3>Job fit</h3>' + LocalApplicantAI.banner({ ...v.row, ai_review: rv }, esc);
+          };
+          if (verdicts.has(String(app.id))) paintFit();
+          else scoreJob(app.job_id).then(paintFit).catch(() => { if (request === profileRequest && $('ap-verdict')) { $('ap-verdict').textContent = ''; $('ap-fit').innerHTML = '<h3>Job fit</h3><p class="ap-note">The match could not be checked: ' + esc(lastScoreError || 'unknown error') + '</p>'; } });
+        }
+        const paintCall = () => {
+          const box = $('ap-call');
+          const replied = !!app.wa_reply_at, called = !!app.wa_called_at;
+          box.innerHTML = '<h3>Consultant call</h3>'
+            + (replied ? `<div class="ap-flag${called ? '' : ' todo'}">${called ? '✓ Called' : 'Replied YES'} · ${esc(dateOf(called ? app.wa_called_at : app.wa_reply_at, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }))}${called ? '' : '. Call them.'}</div>` : '<p class="ap-note">This candidate has not tapped YES.</p>')
+            + (replied ? `<div class="ap-actions"><button type="button" class="btn ${called ? '' : 'dark'}" id="ap-mark">${called ? 'Undo called' : 'Mark as called'}</button></div>` : '');
+          const mark = $('ap-mark');
+          if (mark) mark.addEventListener('click', async () => {
+            mark.disabled = true;
+            const { error: e } = await supabaseClient.rpc('admin_mark_reply_called', { p_id: app.id, p_called: !called });
+            if (e) { mark.disabled = false; alert('Could not save: ' + e.message); return; }
+            app.wa_called_at = called ? null : new Date().toISOString();
+            const row = replyRows.find(r => String(r.id) === String(app.id));
+            if (row) { row.called = !called; row.wa_called_at = app.wa_called_at; renderReplies(); }
+            paintCall();
+          });
+        };
+        paintCall();
+        const resume = $('ap-resume');
+        if (resume) resume.addEventListener('click', async () => {
+          resume.disabled = true;
+          try {
+            const { data, error: e } = await supabaseClient.storage.from('resumes').createSignedUrl(resumePath, 60);
+            if (e) throw e;
+            window.open(data.signedUrl, '_blank', 'noopener');
+          } catch (err) { alert('Resume could not be opened: ' + ((err && err.message) || err)); }
+          resume.disabled = false;
+        });
+      } catch (err) {
+        if (request !== profileRequest) return;
+        page.innerHTML = `<button type="button" class="ap-back" onclick="leaveProfile()">← Back</button><div class="empty">Could not load this profile: ${esc((err && err.message) || String(err))}</div>`;
+      }
+    }
+
+    // The staff sign-in calls this once access is confirmed (enquiries load themselves).
+    window.loadApplicationsList = function () {
+      loadApplicants(0); loadReplies();
+      const name = (location.hash || '').slice(1);
+      if (['applicants', 'replies', 'enquiries'].includes(name)) showTab(name);
+      supabaseClient.auth.getSession().then(({ data }) => { const m = data && data.session && data.session.user && data.session.user.email; if (m) $('side-email').textContent = m; }).catch(() => {});
+    };
+  </script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+</body>
+
+</html>
