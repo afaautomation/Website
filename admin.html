@@ -2351,6 +2351,7 @@
           </div>
         </div>
         <p class="jobs-overview-summary" id="apps-jobs-summary"></p>
+        <p class="jobs-overview-summary" id="auto-send-status" role="status" hidden></p>
         <div id="apps-jobs-grid"></div>
       </div>
 
@@ -3179,7 +3180,70 @@
         return data;
       }});
     };
+    // Automatic matched / not-matched WhatsApp message. Every applicant the console has scored as matched or not matched
+    // gets the message (with their own reason for not matched) unless they already have ANY such message, already tapped
+    // YES, or did not agree to WhatsApp. The database re-checks all of this, so two tabs or two staff cannot double-send.
+    let autoSendState = 'unknown'; // unknown | on | off | missing
+    const autoSendTried = new Set(), autoSendTally = { sent: 0, skipped: 0, failed: 0 };
+    function paintAutoSend(extra = '') {
+      const el = document.getElementById('auto-send-status'); if (!el) return;
+      if (autoSendState === 'unknown') { el.hidden = true; return; }
+      el.hidden = false;
+      const text = autoSendState === 'missing' ? 'Automatic matched / not-matched messages are not set up yet. Run migrations/20261221_auto_match_messages.sql in Supabase.'
+        : autoSendState === 'off' ? 'Automatic matched / not-matched messages are switched OFF.'
+        : `Automatic matched / not-matched messages are ON. Each applicant is messaged once, on WhatsApp, only if they agreed to it. Sent in this session: ${autoSendTally.sent}` + (autoSendTally.failed ? ` · ${autoSendTally.failed} failed` : '') + '.';
+      el.textContent = text + ' ';
+      if (autoSendState === 'on' || autoSendState === 'off') {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-secondary';
+        b.textContent = autoSendState === 'on' ? 'Switch off' : 'Switch on';
+        b.onclick = async () => {
+          b.disabled = true;
+          const { error } = await supabaseClient.rpc('admin_set_auto_match_messages', { p_on: autoSendState !== 'on' });
+          if (error) { alert('Could not change this setting: ' + error.message); b.disabled = false; return; }
+          autoSendState = autoSendState === 'on' ? 'off' : 'on'; paintAutoSend();
+          if (autoSendState === 'on') window.loadApplicationsList({ background: true }).catch(() => {});
+        };
+        el.appendChild(b);
+      }
+    }
+    async function refreshAutoSendState() {
+      const { data, error } = await supabaseClient.rpc('admin_auto_match_messages_enabled');
+      autoSendState = error ? (/admin_auto_match_messages_enabled/.test(error.message || '') ? 'missing' : autoSendState) : (data === false ? 'off' : 'on');
+      paintAutoSend();
+    }
+    async function autoSendMatchMessages(rows, run) {
+      if (autoSendState !== 'on') return;
+      // Only applicants the engine really scored (a real 0-100 score): never during a failed or unfinished analysis.
+      const targets = rows.filter(r => r.id && r.user_id && !r.wa_reply_at && !r.ai_error && Number.isFinite(r.ai_result?.score) && !autoSendTried.has(String(r.id))
+        && !(Array.isArray(r.messages) && r.messages.some(m => m.state !== 'cancelled')));
+      const jobs = [];
+      for (const row of targets) {
+        const review = LocalApplicantAI.review(row, MATCH_MINIMUM);
+        if (review.status !== 'matched' && review.status !== 'not_matched') continue;
+        const reason = review.status === 'not_matched' ? String(review.explanation || '').trim() : null;
+        if (review.status === 'not_matched' && !reason) continue;
+        jobs.push({ row, event: review.status, reason });
+      }
+      let next = 0;
+      const work = async () => {
+        while (next < jobs.length && run === automaticVersion && autoSendState === 'on') {
+          const { row, event, reason } = jobs[next++];
+          autoSendTried.add(String(row.id));
+          const { data, error } = await supabaseClient.rpc('admin_auto_send_match_message', { p_application_id: row.id, p_event: event, p_reason: reason });
+          if (error) { autoSendTally.failed++; if (/admin_auto_send_match_message/.test(error.message || '')) { autoSendState = 'missing'; } continue; }
+          if (data.skipped === 'switched_off') { autoSendState = 'off'; break; }
+          if (data.already_sent) { row.messages = [{ channel: 'whatsapp', event, state: 'accepted' }]; autoSendTally.skipped++; }
+          else if (data.queued) { autoSendTally.sent++; row.messages = [{ channel: 'whatsapp', event, state: 'pending' }]; }
+          else autoSendTally.skipped++; // not opted in to WhatsApp, or no account
+          paintAutoSend();
+        }
+      };
+      await Promise.all([work(), work(), work()]);
+      paintAutoSend();
+    }
     async function startAutomaticApplicantReview(run) {
+      await refreshAutoSendState();
+      if(run !== automaticVersion) return;
       const ids = hrJobs.map(j=>j.id);
       if(overviewOther) ids.push(OTHER_APPS);
       for(const id of ids) {
@@ -3187,6 +3251,8 @@
         const job = hrJobs.find(j=>String(j.id)===String(id));
         try {
           const rows = await loadAutomaticJob(id);
+          if(run !== automaticVersion) return;
+          await autoSendMatchMessages(rows, run);
           if(run !== automaticVersion) return;
           const {counts} = LocalApplicantAI.page(rows);
           if(job) Object.assign(job,{applicantCount:counts.all,matchedCount:counts.matched,needsInformationCount:counts.needs_information,automaticState:'complete'});

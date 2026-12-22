@@ -59,12 +59,12 @@ test('a new applicant is discovered and scored by the automatic timer without a 
   const {createAutomaticReview}=await import('../js/automatic-applicants.mjs');
   const engine=createAutomaticReview(),timers=[],elements={};
   const profiles=[{id:'first',job_id:'job',skills:'Python'}];
-  const element=id=>elements[id] ||= {style:{},innerHTML:'',textContent:''};
+  const element=id=>elements[id] ||= {style:{},innerHTML:'',textContent:'',appendChild(){}};
   const ctx=vm.createContext({engine,Promise,console,matchingRequest:0,selectedJobId:null,hrJobs:[],allCandidateApplications:[],overviewTotal:0,overviewOther:0,OTHER_APPS:'__other__',
-    document:{getElementById:element},escapeHtml:String,renderJobsOverview:()=>{},showJobsList:()=>{},
+    document:{getElementById:element,createElement:()=>({})},escapeHtml:String,renderJobsOverview:()=>{},showJobsList:()=>{},
     openJobApplicants:()=>{throw Error('Automatic scoring must not require opening a job');},
     LocalApplicantAI:require('../js/local-ai-ui.js'),setTimeout:fn=>{timers.push(fn);return timers.length;},clearTimeout:()=>{},
-    supabaseClient:{rpc:async(name,args)=>({data:name==='admin_matching_overview'?{total:profiles.length,other:0,jobs:[{id:'job',title:'Python',skills:'Python',applicant_count:profiles.length}]}:
+    supabaseClient:{rpc:async(name,args)=>name==='admin_auto_match_messages_enabled'?{data:true}:({data:name==='admin_matching_overview'?{total:profiles.length,other:0,jobs:[{id:'job',title:'Python',skills:'Python',applicant_count:profiles.length}]}:
       {total:profiles.length,rows:profiles.slice(args.p_offset,args.p_offset+args.p_limit)}})}});
   ctx.window=ctx;
   vm.runInContext(extract(admin,'// Fetch fresh staff-only data','// Answers to the listing')+
@@ -86,10 +86,11 @@ test('admin startup scans every job without opening a card, retries failures and
     loadAutomaticJob:async id=>{calls.push(id);if(id==='one')throw Error('Temporary error');return [{ai_result:{score:100},match_result:{status:'matched'}}];},
     LocalApplicantAI:require('../js/local-ai-ui.js'),renderJobsOverview:()=>{},
     setTimeout:(fn,ms)=>{scheduled.push({fn,ms});return 10;},clearTimeout:id=>{ctx.cancelled=id;},
-    loadApplicationsList:()=>{ctx.refreshed=true;}});
+    loadApplicationsList:()=>{ctx.refreshed=true;},document:{getElementById:()=>null},MATCH_MINIMUM:60,
+    supabaseClient:{rpc:async()=>({data:false})}});
   ctx.window=ctx;
   vm.runInContext(extract(admin,'let automaticVersion =','window.loadAutomaticJob =')+
-    extract(admin,'async function startAutomaticApplicantReview(run)','// Answers to the listing')+
+    extract(admin,'// Automatic matched / not-matched WhatsApp message.','// Answers to the listing')+
     ';this.version=()=>automaticVersion;',ctx);
   await ctx.startAutomaticApplicantReview(ctx.version());
   assert.deepEqual(calls,['one','two','__other__']);
@@ -278,4 +279,34 @@ test('applicants are grouped under the job they applied to', () => {
   assert.deepEqual(ctx.current().map(a => a.id), ['a3']);
   ctx.window.showJobsList();
   assert.equal(ctx.current().length, 5);
+});
+
+test('automatic matched / not-matched messages go only to applicants who have never been messaged', async () => {
+  const sent = [];
+  const ctx = vm.createContext({ Promise, document: { getElementById: () => null }, MATCH_MINIMUM: 60, LocalApplicantAI: require('../js/local-ai-ui.js'),
+    supabaseClient: { rpc: async (name, args) => { if (name === 'admin_auto_match_messages_enabled') return { data: true };
+      sent.push(args); return { data: { v: 2, queued: 1 } }; } } });
+  ctx.window = ctx;
+  vm.runInContext(extract(admin, 'let automaticVersion =', 'window.loadAutomaticJob =') + extract(admin, '// Automatic matched / not-matched WhatsApp message.', 'async function startAutomaticApplicantReview(run)') + ';this.version=()=>automaticVersion;', ctx);
+  const ok = { ai_result: { score: 90 }, match_result: { status: 'matched' }, user_id: 'u' };
+  const no = { ai_result: { score: 30 }, match_result: { status: 'not_matched', reasons: [] }, user_id: 'u' };
+  const rows = [
+    { id: 'fresh-matched', ...ok }, { id: 'fresh-not', ...no },
+    { id: 'old-automatic', ...ok, messages: [{ channel: 'whatsapp', event: 'matched', state: 'accepted', legacy: true }] },
+    { id: 'hr-sent', ...no, messages: [{ channel: 'whatsapp', event: 'not_matched', state: 'pending' }] },
+    { id: 'cancelled-only', ...ok, messages: [{ channel: 'whatsapp', event: 'matched', state: 'cancelled' }] },
+    { id: 'said-yes', ...ok, wa_reply_at: '2026-12-17T10:00:00Z' }, { id: 'no-account', ...ok, user_id: null },
+    { id: 'analysis-failed', ...no, ai_error: 'Analysis is unavailable' }, { id: 'no-score', match_result: { status: 'pending' }, user_id: 'u' }, { id: 'unscored-not-matched', match_result: { status: 'not_matched', reasons: ['Outside configured field'] }, user_id: 'u' }
+  ];
+  // The HR console turns "cannot be fully checked" into Not matched; those still must not be messaged without a real score.
+  ctx.LocalApplicantAI.options.infoAsNotMatched = true;
+  await ctx.refreshAutoSendState();
+  await ctx.autoSendMatchMessages(rows, ctx.version());
+  ctx.LocalApplicantAI.options.infoAsNotMatched = false;
+  assert.deepEqual(sent.map(a => a.p_application_id).sort(), ['cancelled-only', 'fresh-matched', 'fresh-not']);
+  assert.equal(sent.find(a => a.p_application_id === 'fresh-matched').p_event, 'matched');
+  const notMatched = sent.find(a => a.p_application_id === 'fresh-not');
+  assert.equal(notMatched.p_event, 'not_matched'); assert.ok(notMatched.p_reason, 'not-matched always carries a reason');
+  sent.length = 0; await ctx.autoSendMatchMessages(rows, ctx.version());
+  assert.equal(sent.length, 0, 'the same applicant is never sent twice in a session');
 });
