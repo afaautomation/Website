@@ -252,6 +252,7 @@ test('applicants are grouped under the job they applied to', () => {
   const element = id => (els[id] = els[id] || { style: {}, value: '', innerHTML: '', textContent: '' });
   const ctx = vm.createContext({ document: { getElementById: element }, escapeHtml: s => String(s), clearAllFilters: () => {}, loadMatchingPage: async () => {} });
   ctx.window = ctx;
+  vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../js/job-categories.js'), 'utf8'), ctx);
   vm.runInContext(extract(admin, 'let allCandidateApplications = [];', '// Tab switcher') +
     ';this.setData = (apps, jobs) => { allCandidateApplications = apps; hrJobs = jobs.map(j => ({...j, applicantCount: apps.filter(a => a.job_id === j.id).length})); overviewTotal = apps.length; overviewOther = apps.filter(a => !jobs.some(j => j.id === a.job_id)).length; };' +
     'this.appsForJob = appsForJob; this.current = currentJobApps;', ctx);

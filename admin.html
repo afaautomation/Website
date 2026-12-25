@@ -18,6 +18,7 @@
   <script src="supabase-config.js"></script>
   <script src="js/site-content.js"></script>
   <script src="js/career-catalog.js"></script>
+  <script src="js/job-categories.js"></script>
   <script src="js/matching-terms.js"></script>
   <script src="js/applicant-matching.js"></script>
   <script src="js/local-ai-ui.js"></script>
@@ -2550,10 +2551,11 @@
               <label for="f-category">Category <span class="req">*</span></label>
               <select id="f-category" name="category" required>
                 <option value="" disabled selected>Select a category</option>
-                <option value="tech">Tech</option>
-                <option value="hr">HR &amp; Management</option>
-                <option value="sales">Sales</option>
+                <!-- the options come from js/job-categories.js -->
               </select>
+              <script>
+                JOB_CATEGORIES.forEach(([value, name]) => document.getElementById('f-category').add(new Option(name, value)));
+              </script>
             </div>
           </div>
           <div class="form-row">
@@ -2810,10 +2812,11 @@
       renderJobsOverview();
     };
 
-    // Field of a listing: the database category (tech / hr / sales) shown as Technical / HR / Marketing.
-    const FIELDS = [['tech', 'Technical'], ['hr', 'HR'], ['sales', 'Marketing']];
+    // Field of a listing: the database category shown by its short name (js/job-categories.js).
+    const FIELDS = JOB_CATEGORIES.map(([value, , short]) => [value, short]);
+    const MAIN_FIELDS = ['tech', 'hr', 'sales']; // always offered as filters; the others only once they are in use
     const fieldLabel = c => (FIELDS.find(f => f[0] === c) || [])[1] || '';
-    let fieldFilter = 'all'; // 'all' | 'tech' | 'hr' | 'sales'
+    let fieldFilter = 'all'; // 'all' or a category value
     const fieldTag = c => fieldLabel(c) ? `<span class="job-pick-type is-field-${escapeHtml(c)}">${fieldLabel(c)}</span>` : '';
     window.setFieldFilter = function (field) {
       fieldFilter = FIELDS.some(f => f[0] === field) ? field : 'all';
@@ -2829,7 +2832,7 @@
     };
     const fieldChips = (counts, active, handler) => `<div class="field-filter" role="group" aria-label="Filter by field">
         <span class="field-filter-label">Field · applicants</span>
-        ${[['all', 'All'], ...FIELDS].map(([key, label]) => `<button type="button" class="field-chip${active === key ? ' active' : ''}" aria-pressed="${active === key}" onclick="${handler}('${key}')">${label}${counts ? ` <span>${counts[key] ?? 0}</span>` : ''}</button>`).join('')}
+        ${[['all', 'All'], ...FIELDS.filter(([key]) => MAIN_FIELDS.includes(key) || key === active || (counts && key in counts))].map(([key, label]) => `<button type="button" class="field-chip${active === key ? ' active' : ''}" aria-pressed="${active === key}" onclick="${handler}('${key}')">${label}${counts ? ` <span>${counts[key] ?? 0}</span>` : ''}</button>`).join('')}
       </div>`;
 
     function isInternshipListing(j) {
@@ -2887,7 +2890,10 @@
       // Applicant totals per field, for the Jobs or Internships tab being viewed.
       const typeList = searched.filter(j => (jobsOverviewType === 'internship') === isInternshipListing(j));
       const fieldCounts = { all: typeList.reduce((n, j) => n + (j.applicantCount || 0), 0) };
-      FIELDS.forEach(([key]) => { fieldCounts[key] = typeList.filter(j => j.category === key).reduce((n, j) => n + (j.applicantCount || 0), 0); });
+      FIELDS.forEach(([key]) => {
+        const inField = typeList.filter(j => j.category === key);
+        if (inField.length) fieldCounts[key] = inField.reduce((n, j) => n + (j.applicantCount || 0), 0);
+      });
       const shown = fieldFilter === 'all' ? searched : searched.filter(j => j.category === fieldFilter);
       const jobs = shown.filter(j => !isInternshipListing(j));
       const internships = shown.filter(isInternshipListing);
@@ -3949,7 +3955,7 @@
         });
       }
 
-      const categoryLabels = { tech: 'Tech', hr: 'HR & Management', sales: 'Sales' };
+      const categoryLabels = JOB_CATEGORY_LABELS;
       const typeLabels = {
         'full-time': 'Full-Time',
         'contract': 'Contract',
