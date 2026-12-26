@@ -591,7 +591,7 @@
       cursor: not-allowed;
     }
 
-    .draft-notify {
+    .draft-notify, .draft-pause {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -607,14 +607,31 @@
       transition: background 0.2s, border-color 0.2s;
     }
 
-    .draft-notify:hover:not(:disabled) {
+    .draft-notify:hover:not(:disabled), .draft-pause:hover:not(:disabled) {
       border-color: var(--blue);
       background: rgba(25, 71, 255, 0.14);
     }
 
-    .draft-notify:disabled {
+    .draft-notify:disabled, .draft-pause:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .draft-pause.is-paused {
+      border-color: rgba(5, 150, 105, 0.35);
+      background: rgba(5, 150, 105, 0.1);
+      color: #047857;
+    }
+
+    .draft-pause.is-paused:hover:not(:disabled) {
+      border-color: #047857;
+      background: rgba(5, 150, 105, 0.18);
+    }
+
+    .draft-tag.draft-paused-tag {
+      margin-left: 6px;
+      background: #FFEDD5;
+      color: #9A3412;
     }
 
     .draft-control-btn.draft-edit:hover {
@@ -2869,8 +2886,8 @@
           const pending = job.automaticState === 'pending', failed = job.automaticState === 'error';
           const why = pending ? 'Scoring automatically…' : failed ? 'Analysis unavailable — retrying automatically' : '';
           const scored = n => (pending ? '…' : failed ? '–' : (n || 0));
-          // Only company listings are held back: paused by the company, or the company is not approved.
-          const hidden = job.employer_id && job.paused ? 'Paused by the company' : job.employer_id && job.held ? 'Hidden: company not approved' : '';
+          // Held back: paused (by staff or the company), or the company is not approved.
+          const hidden = job.paused ? 'Paused' : job.employer_id && job.held ? 'Hidden: company not approved' : '';
           return `
             <button type="button" class="job-pick-card${intern ? ' is-intern' : ''}" onclick="openJobApplicants('${escapeHtml(String(job.id))}')">
               <span class="job-pick-main">
@@ -2964,7 +2981,7 @@
         meta.textContent = parts.filter(Boolean).join(' · ');
       }
       const notify = typeof document !== 'undefined' && document.getElementById('apps-notify-btn');
-      if (notify) { notify.style.display = job && !job.isDirectLink ? '' : 'none'; notify.dataset = notify.dataset || {}; notify.dataset.id = job ? String(job.id) : ''; }
+      if (notify) { notify.style.display = job && !job.isDirectLink ? '' : 'none'; notify.dataset = notify.dataset || {}; notify.dataset.id = job ? String(job.id) : ''; notify.disabled = !!(job && job.paused); }
       document.getElementById('apps-jobs-view').style.display = 'none';
       document.getElementById('apps-job-detail').style.display = 'block';
       document.getElementById('matching-status').value = 'all';
@@ -4094,7 +4111,9 @@
                   isDirectLink: j.is_direct_link || false,
                   applicationRequirements: j.application_requirements || {},
                   createdAt: j.created_at,
-                  expiresOn: j.expires_on || ''
+                  expiresOn: j.expires_on || '',
+                  paused: !!j.paused,
+                  employerId: j.employer_id || ''
                 }));
               localStorage.setItem(STORE_KEY, JSON.stringify(items));
               return items;
@@ -4160,6 +4179,26 @@
         const { data, error } = await supabaseClient.from('hr_jobs').update({ expires_on: expiresOn || null }).eq('id', id).select('id');
         if (error) throw error;
         if (!data || data.length !== 1) throw new Error('Expiry date was not saved. Refresh and check staff access.');
+      }
+
+      // A paused listing is hidden from the website and takes no applications (hr_jobs.held does the hiding);
+      // the listing and its applicants stay. A company's listing stays hidden on resume unless the company is approved.
+      async function savePauseToCloud(job, paused) {
+        if (!isSupabaseConfigured()) throw new Error('Database connection is unavailable.');
+        let held = paused;
+        if (!paused && job.employerId) {
+          const { data: company, error } = await supabaseClient.from('employer_companies').select('status').eq('id', job.employerId).single();
+          if (error) throw error;
+          held = company.status !== 'approved';
+        }
+        const { data, error } = await supabaseClient.from('hr_jobs').update({ paused, held }).eq('id', job.id).select('id');
+        if (error) throw error;
+        if (!data || data.length !== 1) throw new Error('The change was not saved. Refresh and check staff access.');
+      }
+      function pauseButton(job) {
+        return `<button class="draft-pause${job.paused ? ' is-paused' : ''}" type="button" data-id="${escapeHtml(String(job.id))}" title="${job.paused ? 'Show this vacancy on the website and accept applications again' : 'Hide this vacancy from the website and stop new applications. Applicants are kept'}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${job.paused ? '<path d="M7 4v16l13-8z"/>' : '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'}</svg>
+          ${job.paused ? 'Resume vacancy' : 'Pause vacancy'}</button>`;
       }
 
       // Expiry dates are the last day to apply, in India time, matching public.hr_job_open().
@@ -4340,6 +4379,7 @@
               ${oppBadge}
               ${job.isDirectLink ? `<span class="draft-tag" style="background: rgba(25, 71, 255, 0.08); border: 1px solid rgba(25, 71, 255, 0.2); color: var(--blue); margin-left: 6px;">Direct Company Link</span>` : ''}
               ${expiryTag(job.expiresOn)}
+              ${job.paused ? '<span class="draft-tag draft-paused-tag">⏸ Paused: hidden from website</span>' : ''}
               <h3 style="margin-top:8px;">${escapeHtml(job.title)}</h3>
               <div class="meta">
                 <span>${companyLogoUrl(job.companyLogo) ? `<img src="${escapeHtml(companyLogoUrl(job.companyLogo))}" alt="" width="20" height="20" style="object-fit:contain; border-radius:50%; vertical-align:-5px; background:#fff; border:1px solid var(--line);" />` : '🏢'} ${escapeHtml(job.company)}</span>
@@ -4358,6 +4398,7 @@
                   Expiry date
                   <input class="draft-expiry" type="date" data-id="${escapeHtml(String(job.id))}" value="${escapeHtml(job.expiresOn || '')}" style="width:auto; padding:4px 8px; font-size:12.5px;" />
                 </label>
+                ${pauseButton(job)}
               </div>
             </div>
             <div class="draft-controls">
@@ -4456,6 +4497,19 @@
       list.addEventListener('click', async (e) => {
         const notifyBtn = e.target.closest('.draft-notify');
         if (notifyBtn) { await sendJobAlert(notifyBtn); return; }
+
+        const pauseBtn = e.target.closest('.draft-pause');
+        if (pauseBtn) {
+          const job = loadLocal().find(j => String(j.id) === pauseBtn.getAttribute('data-id'));
+          if (!job) return;
+          // What the button says decides, not the saved copy, which another open tab may have changed.
+          const pausing = !pauseBtn.classList.contains('is-paused');
+          pauseBtn.disabled = true;
+          try { await savePauseToCloud(job, pausing); }
+          catch (err) { alert(`Could not ${pausing ? 'pause' : 'resume'} this vacancy: ` + (err.message || err)); }
+          await render();
+          return;
+        }
 
         const editBtn = e.target.closest('.draft-edit');
         if (editBtn) {
